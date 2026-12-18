@@ -1,0 +1,96 @@
+{
+  "baselineCommit": "ee486ff37418cd7396156712f4dc150657e426b4dc558c8d5df90823f4d507e0",
+  "candidateVersion": "0.7.33",
+  "baseline": {
+    "version": "0.7.32",
+    "threshold": 1200,
+    "passed": 150,
+    "failed": 0,
+    "apkSha256": "6cfc2d14dd52d90f17f2600918f9c055c042b7739c673f82bcbf7d8f2ed51926",
+    "zipSha256": "0c28c89facc07b5bc33c777a97786cd9b7107040259e80360a31d886f0c0995f",
+    "zipPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\core-2026-12-18\\baseline-core.zip",
+    "reportPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core-2026-12-18\\baseline-report.json",
+    "buildManifestPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core-2026-12-18\\baseline-build-manifest.json",
+    "elapsedSec": 139.4,
+    "classesJarSha256": "9105ce5662efe98e153612a46f71a21073d78a667711852556991eb549363025"
+  },
+  "candidate": {
+    "version": "0.7.33",
+    "threshold": 1800,
+    "passed": 151,
+    "failed": 0,
+    "apkSha256": "3662a7c0f0aaeaf4da0963a31f38b048e97feff7ce912c32e649457bec5dfce3",
+    "zipSha256": "fbd69b180443723712165f39d1f2018b1399e45a7c9b0839c21048b94ae93d5d",
+    "zipPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\core-2026-12-18\\candidate-core.zip",
+    "reportPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core-2026-12-18\\candidate-report.json",
+    "buildManifestPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core-2026-12-18\\candidate-build-manifest.json",
+    "elapsedSec": 147.0,
+    "classesJarSha256": "06cd7081375b5e054a7593e2e5b5a466f48bd0422e412715b7ee81656ba2140a"
+  },
+  "comparison": {
+    "baselineLabel": "Core 0.7.32 (wake_end_silence_ms=1200)",
+    "candidateLabel": "Core 0.7.33 (wake_end_silence_ms=1800)",
+    "baselineThresholdMs": 1200,
+    "candidateThresholdMs": 1800,
+    "baselineMetrics": {
+      "false_stops": 4,
+      "latency_ms": 1200.0
+    },
+    "candidateMetrics": {
+      "false_stops": 0,
+      "latency_ms": 1800.0
+    },
+    "baselineFull": {
+      "false_stops": 4,
+      "latency_ms": 1200.0,
+      "cases": 12,
+      "train_false_stops": 4
+    },
+    "candidateFull": {
+      "false_stops": 0,
+      "latency_ms": 1800.0,
+      "cases": 12,
+      "train_false_stops": 0
+    },
+    "improvements": [
+      "false_stops: 4 -> 0"
+    ],
+    "regressions": [
+      "latency_ms: 1200.0 -> 1800.0"
+    ],
+    "tradeoff": "Компромисс: преждевременных остановок 4 → 0 ценой роста задержки ожидания 1200.0 → 1800.0 мс. Задержка равна порогу ожидания, взятому из скомпилированной сборки; это синтетический порог, а не измерение отклика Core или телефона. Проверка на телефоне ещё предстоит.",
+    "comparable": true,
+    "phoneChecksPending": true,
+    "latencyNote": "latency_ms equals the compiled wait threshold by construction; not measured Core/phone response latency",
+    "builds": {
+      "baseline": {
+        "version": "0.7.32",
+        "threshold": 1200,
+        "passed": 150,
+        "failed": 0,
+        "apkSha256": "6cfc2d14dd52d90f17f2600918f9c055c042b7739c673f82bcbf7d8f2ed51926",
+        "zipSha256": "0c28c89facc07b5bc33c777a97786cd9b7107040259e80360a31d886f0c0995f",
+        "zipPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\core-2026-12-18\\baseline-core.zip",
+        "reportPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core-2026-12-18\\baseline-report.json",
+        "buildManifestPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core-2026-12-18\\baseline-build-manifest.json",
+        "elapsedSec": 139.4,
+        "classesJarSha256": "9105ce5662efe98e153612a46f71a21073d78a667711852556991eb549363025"
+      },
+      "candidate": {
+        "version": "0.7.33",
+        "threshold": 1800,
+        "passed": 151,
+        "failed": 0,
+        "apkSha256": "3662a7c0f0aaeaf4da0963a31f38b048e97feff7ce912c32e649457bec5dfce3",
+        "zipSha256": "fbd69b180443723712165f39d1f2018b1399e45a7c9b0839c21048b94ae93d5d",
+        "zipPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\core-2026-12-18\\candidate-core.zip",
+        "reportPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core-2026-12-18\\candidate-report.json",
+        "buildManifestPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core-2026-12-18\\candidate-build-manifest.json",
+        "elapsedSec": 147.0,
+        "classesJarSha256": "06cd7081375b5e054a7593e2e5b5a466f48bd0422e412715b7ee81656ba2140a"
+      }
+    }
+  },
+  "moduleManifestsChecked": 7,
+  "workDirRemoved": true
+}

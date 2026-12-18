@@ -1,0 +1,26 @@
+{
+  "kind": "core",
+  "version": "0.7.32",
+  "variant": "baseline",
+  "sourceCommit": "ee486ff",
+  "baselineCommit": "ee486ff",
+  "patchSha256": "",
+  "modulesCompatible": true,
+  "compatibleModuleManifestsChecked": 7,
+  "artifactSha256": "6cfc2d14dd52d90f17f2600918f9c055c042b7739c673f82bcbf7d8f2ed51926",
+  "classesJarSha256": "9105ce5662efe98e153612a46f71a21073d78a667711852556991eb549363025",
+  "sourceSnapshotSha256": "8397bc5538e48a183edf718295ced9aa62842865ffe2f162245e20b129148a98",
+  "endpointWaitMs": 1200,
+  "build": {
+    "network": "offline",
+    "debugSigned": true,
+    "officialSigningKeyUsed": false,
+    "toolchain": "JDK 17 (Android Studio JBR) + Android SDK 35 + Gradle offline cache",
+    "sourceIsolation": "tracked git archive snapshot; no .git, secrets, local.properties or working build outputs"
+  },
+  "tests": {
+    "passed": 150,
+    "failed": 0
+  },
+  "elapsedSec": 139.4
+}

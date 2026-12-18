@@ -5,6 +5,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -38,15 +39,27 @@ class CuriosityServiceTest {
         return f
     }
 
+    private fun sha256(file: File): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+
     private fun coreArtifact(name: String = "core.zip"): File {
         val f = File(tmp.root, name)
-        f.writeBytes("synthetic-core-build-0.7.31".toByteArray())
+        val binary = "synthetic-core-build-0.7.31".toByteArray()
+        val binFile = File(tmp.root, name + ".bin").apply { writeBytes(binary) }
+        val binSha = sha256(binFile)
+        ZipOutputStream(f.outputStream()).use { z ->
+            z.putNextEntry(ZipEntry("build-manifest.json"))
+            z.write("""{"kind":"core","version":"0.7.31","sourceCommit":"3d7cfaa","modulesCompatible":true,"artifactSha256":"$binSha"}""".toByteArray())
+            z.closeEntry()
+            z.putNextEntry(ZipEntry("core.apk")); z.write(binary); z.closeEntry()
+        }
         return f
     }
 
-    private fun report(name: String = "report.json", passed: Int = 3, failed: Int = 0): File {
+    private fun report(name: String = "report.json", passed: Int = 3, failed: Int = 0, artifact: File? = null): File {
         val f = File(tmp.root, name)
-        f.writeText("""{"passed":$passed,"failed":$failed}""")
+        val bound = artifact?.let { sha256(it) } ?: ""
+        f.writeText("""{"passed":$passed,"failed":$failed,"artifactSha256":"$bound"}""")
         return f
     }
 
@@ -128,7 +141,7 @@ class CuriosityServiceTest {
         // Memory exclusion removes dependent topic/sources/proposals.
         val (_, memTopic) = s.createTopic("u", "Тема из разговора", "conversation", "секрет", originSourceRef = "conv:secret", now = now)
         s.addSource("u", memTopic!!.id, "publication", "Из разговора", sourceRef = "conv:secret", now = now)
-        val memArt = moduleArtifact("mem.zip"); val memRep = report("mem.json")
+        val memArt = moduleArtifact("mem.zip"); val memRep = report("mem.json", artifact = memArt)
         s.createProposal("u", "module", "Из разговора", "1.0.0", "0.1.0", "изм", listOf("тест"),
             rollbackPlan = "план", artifactRef = memArt.absolutePath, sourceRef = "conv:secret",
             testReportPath = memRep.absolutePath, now = now)
@@ -150,24 +163,26 @@ class CuriosityServiceTest {
             allowedTimeoutSec = 60, allowedDiskMb = 256, budgetUnits = 10, networkAllowed = true, hostFsAllowed = true, now = now).ok)
         val c2 = s.labConfig("u")
         assertFalse(c2.networkAllowed); assertFalse(c2.hostFsAllowed); assertFalse(c2.backgroundAutonomous)
+        val (_, tp) = s.createTopic("u", "Лабораторная тема", "free_choice", "", now = now)
+        val pid = s.createProject("u", tp!!.id, "Лабораторный вопрос", "мотив", "гипотеза", "критерий", "стоп", now = now).second!!.id
         // Out-of-bounds requests rejected.
-        val (net, _) = s.submitLabJob("u", attemptKey = "k1", command = "python bench.py", cpu = 1, memoryMb = 128, timeoutSec = 30, diskMb = 64, networkAccess = true)
+        val (net, _) = s.submitLabJob("u", projectId = pid, attemptKey = "k1", command = "python bench.py", cpu = 1, memoryMb = 128, timeoutSec = 30, diskMb = 64, networkAccess = true)
         assertFalse(net.ok); assertEquals("isolation_violation", net.errorCode)
-        val (host, _) = s.submitLabJob("u", attemptKey = "k2", command = "python bench.py", cpu = 1, memoryMb = 128, timeoutSec = 30, diskMb = 64, hostPathAccess = true)
+        val (host, _) = s.submitLabJob("u", projectId = pid, attemptKey = "k2", command = "python bench.py", cpu = 1, memoryMb = 128, timeoutSec = 30, diskMb = 64, hostPathAccess = true)
         assertFalse(host.ok); assertEquals("isolation_violation", host.errorCode)
-        val (escape, _) = s.submitLabJob("u", attemptKey = "k3", command = "cat ../secret", cpu = 1, memoryMb = 128, timeoutSec = 30, diskMb = 64)
+        val (escape, _) = s.submitLabJob("u", projectId = pid, attemptKey = "k3", command = "cat ../secret", cpu = 1, memoryMb = 128, timeoutSec = 30, diskMb = 64)
         assertFalse(escape.ok); assertEquals("isolation_violation", escape.errorCode)
-        val (tooMany, _) = s.submitLabJob("u", attemptKey = "k4", command = "python bench.py", cpu = 3, memoryMb = 128, timeoutSec = 30, diskMb = 64)
+        val (tooMany, _) = s.submitLabJob("u", projectId = pid, attemptKey = "k4", command = "python bench.py", cpu = 3, memoryMb = 128, timeoutSec = 30, diskMb = 64)
         assertFalse(tooMany.ok); assertEquals("cpu_limit", tooMany.errorCode)
-        val (tooBig, _) = s.submitLabJob("u", attemptKey = "k5", command = "python bench.py", cpu = 1, memoryMb = 4096, timeoutSec = 30, diskMb = 64)
+        val (tooBig, _) = s.submitLabJob("u", projectId = pid, attemptKey = "k5", command = "python bench.py", cpu = 1, memoryMb = 4096, timeoutSec = 30, diskMb = 64)
         assertFalse(tooBig.ok); assertEquals("memory_limit", tooBig.errorCode)
         // Accepted job reserved once; duplicate attemptKey is idempotent.
-        val (ok, job) = s.submitLabJob("u", "p1", "a1", "k6", "python train.py --input data", 2, 512, 60, 256, listOf("data.csv"), now = now)
+        val (ok, job) = s.submitLabJob("u", pid, "a1", "k6", "python train.py --input data", 2, 512, 60, 256, listOf("data.csv"), now = now)
         assertTrue(ok.ok); assertNotNull(job)
         assertTrue(job!!.workspace.startsWith("isolated/"))
         val used = s.labConfig("u").usedUnits
         assertTrue(used > 0)
-        val (dup, job2) = s.submitLabJob("u", "p1", "a1", "k6", "python train.py --input data", 2, 512, 60, 256, listOf("data.csv"), now = now)
+        val (dup, job2) = s.submitLabJob("u", pid, "a1", "k6", "python train.py --input data", 2, 512, 60, 256, listOf("data.csv"), now = now)
         assertTrue(dup.ok); assertEquals(job.id, job2!!.id); assertEquals(used, s.labConfig("u").usedUnits)
         assertTrue(s.startLabJob("u", job.id, now).ok)
         // Connection loss makes result unknown, not success/failure; reconnect keeps unknown.
@@ -175,7 +190,7 @@ class CuriosityServiceTest {
         assertEquals("unknown", s.labJobs("u").single { it.id == job.id }.status)
         assertTrue(s.reconnectExecutor("u", now + 2000).message.contains("неизвестны"))
         // Restart recovery marks running job unknown once; no duplicate attempt.
-        val (_, job3) = s.submitLabJob("u", "p1", "a2", "k7", "python eval.py", 1, 256, 30, 64, now = now)
+        val (_, job3) = s.submitLabJob("u", pid, "a2", "k7", "python eval.py", 1, 256, 30, 64, now = now)
         assertTrue(s.startLabJob("u", job3!!.id, now).ok)
         s = svc(store)
         assertEquals(1, s.recoverAfterRestart("u", now + 3000))
@@ -183,12 +198,12 @@ class CuriosityServiceTest {
         assertEquals("unknown", s.labJobs("u").single { it.id == job3.id }.status)
         // Budget limit rejects further jobs.
         s.configureLab("u", budgetUnits = s.labConfig("u").usedUnits + 1, now = now)
-        val (over, _) = s.submitLabJob("u", attemptKey = "k8", command = "python long.py", cpu = 1, memoryMb = 256, timeoutSec = 60, diskMb = 64, now = now)
+        val (over, _) = s.submitLabJob("u", projectId = pid, attemptKey = "k8", command = "python long.py", cpu = 1, memoryMb = 256, timeoutSec = 60, diskMb = 64, now = now)
         assertFalse(over.ok); assertEquals("budget_exceeded", over.errorCode)
         // Stop all cancels active work and disables future jobs.
         assertTrue(s.stopAllResearch("u", now) >= 0)
         assertFalse(s.labConfig("u").researchEnabled)
-        val (afterStop, _) = s.submitLabJob("u", attemptKey = "k9", command = "python x.py", cpu = 1, memoryMb = 128, timeoutSec = 30, diskMb = 64, now = now)
+        val (afterStop, _) = s.submitLabJob("u", projectId = pid, attemptKey = "k9", command = "python x.py", cpu = 1, memoryMb = 128, timeoutSec = 30, diskMb = 64, now = now)
         assertFalse(afterStop.ok)
     }
 
@@ -304,7 +319,7 @@ class CuriosityServiceTest {
         assertTrue(cmp.tradeoff.contains("компромисс"))
         assertTrue(cmp.phoneChecksPending)
         val before = s.workingVersions("u")
-        val artifact = moduleArtifact(); val reportFile = report()
+        val artifact = moduleArtifact(); val reportFile = report(artifact = artifact)
         val (pr, prop) = s.createProposal("u", "module", "Модуль сравнения результатов опытов", "0.1.0", "0.0.0",
             "Сравнивает исходы опытов и пустые данные", listOf("unit:empty", "unit:counts", "access_denied"),
             improvements = listOf("меньше ручных ошибок"), regressions = listOf("нет"), limitations = listOf("только тестовая сборка"),
@@ -318,7 +333,7 @@ class CuriosityServiceTest {
         // Approval requires the exact shown hash.
         assertFalse(s.ownerDecision("u", p.id, "approve", "wrong-hash", now).ok)
         assertEquals("viewed", s.proposals("u").single().status)
-        assertTrue(s.ownerDecision("u", p.id, "approve", p.contentHash, now = now).ok)
+        assertTrue(s.ownerDecision("u", p.id, "approve", p.contentHash, now = now, ownerConfirmed = true).ok)
         val approved = s.proposals("u").single()
         assertEquals("approved_not_installed", approved.status)
         assertEquals(p.contentHash, approved.ownerApprovedHash)
@@ -354,7 +369,7 @@ class CuriosityServiceTest {
         assertTrue(cmp.tradeoff.contains("компромисс"))
         val before = s.workingVersions("u")
         assertEquals("0.7.31", before["core"])
-        val artifact = coreArtifact(); val reportFile = report()
+        val artifact = coreArtifact(); val reportFile = report(artifact = artifact)
         // Prepare proposal; approved then rejected in test dialog; working version never changes.
         val (pr, prop) = s.createProposal("u", "core", "Адаптивное ожидание конца реплики", "0.7.32-lab", "0.7.31",
             "Изменён порог ожидания в изолированной копии", listOf("regression:baseline_cases", "unit:short_commands", "heldout:latency_check"),
@@ -364,7 +379,7 @@ class CuriosityServiceTest {
         assertTrue(pr.ok); val proposal = prop!!
         assertEquals("ready_for_owner", proposal.status)
         assertTrue(s.ownerDecision("u", proposal.id, "view", now = now).ok)
-        assertTrue(s.ownerDecision("u", proposal.id, "approve", proposal.contentHash, now = now).ok)
+        assertTrue(s.ownerDecision("u", proposal.id, "approve", proposal.contentHash, now = now, ownerConfirmed = true).ok)
         assertEquals("approved_not_installed", s.proposals("u").single().status)
         // A changed build (even after approval) cannot be installed and resets approval.
         assertTrue(s.modifyProposal("u", proposal.id, "Уменьшен порог задержки", tests = listOf("regression:baseline_cases", "unit:short_commands", "unit:new_wait"), now = now + 100).ok)
@@ -386,7 +401,7 @@ class CuriosityServiceTest {
         // 1. stop_research covers new projects and attempts of the topic until explicit resume.
         val (_, t1) = s.createTopic("u", "Останавливаемая тема", "free_choice", "", now = now)
         val (_, p1) = s.createProject("u", t1!!.id, "Вопрос", "мотив", "гипотеза", "критерий", "стоп", now = now)
-        assertTrue(s.ownerFeedback("u", t1.id, "stop_research", now = now).ok)
+        assertTrue(s.ownerFeedback("u", t1.id, "останови", now = now).ok)
         val (newProj, _) = s.createProject("u", t1.id, "Новый вопрос", "мотив", "гипотеза", "критерий", "стоп", now = now)
         assertFalse(newProj.ok); assertEquals("topic_stopped", newProj.errorCode)
         val (newAtt, _) = s.startAttempt("u", p1!!.id, "шаг", listOf("data.csv"), 10, "python eval.py", 1, 128, 20, 32, "stopped-key", now = now)
@@ -404,10 +419,12 @@ class CuriosityServiceTest {
         val (_, attA) = s.startAttempt("u", pa!!.id, "шаг А", listOf("a.csv"), 20, "python a.py", 1, 128, 20, 32, "key-a", now = now)
         val (_, attB) = s.startAttempt("u", pb!!.id, "шаг Б", listOf("b.csv"), 20, "python b.py", 1, 128, 20, 32, "key-b", now = now)
         assertTrue(attA != null && attB != null)
-        assertTrue(s.ownerFeedback("u", ta.id, "forget", now = now).ok)
+        assertTrue(s.ownerFeedback("u", ta.id, "забудь", now = now).ok)
         val stateAfterForget = store.load("u")
         assertEquals("queued", stateAfterForget.jobs.single { it.id == attB!!.jobId }.status)
         assertEquals("cancelled", stateAfterForget.jobs.single { it.id == attA!!.jobId }.status)
+        assertTrue(stateAfterForget.jobs.single { it.id == attA!!.jobId }.command == "[redacted]")
+        assertTrue(stateAfterForget.jobs.single { it.id == attA!!.jobId }.output.isEmpty())
         assertNull(s.project("u", pa.id))
         assertNotNull(s.project("u", pb.id))
         assertEquals("active", s.project("u", pb.id)!!.status)
@@ -423,7 +440,7 @@ class CuriosityServiceTest {
         s.addSource("u", tm!!.id, "publication", "Из памяти", "https://m.test", sourceRef = "conv:m", now = now)
         val (_, pm) = s.createProject("u", tm.id, "Вопрос из памяти", "мотив", "гипотеза", "критерий", "стоп", now = now)
         val (_, attM) = s.startAttempt("u", pm!!.id, "шаг М", listOf("m.csv"), 20, "python m.py", 1, 128, 20, 32, "key-m", now = now)
-        val artM = moduleArtifact("m.zip"); val repM = report("m.json")
+        val artM = moduleArtifact("m.zip"); val repM = report("m.json", artifact = artM)
         s.createProposal("u", "module", "Из памяти", "1.0.0", "0.1.0", "изм", listOf("т"), rollbackPlan = "п",
             artifactRef = artM.absolutePath, testReportPath = repM.absolutePath, sourceRef = "conv:m", now = now)
         val excluded = s.applyMemoryExclusion("u", "conv:m", now = now)
@@ -486,18 +503,36 @@ class CuriosityServiceTest {
         val badTests = s.createProposal("u", "module", "Текст вместо тестов", "0.1.0", "0.0.0", "изм", listOf("unit"),
             rollbackPlan = "план", artifactRef = art.absolutePath, testReportPath = badReport.absolutePath, now = now)
         assertFalse(badTests.first.ok); assertEquals("test_report_invalid_json", badTests.first.errorCode)
-        val goodReport = report("good.json")
+        val goodReport = report("good.json", artifact = art)
         val (created, proposal) = s.createProposal("u", "module", "Проверяемое предложение", "0.1.0", "0.0.0", "изм", listOf("unit"),
             rollbackPlan = "план", artifactRef = art.absolutePath, testReportPath = goodReport.absolutePath, now = now)
         assertTrue(created.ok); val p = proposal!!
         assertTrue(p.artifactComposition.contains("manifest.json") && p.artifactComposition.contains("classes.dex"))
         // Consent without prior view is rejected.
-        val approveWithoutView = s.ownerDecision("u", p.id, "approve", p.contentHash, now)
+        val approveWithoutView = s.ownerDecision("u", p.id, "approve", p.contentHash, now, ownerConfirmed = true)
         assertFalse(approveWithoutView.ok); assertEquals("not_viewed", approveWithoutView.errorCode)
         assertEquals("ready_for_owner", s.proposals("u").first { it.id == p.id }.status)
+        // Without the Core owner-confirmation flag even a viewed proposal cannot be approved programmatically.
         assertTrue(s.ownerDecision("u", p.id, "view", now = now).ok)
-        assertTrue(s.ownerDecision("u", p.id, "approve", p.contentHash, now = now).ok)
+        val noOwner = s.ownerDecision("u", p.id, "approve", p.contentHash, now = now)
+        assertFalse(noOwner.ok); assertEquals("owner_confirmation_required", noOwner.errorCode)
+        assertTrue(s.ownerDecision("u", p.id, "approve", p.contentHash, now = now, ownerConfirmed = true).ok)
         assertEquals("approved_not_installed", s.proposals("u").first { it.id == p.id }.status)
+        // Core proposal rejects a text file and a test report not bound to the artifact.
+        val txtCore = File(tmp.root, "core.txt").apply { writeText("not a core build") }
+        val coreBad = s.createProposal("u", "core", "Текст вместо ядра", "0.7.32", "0.7.31", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = txtCore.absolutePath, testReportPath = report("core.json", artifact = txtCore).absolutePath, now = now)
+        assertFalse(coreBad.first.ok); assertEquals("artifact_not_zip", coreBad.first.errorCode)
+        val coreZip = coreArtifact("c2.zip")
+        val unbound = report("unbound.json")
+        val coreUnbound = s.createProposal("u", "core", "Без привязки тестов", "0.7.32", "0.7.31", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = coreZip.absolutePath, testReportPath = unbound.absolutePath, now = now)
+        assertFalse(coreUnbound.first.ok); assertEquals("test_report_not_bound_to_artifact", coreUnbound.first.errorCode)
+        val coreGood = report("bound-core.json", artifact = coreZip)
+        val coreOk = s.createProposal("u", "core", "Настоящая сборка", "0.7.32", "0.7.31", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = coreZip.absolutePath, testReportPath = coreGood.absolutePath, now = now)
+        assertTrue(coreOk.first.ok)
+        assertEquals("ready_for_owner", coreOk.second!!.status)
         // Replacing the file at the same path after view/approval revokes consent.
         art.writeBytes("replaced-content-different-bytes".toByteArray())
         val verify = s.verifyProposal("u", p.id, now + 10)
@@ -507,5 +542,236 @@ class CuriosityServiceTest {
         assertEquals("", afterReplace.ownerApprovedHash)
         assertFalse(s.ownerDecision("u", p.id, "approve", p.contentHash, now + 10).ok)
         assertFalse(s.installByLab("u", p.id).ok)
+    }
+
+    @Test fun stage9_russianAliasesForgetCleanupDirectSubmitPolicyAndCoreProvenance() {
+        val store = MemoryStore(); val s = svc(store)
+        assertEquals("forget", s.canonicalFeedback("забудь"))
+        assertEquals("forget", s.canonicalFeedback("Забудь наш разговор"))
+        assertEquals("stop_research", s.canonicalFeedback("останови"))
+        assertEquals("stop_research", s.canonicalFeedback("прекрати"))
+        assertEquals("stop_research", s.canonicalFeedback("Прекрати исследовать эту тему!"))
+        assertEquals("no_tell", s.canonicalFeedback("больше не рассказывай"))
+        assertEquals("not_interested", s.canonicalFeedback("неинтересно"))
+        assertEquals("later", s.canonicalFeedback("сейчас некогда"))
+
+        // Direct submitLabJob enforces the same closed-detail and stopped-topic policy as startAttempt.
+        assertTrue(s.configureLab("u", researchEnabled = true, executorConnected = true, allowedCpu = 2, allowedMemoryMb = 512,
+            allowedTimeoutSec = 60, allowedDiskMb = 256, budgetUnits = 100, now = now).ok)
+        val (_, ta) = s.createTopic("u", "Тема A", "free_choice", "", now = now)
+        val (_, tb) = s.createTopic("u", "Тема B", "free_choice", "", now = now)
+        val (_, pa) = s.createProject("u", ta!!.id, "Вопрос A", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        val (_, pb) = s.createProject("u", tb!!.id, "Вопрос B", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        val secret = "ЗАКРЫТАЯ-МЕТКА-9"
+        assertTrue(s.addPrivateBoundary("u", ta.id, secret, now).ok)
+        // Closed detail is rejected even when the project is unrelated and even on a direct submit.
+        val (directPrivate, _) = s.submitLabJob("u", pb!!.id, "a0", "k-private", "python x.py --arg $secret", 1, 128, 20, 32, listOf("data.csv"), now = now)
+        assertFalse(directPrivate.ok); assertEquals("private_boundary", directPrivate.errorCode)
+        // Blank project is rejected while topics exist.
+        val (noProject, _) = s.submitLabJob("u", attemptKey = "k-noproj", command = "python x.py", cpu = 1, memoryMb = 128, timeoutSec = 20, diskMb = 32, now = now)
+        assertFalse(noProject.ok); assertEquals("project_required", noProject.errorCode)
+
+        // Completed dependent job loses every trace of the label on Russian "забудь"; independent job survives.
+        val (_, attA) = s.startAttempt("u", pa!!.id, "шаг A", listOf("a.csv"), 20, "python a.py", 1, 128, 20, 32, "key-a", now = now)
+        val (_, attB) = s.startAttempt("u", pb.id, "шаг B", listOf("b.csv"), 20, "python b.py", 1, 128, 20, 32, "key-b", now = now)
+        assertEquals("success", s.recordAttemptOutcome("u", pa.id, attA!!.id, "success", "метка $secret в результате", output = "output $secret", jobId = attA.jobId, now = now).let { if (it.ok) "success" else it.errorCode })
+        // Put the label in the completed job's command/output to verify purge of completed state too.
+        val stateWithOutput = store.load("u")
+        val jIdx = stateWithOutput.jobs.indexOfFirst { it.id == attA.jobId }
+        stateWithOutput.jobs[jIdx] = stateWithOutput.jobs[jIdx].copy(
+            status = "done", outcome = "success", output = "метка $secret", command = "python run.py --tag $secret",
+        )
+        store.save("u", stateWithOutput)
+        assertTrue(s.ownerFeedback("u", ta.id, "забудь", now = now + 10).ok)
+        val afterForget = store.load("u")
+        val forgottenJob = afterForget.jobs.single { it.id == attA.jobId }
+        assertEquals("cancelled", forgottenJob.status)
+        assertEquals("", forgottenJob.output); assertEquals("", forgottenJob.outcome)
+        assertEquals("[redacted]", forgottenJob.command); assertTrue(forgottenJob.inputData.isEmpty())
+        assertTrue(store.load("u").jobs.single { it.id == attB!!.jobId }.status == "queued")
+        assertTrue(s.activeReport("u").none { false } && !s.activeReport("u").contains("Вопрос A"))
+        assertTrue(s.activeReport("u").contains("Вопрос B"))
+        assertNull(s.topic("u", ta.id)?.takeIf { it.status != "deleted" })
+
+        // Russian "останови" and "прекрати" have the same effect as stop_research and block direct submitLabJob.
+        val (_, tc) = s.createTopic("u", "Тема C", "free_choice", "", now = now)
+        val (_, pc) = s.createProject("u", tc!!.id, "Вопрос C", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        assertTrue(s.ownerFeedback("u", tc.id, "останови", now = now + 20).ok)
+        assertEquals("stopped", s.topic("u", tc.id)!!.status)
+        assertEquals("stopped", s.project("u", pc!!.id)!!.status)
+        val (directStopped, _) = s.submitLabJob("u", pc.id, "a2", "k-stopped", "python c.py", 1, 128, 20, 32, now = now + 21)
+        assertFalse(directStopped.ok); assertEquals("project_not_active", directStopped.errorCode)
+        val (_, td) = s.createTopic("u", "Тема D", "free_choice", "", now = now)
+        val (_, pd) = s.createProject("u", td!!.id, "Вопрос D", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        assertTrue(s.ownerFeedback("u", td.id, "прекрати", now = now + 30).ok)
+        assertEquals("stopped", s.topic("u", td.id)!!.status)
+        val (directStopped2, _) = s.submitLabJob("u", pd!!.id, "a3", "k-stopped2", "python d.py", 1, 128, 20, 32, now = now + 31)
+        assertFalse(directStopped2.ok); assertEquals("project_not_active", directStopped2.errorCode)
+
+        // Memory exclusion also clears completed dependent job results while keeping independent work.
+        val (_, te) = s.createTopic("u", "Тема из памяти", "conversation", "источник", originSourceRef = "conv:9", now = now)
+        val (_, pe) = s.createProject("u", te!!.id, "Вопрос из памяти", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        val (_, attE) = s.startAttempt("u", pe!!.id, "шаг E", listOf("e.csv"), 20, "python e.py", 1, 128, 20, 32, "key-e", now = now)
+        s.recordAttemptOutcome("u", pe.id, attE!!.id, "falsified", "секрет памяти", output = "секрет памяти", jobId = attE.jobId, now = now)
+        val ex = s.applyMemoryExclusion("u", "conv:9", now = now + 40)
+        assertTrue(ex > 0)
+        val excludedJob = store.load("u").jobs.single { it.id == attE.jobId }
+        assertEquals("cancelled", excludedJob.status); assertEquals("", excludedJob.output); assertEquals("", excludedJob.outcome)
+        assertEquals("[redacted]", excludedJob.command)
+        assertTrue(store.load("u").jobs.single { it.id == attB!!.jobId }.status == "queued")
+
+        // Core proposals: counters-only JSON and tampered/missing build manifest are rejected; owner confirm needed.
+        val core = coreArtifact("core-9.zip")
+        val counters = File(tmp.root, "counters.json").apply { writeText("""{"passed":5,"failed":0}""") }
+        val noBinding = s.createProposal("u", "core", "Счётчики без привязки", "0.7.32", "0.7.31", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = core.absolutePath, testReportPath = counters.absolutePath, now = now)
+        assertFalse(noBinding.first.ok); assertEquals("test_report_not_bound_to_artifact", noBinding.first.errorCode)
+        val badManifest = File(tmp.root, "bad-core.zip")
+        ZipOutputStream(badManifest.outputStream()).use { z ->
+            z.putNextEntry(ZipEntry("build-manifest.json"))
+            z.write("""{"kind":"core","version":"0.7.32","sourceCommit":"","modulesCompatible":true,"artifactSha256":"deadbeef"}""".toByteArray())
+            z.closeEntry()
+            z.putNextEntry(ZipEntry("core.apk")); z.write("not-the-hash".toByteArray()); z.closeEntry()
+        }
+        val badCore = s.createProposal("u", "core", "Поддельный манифест", "0.7.32", "0.7.31", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = badManifest.absolutePath, testReportPath = report("bad-core.json", artifact = badManifest).absolutePath, now = now)
+        assertFalse(badCore.first.ok)
+        val goodReport = report("core-9-report.json", artifact = core)
+        val (_, proposal) = s.createProposal("u", "core", "Проверяемая сборка", "0.7.32", "0.7.31", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = core.absolutePath, testReportPath = goodReport.absolutePath, now = now)
+        val pr = proposal!!
+        val beforeVersions = s.workingVersions("u")
+        // Even viewed, programmatic approval without the Core owner-confirmation flag is refused.
+        assertTrue(s.ownerDecision("u", pr.id, "покажи", now = now).ok)
+        val notOwner = s.ownerDecision("u", pr.id, "approve", pr.contentHash, now = now, ownerConfirmed = false)
+        assertFalse(notOwner.ok); assertEquals("owner_confirmation_required", notOwner.errorCode)
+        val approved = s.ownerDecision("u", pr.id, "установить_согласовано", pr.contentHash, now = now, ownerConfirmed = true)
+        assertTrue(approved.ok)
+        assertEquals("approved_not_installed", s.proposals("u").single { it.id == pr.id }.status)
+        assertEquals(beforeVersions, s.workingVersions("u"))
+        // Substituting the artifact after approval revokes consent.
+        core.writeBytes("substituted-core-bytes".toByteArray())
+        assertFalse(s.ownerDecision("u", pr.id, "approve", pr.contentHash, now = now + 1, ownerConfirmed = true).ok)
+        assertEquals("changes_requested", s.proposals("u").single { it.id == pr.id }.status)
+        assertFalse(s.installByLab("u", pr.id).ok)
+    }
+
+    @Test fun stage10_selfChoiceLookupScrubRealExecutorProvenanceRecoveryAndSharePayload() {
+        val store = MemoryStore(); val s = svc(store)
+        // Athena chooses her own topic with no owner input; seed carries a public lookup hint.
+        val (cr, topic) = s.selfChooseTopic("u", now)
+        assertTrue(cr.ok); assertNotNull(topic)
+        assertEquals("free_choice", topic!!.originType)
+        assertTrue(topic.title.contains("птиц", ignoreCase = true))
+        assertTrue(cr.message.contains("собственный интерес"))
+        val (cr2, topic2) = s.selfChooseTopic("u", now)
+        assertTrue(cr2.ok); assertNotEquals(topic.id, topic2!!.id)
+        // Closed detail is scrubbed from the seed lookup query and fallback title.
+        val secret = "ЗАКРЫТЫЙ-ЗАПРОС-10"
+        val (_, st) = s.createTopic("u", "Тема $secret", "free_choice", "", lookupQuery = "public hint $secret", now = now)
+        s.addPrivateBoundary("u", st!!.id, secret, now)
+        val q = s.cloudSearchQuery("u", st.id, "", now)
+        assertFalse(q.contains(secret)); assertTrue(q.contains("public hint"))
+        val q2 = s.cloudSearchQuery("u", st.id, secret, now)
+        assertFalse(q2.contains(secret))
+        // Real executor connection state + verified result with provenance and single budget charge.
+        assertTrue(s.configureLab("u", researchEnabled = true, allowedCpu = 2, allowedMemoryMb = 512,
+            allowedTimeoutSec = 60, allowedDiskMb = 64, budgetUnits = 20, now = now).ok)
+        val pin = "a".repeat(64)
+        assertTrue(s.saveExecutorConnection("u", "https://192.168.31.231:8444", "secret-token", pin, "docker", now).ok)
+        val cfg = s.labConfig("u")
+        assertFalse(cfg.executorSimulated); assertEquals("docker", cfg.executorBackend)
+        assertEquals(1, cfg.allowedCpu); assertEquals(256, cfg.allowedMemoryMb); assertEquals(32, cfg.allowedDiskMb)
+        val (_, proj) = s.createProject("u", topic.id, "Как птицы учатся петь?", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        val pid = proj!!.id
+        val (ar, att) = s.startAttempt("u", pid, "Синтетический опыт", listOf("synthetic_sequences.json"), 20,
+            "python pause_experiment.py", 1, 256, 20, 32, "real-key-1", now = now)
+        assertTrue(ar.ok); assertNotNull(att)
+        val used = s.labConfig("u").usedUnits
+        assertTrue(s.startLabJob("u", att!!.jobId, now).ok)
+        val fp = "f".repeat(64)
+        assertTrue(s.recordExecutorAccepted("u", att.jobId, fp, "s".repeat(64), "i".repeat(64), "docker", now).ok)
+        // Network failure marks unknown; repeat attemptKey does not charge again.
+        assertTrue(s.markJobUnknown("u", att.jobId, "connection_lost", now + 1).ok)
+        assertEquals("unknown", s.project("u", pid)!!.attempts.single { it.id == att.id }.status)
+        assertTrue(s.recoverStaleRunning("u", now + 100, now + 100) == 0)
+        // Reconcile with changed fingerprint is rejected.
+        val badFp = s.recordExecutorResult("u", att.jobId, "falsified", "obs", "out", "s".repeat(64), "i".repeat(64),
+            "r".repeat(64), "e".repeat(64), "docker", 0.9, now = now + 2)
+        assertFalse(badFp.first.ok); assertEquals("fingerprint_mismatch", badFp.first.errorCode)
+        // Matching verified result resolves unknown exactly once, revises hypothesis, keeps old result.
+        val revised = s.recordExecutorResult("u", att.jobId, "falsified",
+            "Отложенные примеры: baseline 3 обрыва, ожидание 350 мс — 0 обрывов ценой задержки.",
+            "output", "s".repeat(64), "i".repeat(64), "r".repeat(64), fp, "docker", 0.9,
+            newHypothesis = "Компромисс: ожидание уменьшает обрывы, но увеличивает задержку.", now = now + 3)
+        assertTrue(revised.first.ok)
+        val after = s.project("u", pid)!!
+        assertEquals(2, after.hypothesisVersion)
+        assertEquals("falsified", after.attempts.single { it.id == att.id }.status)
+        assertEquals(1, after.revisions.count { it.status == "superseded" })
+        assertEquals(used, s.labConfig("u").usedUnits)
+        val jobAfter = s.labJobs("u").single { it.id == att.jobId }
+        assertEquals("falsified", jobAfter.outcome); assertEquals("docker", jobAfter.isolation)
+        assertEquals("r".repeat(64), jobAfter.resultSha256); assertEquals(fp, jobAfter.requestFingerprint)
+        // Duplicate result record is idempotent.
+        val again = s.recordExecutorResult("u", att.jobId, "falsified", "obs", "out", "s".repeat(64), "i".repeat(64),
+            "r".repeat(64), fp, "docker", 0.9, now = now + 4)
+        assertTrue(again.first.ok); assertEquals(2, s.project("u", pid)!!.hypothesisVersion)
+        assertEquals(1, s.project("u", pid)!!.attempts.size)
+        // Share payload mentions tradeoff, source ref and next step; silence after markUpdateShared or no_tell.
+        val payload = s.sharePayload("u", pid, now + 5)!!
+        assertEquals("curiosity:${topic.id}", payload["sourceRef"])
+        assertTrue(payload["text"]!!.contains("опровергнуто") || payload["text"]!!.contains("компромисс"))
+        assertTrue(s.markUpdateShared("u", pid, now + 5) != null)
+        assertNull(s.sharePayload("u", pid, now + 6))
+        // Repeating the same attemptKey returns the same attempt/job and never recharges.
+        val (dup, attDup) = s.startAttempt("u", pid, "Синтетический опыт", listOf("synthetic_sequences.json"), 20,
+            "python pause_experiment.py", 1, 256, 20, 32, "real-key-1", now = now + 7)
+        assertTrue(dup.ok); assertEquals(att.id, attDup!!.id); assertEquals(used, s.labConfig("u").usedUnits)
+        // Owner forbid-tell makes the payload silent; stop marks stopped.
+        assertTrue(s.ownerFeedback("u", st.id, "не рассказывай", now = now + 8).ok)
+        assertNull(s.sharePayload("u", pid, now + 8))
+        // Stale running recovery only touches jobs older than process creation, once.
+        val (_, p2) = s.createProject("u", topic2.id, "Второй вопрос", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        val (_, a2) = s.startAttempt("u", p2!!.id, "Шаг", listOf("synthetic_sequences.json"), 20,
+            "python pause_experiment.py", 1, 256, 20, 32, "real-key-2", now = now + 20)
+        s.startLabJob("u", a2!!.jobId, now + 20)
+        assertEquals(1, s.recoverStaleRunning("u", now + 21, now + 21))
+        assertEquals(0, s.recoverStaleRunning("u", now + 21, now + 22))
+        assertEquals("unknown", s.labJobs("u").single { it.id == a2.jobId }.status)
+        assertEquals("unknown", s.project("u", p2.id)!!.attempts.single().status)
+    }
+
+    @Test fun stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance() {
+        val store = MemoryStore(); val s = svc(store)
+        assertTrue(s.configureLab("u", researchEnabled = true, executorConnected = true, allowedCpu = 1, allowedMemoryMb = 256,
+            allowedTimeoutSec = 30, allowedDiskMb = 32, budgetUnits = 20, now = now).ok)
+        val (_, topic) = s.selfChooseTopic("u", now)
+        val (_, project) = s.createProject("u", topic!!.id, "Вопрос о сбое", "м", "исходная гипотеза", "к", "с", now = now)
+        val (_, att) = s.startAttempt("u", project!!.id, "Шаг", listOf("synthetic_sequences.json"), 20,
+            "python pause_experiment.py", 1, 256, 20, 32, "partial-key", now = now)
+        s.startLabJob("u", att!!.jobId, now)
+        val fp = "a".repeat(64); val ss = "b".repeat(64); val ins = "c".repeat(64); val rs = "d".repeat(64)
+        s.recordExecutorAccepted("u", att.jobId, fp, ss, ins, "docker", now)
+        // Simulate a kill between the old two saves: job is done, attempt is still running/queued.
+        val st = store.load("u")
+        val ji = st.jobs.indexOfFirst { it.id == att.jobId }
+        st.jobs[ji] = st.jobs[ji].copy(status = "done", outcome = "falsified", output = "saved result", updatedAt = now + 1)
+        store.save("u", st)
+        assertEquals("queued", s.project("u", project.id)!!.attempts.single().status)
+        val used = s.labConfig("u").usedUnits
+        val res = s.recordExecutorResult("u", att.jobId, "falsified", "obs", "result",
+            ss, ins, rs, fp, "docker", 0.5, newHypothesis = "новая гипотеза", now = now + 2)
+        assertTrue(res.first.ok)
+        assertEquals(2, s.project("u", project.id)!!.hypothesisVersion)
+        assertEquals("falsified", s.project("u", project.id)!!.attempts.single().status)
+        assertEquals(rs, s.labJobs("u").single { it.id == att.jobId }.resultSha256)
+        assertEquals(used, s.labConfig("u").usedUnits)
+        // Repeating after finalization is idempotent.
+        val again = s.recordExecutorResult("u", att.jobId, "falsified", "obs", "result",
+            ss, ins, rs, fp, "docker", 0.5, newHypothesis = "не должна примениться", now = now + 3)
+        assertTrue(again.first.ok)
+        assertEquals(2, s.project("u", project.id)!!.hypothesisVersion)
+        assertEquals(1, s.project("u", project.id)!!.attempts.size)
     }
 }

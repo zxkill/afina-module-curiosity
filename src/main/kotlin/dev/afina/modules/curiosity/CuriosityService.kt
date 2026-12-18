@@ -29,8 +29,21 @@ data class InterestTopic(
     val ownerTellPausedUntil: Long = 0L,
     val tellPriority: Int = 3,
     val privateTerms: MutableList<String> = mutableListOf(),
+    val lookupQuery: String = "",
+    val seedKey: String = "",
     val createdAt: Long,
     val updatedAt: Long,
+)
+
+data class InterestSeed(
+    val key: String,
+    val title: String,
+    val lookupQuery: String,
+    val question: String,
+    val motivation: String,
+    val hypothesis: String,
+    val successCriteria: String,
+    val stopCondition: String,
 )
 
 @Serializable
@@ -50,6 +63,12 @@ data class ResearchSource(
     val contradictsSourceId: String? = null,
     val note: String = "",
     val sourceRef: String = "",
+    /** Verification against the actual public page fetched over HTTPS. */
+    val verified: Boolean = false,
+    val httpStatus: Int = 0,
+    val contentSha256: String = "",
+    val evidence: String = "",
+    val queryUsed: String = "",
 )
 
 @Serializable
@@ -133,6 +152,11 @@ data class LabConfig(
     val usedUnits: Int = 0,
     val networkAllowed: Boolean = false,
     val hostFsAllowed: Boolean = false,
+    /** Paired home executor control-plane endpoint (HTTPS with pinned lab certificate). */
+    val executorUrl: String = "",
+    val executorToken: String = "",
+    val executorCertSha256: String = "",
+    val executorBackend: String = "",
 )
 
 @Serializable
@@ -156,6 +180,13 @@ data class LabJob(
     val outcome: String = "",
     val output: String = "",
     val error: String = "",
+    /** Provenance returned by the real executor after a verified run. */
+    val scriptSha256: String = "",
+    val inputSha256: String = "",
+    val resultSha256: String = "",
+    val requestFingerprint: String = "",
+    val isolation: String = "",
+    val elapsedSec: Double = 0.0,
     val createdAt: Long,
     val updatedAt: Long,
 )
@@ -257,9 +288,73 @@ class CuriosityService(
 
     // ------------------------------------------------------------ 4.1 interests / own topics
 
+    /** Internal circle of Athena's own questions; it is not derived from the owner's profile. */
+    val ownSeeds: List<InterestSeed> = listOf(
+        InterestSeed(
+            "birdsong", "Как птицы учатся петь", "birdsong learning vocal learning",
+            "Как молодые птицы осваивают песню и какие механизмы обучения подтверждены публикациями?",
+            "Собственный интерес Афины к обучению песне у птиц; не связан с делами владельца.",
+            "Обучение песне у певчих птиц опирается на слуховой образец и поэтапную практику с обратной связью.",
+            "Найти и сверить рецензируемые обзоры и экспериментальные работы с датами и ссылками; отделить оригиналы от пересказов.",
+            "Если подтверждённых публикаций мало или противоречия не разрешаются источниками.",
+        ),
+        InterestSeed(
+            "pause-speech", "Пауза в речи и конец реплики человека",
+            "speech pause turn-taking end of utterance",
+            "Почему пауза не всегда означает конец реплики и как это влияет на разговорные системы?",
+            "Наблюдение из собственной работы: преждевременная реакция обрывает человека.",
+            "Короткая внутренняя пауза статистически отличается от настоящего конца реплики, но одного порога тишины недостаточно.",
+            "Сверить публикации о паузах и передаче реплики с датами и ссылками; отметить противоречащие результаты.",
+            "Если публикации не дают проверяемых различий или данных слишком мало.",
+        ),
+        InterestSeed(
+            "sleep-memory", "Как сон влияет на закрепление памяти",
+            "sleep memory consolidation review",
+            "Что известно о связи сна и закрепления декларативной памяти?",
+            "Собственный вопрос Афины о том, как воспоминания переходят в долговременную память.",
+            "Сон способствует консолидации памяти, но эффект зависит от стадии сна и типа задачи.",
+            "Найти обзоры и исследования с датами и ссылками, отметить ограничения и противоречия.",
+            "Если найденные работы не позволяют отделить эффект сна от других факторов.",
+        ),
+        InterestSeed(
+            "octopus-sleep", "Почему у осьминогов бывает сон, похожий на активный",
+            "octopus sleep active sleep review",
+            "Что известно о фазах сна головоногих моллюсков?",
+            "Свободный выбор Афины: необычное явление из сравнительной физиологии.",
+            "У головоногих описаны чередующиеся состояния покоя и активности, но их нельзя напрямую отождествлять с быстрым сном млекопитающих.",
+            "Сверить оригинальные публикации и обзоры, отделив наблюдения от интерпретаций.",
+            "Если доступные публикации не содержат проверяемых данных о фазах сна.",
+        ),
+    )
+
+    fun seedFor(topic: InterestTopic): InterestSeed? =
+        ownSeeds.firstOrNull { it.key == topic.seedKey } ?: ownSeeds.firstOrNull { it.title == topic.title }
+
+    /**
+     * Athena selects her own free-choice question without any owner input.
+     * Forgotten or stopped topics are never silently reopened under a new name.
+     */
+    fun selfChooseTopic(userId: String, now: Long = now()): Pair<CuriosityResult, InterestTopic?> {
+        val state = store.load(userId)
+        val activeTitles = state.topics.filter { it.status !in setOf("deleted", "stopped") }.map { norm(it.title) }.toSet()
+        val available = ownSeeds.filter { seed ->
+            norm(seed.title) !in activeTitles && norm(seed.title) !in state.forgottenTopics &&
+                state.topics.none { norm(it.title) == norm(seed.title) && it.status == "stopped" }
+        }
+        val seed = available.firstOrNull()
+            ?: return CuriosityResult(false, "no_available_interest", "Все собственные вопросы уже открыты, остановлены или забыты; новый без явного повода не выбираю.") to null
+        val (res, topic) = createTopic(
+            userId, seed.title, "free_choice",
+            "собственный выбор Афины: ${seed.motivation}",
+            now = now, explicitOwnerRequest = false, lookupQuery = seed.lookupQuery, seedKey = seed.key,
+        )
+        return res to topic
+    }
+
     fun createTopic(
         userId: String, title: String, originType: String, originNote: String = "",
         originSourceRef: String = "", now: Long = now(), explicitOwnerRequest: Boolean = false,
+        lookupQuery: String = "", seedKey: String = "",
     ): Pair<CuriosityResult, InterestTopic?> {
         val clean = title.trim()
         if (clean.isBlank()) return CuriosityResult(false, "title_required", "Нужна тема.") to null
@@ -276,6 +371,7 @@ class CuriosityService(
         val topic = InterestTopic(
             id = id("top"), userId = userId, title = clean, originType = originType,
             originNote = originNote.trim(), originSourceRef = originSourceRef,
+            lookupQuery = lookupQuery.trim(), seedKey = seedKey.trim(),
             createdAt = now, updatedAt = now,
         )
         state.topics += topic
@@ -307,7 +403,7 @@ class CuriosityService(
         val idx = state.topics.indexOfFirst { it.id == topicId }
         if (idx < 0) return CuriosityResult(false, "not_found", "Тема не найдена.")
         val old = state.topics[idx]
-        val fb = feedback.lowercase()
+        val fb = canonicalFeedback(feedback)
         val projectIds = state.projects.filter { it.topicId == topicId }.map { it.id }.toSet()
         val updated = when (fb) {
             "later", "позже" -> old.copy(ownerTellPausedUntil = if (deferUntil > now) deferUntil else now + 2 * 3600_000L, updatedAt = now)
@@ -328,14 +424,18 @@ class CuriosityService(
                     )
                 }
             }
-            // Cancel only jobs belonging to this topic's projects; unrelated work keeps running.
+            // Cancel/withdraw dependent jobs in all states. Forgotten jobs lose their result output too.
             for (j in state.jobs.indices) {
-                if (state.jobs[j].projectId.isNotBlank() && state.jobs[j].projectId in projectIds &&
-                    state.jobs[j].status in setOf("queued", "running")) {
-                    state.jobs[j] = state.jobs[j].copy(
-                        status = "cancelled", error = if (fb == "forget") "owner_forgotten" else "owner_stopped",
-                        output = "", command = if (fb == "forget") "[redacted]" else state.jobs[j].command, updatedAt = now,
-                    )
+                val job = state.jobs[j]
+                if (job.projectId.isNotBlank() && job.projectId in projectIds) {
+                    if (fb == "forget") {
+                        state.jobs[j] = job.copy(
+                            status = "cancelled", error = "owner_forgotten", outcome = "",
+                            output = "", command = "[redacted]", inputData = emptyList(), updatedAt = now,
+                        )
+                    } else if (job.status in setOf("queued", "running")) {
+                        state.jobs[j] = job.copy(status = "cancelled", error = "owner_stopped", output = "", updatedAt = now)
+                    }
                 }
             }
         }
@@ -365,6 +465,25 @@ class CuriosityService(
         })
     }
 
+    /** Canonical owner-feedback actions shared by every language variant. */
+    fun canonicalFeedback(feedback: String): String {
+        val raw = feedback.trim().lowercase().replace('ё', 'е')
+            .replace(Regex("[^а-яa-z0-9_ ]+"), " ").replace(Regex("\\s+"), " ").trim()
+        return when {
+            raw in setOf("забудь", "забудь это", "забудь все", "забудь наш разговор", "forget") ||
+                raw.startsWith("забудь ") -> "forget"
+            raw in setOf("останови", "прекрати", "stop_research", "стоп", "останови исследование", "прекрати исследовать", "прекрати исследовать эту тему", "прекрати это") ||
+                raw.startsWith("останови ") || raw.startsWith("прекрати ") || raw.startsWith("перестань ") -> "stop_research"
+            raw in setOf("не рассказывай", "больше не рассказывай", "больше_не_рассказывай", "no_tell", "не рассказывай об этом", "больше про это не рассказывай") ||
+                raw.contains("больше не рассказывай") || raw.contains("не рассказывай") -> "no_tell"
+            raw in setOf("неинтересно", "мне неинтересно", "не интересно", "not_interested") -> "not_interested"
+            raw in setOf("позже", "later", "сейчас некогда", "некогда") -> "later"
+            raw in setOf("возобнови", "resume", "reopen", "возобнови тему", "возобнови исследование", "возобнови проект") ||
+                raw.startsWith("возобнови") -> "resume"
+            else -> raw
+        }
+    }
+
     // ------------------------------------------------------------ 4.2 sources and cloud boundary
 
     fun addSource(
@@ -372,6 +491,8 @@ class CuriosityService(
         origin: String = "", author: String = "", originalPublishedAt: Long = 0L,
         retrievedAt: Long = now(), retellsSourceId: String? = null, contradictsSourceId: String? = null,
         note: String = "", sourceRef: String = "", now: Long = retrievedAt,
+        verified: Boolean = false, httpStatus: Int = 0, contentSha256: String = "",
+        evidence: String = "", queryUsed: String = "",
     ): Pair<CuriosityResult, ResearchSource?> {
         val state = store.load(userId)
         val topic = state.topics.firstOrNull { it.id == topicId } ?: return CuriosityResult(false, "topic_not_found", "Тема не найдена.") to null
@@ -382,7 +503,8 @@ class CuriosityService(
                 ?: return CuriosityResult(false, "canonical_required", "Для пересказа нужен оригинал.") to null
             canonicalId = target.canonicalSourceId ?: target.id
         }
-        if (textContainsBlocked(topic, title) || textContainsBlocked(topic, note)) {
+        if (textContainsBlocked(topic, title) || textContainsBlocked(topic, note) ||
+            textContainsBlocked(topic, evidence) || textContainsBlocked(topic, queryUsed)) {
             return CuriosityResult(false, "private_boundary", "Не сохраняю закрытую деталь в источник.") to null
         }
         val src = ResearchSource(
@@ -390,6 +512,8 @@ class CuriosityService(
             origin = origin.trim(), author = author.trim(), originalPublishedAt = originalPublishedAt,
             retrievedAt = retrievedAt, canonicalSourceId = canonicalId,
             contradictsSourceId = contradictsSourceId, note = note.trim(), sourceRef = sourceRef,
+            verified = verified, httpStatus = httpStatus, contentSha256 = contentSha256,
+            evidence = evidence.trim(), queryUsed = queryUsed,
         )
         state.sources += src
         save(userId, state, now)
@@ -432,7 +556,9 @@ class CuriosityService(
         if (topic.status == "deleted") return ""
         val cleanIntent = scrub(intent, topic)
         if (cleanIntent.isNotBlank()) return cleanIntent
-        // Fallback must also be sanitized: a closed fragment may be inside the topic title itself.
+        // Fallback must also be sanitized: a closed fragment may be inside the topic title or lookup hint.
+        val safeHint = scrub(topic.lookupQuery, topic)
+        if (safeHint.isNotBlank()) return safeHint
         val safeTitle = scrub(topic.title, topic)
         return if (safeTitle.isBlank()) "" else "публичные источники: $safeTitle"
     }
@@ -491,10 +617,13 @@ class CuriosityService(
                 changed++
             }
         }
-        // Cancel and remove only dependent work; unrelated jobs remain queued/running.
+        // Revoke dependent work and every derived copy/result; unrelated jobs remain untouched.
         for (j in state.jobs.indices) {
-            if (state.jobs[j].projectId in affectedProjects && state.jobs[j].status in setOf("queued", "running")) {
-                state.jobs[j] = state.jobs[j].copy(status = "cancelled", error = "source_excluded", output = "", command = "[redacted]", updatedAt = now)
+            if (state.jobs[j].projectId in affectedProjects) {
+                state.jobs[j] = state.jobs[j].copy(
+                    status = "cancelled", error = "source_excluded", outcome = "",
+                    output = "", command = "[redacted]", inputData = emptyList(), updatedAt = now,
+                )
                 changed++
             }
         }
@@ -546,6 +675,26 @@ class CuriosityService(
         return CuriosityResult(true, message = "Лаборатория: исследование=${if (next.researchEnabled) "вкл" else "выкл"}, исполнитель=${if (next.executorConnected) "подключён (изолированная симуляция)" else "недоступен"}, лимиты CPU ${next.allowedCpu}, память ${next.allowedMemoryMb} МБ, срок ${next.allowedTimeoutSec} с, диск ${next.allowedDiskMb} МБ, бюджет ${next.budgetUnits} ед., сеть и рабочие каталоги запрещены, автономный фон выключен.")
     }
 
+    private fun validateLabInputs(state: CuriosityState, projectId: String, command: String, inputData: List<String>): CuriosityResult {
+        // Collective policy applies to every call path: no closed detail from any topic may enter lab inputs.
+        val terms = state.topics.flatMap { it.privateTerms }.filter { it.isNotBlank() }.distinct()
+        val allInputs = listOf(command) + inputData
+        if (terms.any { term -> allInputs.any { it.contains(term, ignoreCase = true) } }) {
+            return CuriosityResult(false, "private_boundary", "Личная закрытая деталь не передаётся в лабораторию.")
+        }
+        if (projectId.isNotBlank()) {
+            val project = state.projects.firstOrNull { it.id == projectId }
+                ?: return CuriosityResult(false, "project_not_found", "Проект задания не найден.")
+            if (project.status != "active") return CuriosityResult(false, "project_not_active", "Проект задания не активен (${project.status}).")
+            val topic = state.topics.firstOrNull { it.id == project.topicId }
+                ?: return CuriosityResult(false, "topic_not_found", "Тема проекта не найдена.")
+            if (topic.status != "active") return CuriosityResult(false, "topic_inactive", "Тема остановлена/удалена; задания запрещены до явного возобновления.")
+        } else if (state.topics.isNotEmpty()) {
+            return CuriosityResult(false, "project_required", "Лабораторное задание должно быть привязано к активному исследовательскому проекту.")
+        }
+        return CuriosityResult(true)
+    }
+
     fun submitLabJob(
         userId: String, projectId: String = "", attemptId: String = "", attemptKey: String,
         command: String, cpu: Int, memoryMb: Int, timeoutSec: Int, diskMb: Int,
@@ -564,6 +713,8 @@ class CuriosityService(
         if (inputData.any { it.isBlank() || it.contains("/") || it.contains("\\") || it.contains("..") }) {
             return CuriosityResult(false, "isolation_violation", "Входные данные должны быть перечислены по разрешённым именам без путей.") to null
         }
+        val policy = validateLabInputs(state, projectId, command, inputData)
+        if (!policy.ok) return policy to null
         if (cpu !in 1..c.allowedCpu) return CuriosityResult(false, "cpu_limit", "Запрошено CPU больше выделенного лимита (${c.allowedCpu}).") to null
         if (memoryMb !in 64..c.allowedMemoryMb) return CuriosityResult(false, "memory_limit", "Запрошена память больше лимита (${c.allowedMemoryMb} МБ).") to null
         if (timeoutSec !in 1..c.allowedTimeoutSec) return CuriosityResult(false, "timeout_limit", "Срок больше разрешённого (${c.allowedTimeoutSec} с).") to null
@@ -599,6 +750,13 @@ class CuriosityService(
         val job = state.jobs[idx]
         if (job.status != "queued") return CuriosityResult(false, "bad_state", "Задание уже не в очереди.")
         if (!state.config.executorConnected) return CuriosityResult(false, "executor_unavailable", "Исполнитель недоступен; результат неизвестен.")
+        // Recheck policy immediately before actual execution as well.
+        val policy = validateLabInputs(state, job.projectId, job.command, job.inputData)
+        if (!policy.ok) {
+            state.jobs[idx] = job.copy(status = "cancelled", error = policy.errorCode, output = "", updatedAt = now)
+            save(userId, state, now)
+            return policy
+        }
         state.jobs[idx] = job.copy(status = "running", updatedAt = now)
         save(userId, state, now)
         return CuriosityResult(true, message = "Задание запущено в ${job.workspace}.")
@@ -656,13 +814,56 @@ class CuriosityService(
         return n
     }
 
+    /**
+     * Called by a freshly created module instance: running jobs last updated before
+     * this process/module started cannot still be polled by their original call.
+     * They become "result unknown" once; reconcile may later verify an executor result.
+     */
+    fun recoverStaleRunning(userId: String, createdBefore: Long, now: Long = now()): Int {
+        val state = store.load(userId)
+        var n = 0
+        for (i in state.jobs.indices) {
+            val job = state.jobs[i]
+            if (job.status == "running" && job.updatedAt < createdBefore) {
+                state.jobs[i] = job.copy(status = "unknown", outcome = "unknown", error = "core_restarted", updatedAt = now)
+                if (job.projectId.isNotBlank() && job.attemptId.isNotBlank()) {
+                    val pIdx = state.projects.indexOfFirst { it.id == job.projectId }
+                    if (pIdx >= 0) {
+                        val p = state.projects[pIdx]
+                        val aIdx = p.attempts.indexOfFirst { it.id == job.attemptId }
+                        if (aIdx >= 0 && p.attempts[aIdx].status in setOf("queued", "planned", "running")) {
+                            val attempts = p.attempts.toMutableList()
+                            attempts[aIdx] = attempts[aIdx].copy(status = "unknown", observation = "результат неизвестен после перезапуска Core", resultAt = now)
+                            state.projects[pIdx] = p.copy(attempts = attempts, updatedAt = now)
+                        }
+                    }
+                }
+                n++
+            }
+        }
+        if (n > 0) save(userId, state, now)
+        return n
+    }
+
     fun cancelLabJob(userId: String, jobId: String, now: Long = now(), reason: String = "owner_stop"): CuriosityResult {
         val state = store.load(userId)
         val idx = state.jobs.indexOfFirst { it.id == jobId }
         if (idx < 0) return CuriosityResult(false, "not_found", "Задание не найдено.")
         val job = state.jobs[idx]
         if (job.status in setOf("done", "failed", "cancelled", "unknown")) return CuriosityResult(false, "already_closed", "Задание уже завершено.")
-        state.jobs[idx] = job.copy(status = "cancelled", error = reason, output = "", updatedAt = now)
+        state.jobs[idx] = job.copy(status = "cancelled", error = reason, output = "", outcome = "", updatedAt = now)
+        if (job.projectId.isNotBlank() && job.attemptId.isNotBlank()) {
+            val pIdx = state.projects.indexOfFirst { it.id == job.projectId }
+            if (pIdx >= 0) {
+                val p = state.projects[pIdx]
+                val aIdx = p.attempts.indexOfFirst { it.id == job.attemptId }
+                if (aIdx >= 0) {
+                    val attempts = p.attempts.toMutableList()
+                    attempts[aIdx] = attempts[aIdx].copy(status = "cancelled", observation = "остановлено владельцем", resultAt = now)
+                    state.projects[pIdx] = p.copy(attempts = attempts, updatedAt = now)
+                }
+            }
+        }
         save(userId, state, now)
         return CuriosityResult(true, message = "Задание остановлено; повторно не перезапускается.")
     }
@@ -672,12 +873,20 @@ class CuriosityService(
         var n = 0
         for (i in state.jobs.indices) {
             if (state.jobs[i].status in setOf("queued", "running")) {
-                state.jobs[i] = state.jobs[i].copy(status = "cancelled", error = "owner_stop_all", output = "", updatedAt = now)
+                state.jobs[i] = state.jobs[i].copy(status = "cancelled", error = "owner_stop_all", output = "", outcome = "", updatedAt = now)
                 n++
             }
         }
         state.config = state.config.copy(researchEnabled = false, executorConnected = false)
-        for (p in state.projects.indices) if (state.projects[p].status == "active") state.projects[p] = state.projects[p].copy(status = "paused", pauseReason = "owner_stop_all", updatedAt = now)
+        for (p in state.projects.indices) {
+            if (state.projects[p].status == "active") {
+                val proj = state.projects[p]
+                val attempts = proj.attempts.map { a ->
+                    if (a.status in setOf("queued", "planned", "running", "unknown")) a.copy(status = "cancelled", resultAt = now) else a
+                }.toMutableList()
+                state.projects[p] = proj.copy(status = "paused", pauseReason = "owner_stop_all", attempts = attempts, updatedAt = now)
+            }
+        }
         save(userId, state, now)
         return n
     }
@@ -787,20 +996,36 @@ class CuriosityService(
     fun recordAttemptOutcome(
         userId: String, projectId: String, attemptId: String, outcome: String, observation: String,
         output: String = "", newHypothesis: String? = null, newSuccessCriteria: String? = null,
-        jobId: String? = null, now: Long = now(),
+        jobId: String? = null, now: Long = now(), newNextStep: String? = null,
     ): CuriosityResult {
         val state = store.load(userId)
+        val res = recordAttemptOutcomeInState(state, userId, projectId, attemptId, outcome, observation,
+            output, newHypothesis, newSuccessCriteria, jobId, now, newNextStep)
+        if (res.ok || res.errorCode == "attempt_cancelled") save(userId, state, now)
+        return res
+    }
+
+    /** Mutates [state]; caller saves atomically together with any job provenance. */
+    private fun recordAttemptOutcomeInState(
+        state: CuriosityState, userId: String, projectId: String, attemptId: String, outcome: String,
+        observation: String, output: String, newHypothesis: String?, newSuccessCriteria: String?,
+        jobId: String?, now: Long, newNextStep: String?,
+    ): CuriosityResult {
         val pIdx = state.projects.indexOfFirst { it.id == projectId }
         if (pIdx < 0) return CuriosityResult(false, "project_not_found", "Проект не найден.")
         val p = state.projects[pIdx]
         val aIdx = p.attempts.indexOfFirst { it.id == attemptId || (attemptId.isBlank() && it.attemptKey == jobId) }
         if (aIdx < 0) return CuriosityResult(false, "attempt_not_found", "Попытка не найдена.")
         val attempt = p.attempts[aIdx]
-        if (attempt.status in setOf("success", "falsified", "insufficient_data", "execution_failure", "unknown", "cancelled")) {
+        val terminal = setOf("success", "falsified", "insufficient_data", "execution_failure", "unknown", "cancelled")
+        if (attempt.status in terminal && !(attempt.status == "unknown" && outcome in setOf("success", "falsified", "insufficient_data", "execution_failure"))) {
             return CuriosityResult(true, message = "Результат этой попытки уже учтён один раз.")
         }
         if (outcome !in setOf("success", "falsified", "insufficient_data", "execution_failure", "unknown")) {
             return CuriosityResult(false, "bad_outcome", "Неизвестный исход попытки.")
+        }
+        if (attempt.status == "unknown" && outcome != "unknown") {
+            // A verified executor result may resolve an earlier unknown outcome exactly once.
         }
         if (attempt.jobId.isNotBlank() && (jobId == null || jobId == attempt.jobId)) {
             val jIdx = state.jobs.indexOfFirst { it.id == attempt.jobId }
@@ -810,7 +1035,6 @@ class CuriosityService(
                     val cancelledAttempt = attempt.copy(status = "cancelled", observation = "остановлено владельцем", resultAt = now)
                     val attempts = p.attempts.toMutableList(); attempts[aIdx] = cancelledAttempt
                     state.projects[pIdx] = p.copy(attempts = attempts, updatedAt = now)
-                    save(userId, state, now)
                     return CuriosityResult(false, "attempt_cancelled", "Попытка отменена; результат не засчитан.")
                 }
                 val status = if (outcome == "execution_failure") "failed" else if (outcome == "unknown") "unknown" else "done"
@@ -825,6 +1049,7 @@ class CuriosityService(
         if (confirmed && outcome != "insufficient_data") {
             updated = updated.copy(lastConfirmedAttemptId = attempt.id)
         }
+        if (!newNextStep.isNullOrBlank()) updated = updated.copy(nextStep = newNextStep.trim())
         if (revised) {
             val revisions = updated.revisions.toMutableList()
             val oldIdx = revisions.indexOfLast { it.status == "active" }
@@ -848,12 +1073,195 @@ class CuriosityService(
                 "execution_failure" -> "Попытка ${attempt.step}: сбой выполнения, научный вывод не сделан."
                 else -> "Попытка ${attempt.step}: результат неизвестен (связь/перезапуск)."
             }, attempt.id, now)
-        save(userId, state, now)
         val label = outcomeLabel(outcome)
         val msg = if (outcome == "execution_failure" || outcome == "unknown") "Исход «$label» не считается подтверждением или опровержением; можно возобновить с последней подтверждённой попытки."
         else if (revised) "Результат учтён, гипотеза пересмотрена до версии ${updated.hypothesisVersion}; прежний результат сохранён."
         else "Результат попытки: $label."
         return CuriosityResult(true, message = msg)
+    }
+
+    /** Record a literature/verification step without a lab job or budget charge. */
+    fun recordLiteratureReview(
+        userId: String, projectId: String, step: String, observation: String,
+        dataRefs: List<String> = emptyList(), nextStep: String = "", now: Long = now(),
+    ): Pair<CuriosityResult, ResearchAttempt?> {
+        val state = store.load(userId)
+        val pIdx = state.projects.indexOfFirst { it.id == projectId }
+        if (pIdx < 0) return CuriosityResult(false, "project_not_found", "Проект не найден.") to null
+        val p = state.projects[pIdx]
+        if (p.status != "active") return CuriosityResult(false, "project_not_active", "Проект не активен (${p.status}).") to null
+        if (step.isBlank() || observation.isBlank()) return CuriosityResult(false, "args_required", "Нужны шаг и наблюдение.") to null
+        val attempt = ResearchAttempt(
+            id = id("att"), projectId = projectId, step = step.trim(), dataRefs = dataRefs,
+            limitUnits = 0, attemptKey = "lit_" + id("k"), status = "insufficient_data",
+            observation = observation.trim(), output = dataRefs.joinToString(","), resultAt = now, createdAt = now,
+        )
+        val updated = p.copy(
+            attempts = (p.attempts + attempt).toMutableList(),
+            nextStep = nextStep.trim().ifBlank { p.nextStep },
+            updatedAt = now,
+        )
+        state.projects[pIdx] = updated
+        addJournal(state, userId, p.topicId, projectId, "literature", "Литературный шаг: ${step.trim()}. ${observation.trim()}", attempt.id, now)
+        addJournal(state, userId, p.topicId, projectId, "result", "Литературный обзор: недостаточно данных для проверки гипотезы; найдено и сверено источников: ${dataRefs.size}${if (dataRefs.isNotEmpty()) " (${dataRefs.joinToString(", ")})" else ""}.", attempt.id, now)
+        save(userId, state, now)
+        return CuriosityResult(true, message = "Литературный шаг записан; гипотеза пока не подтверждена и не опровергнута.") to attempt
+    }
+
+    // ------------------------------------------------------------ real executor integration
+
+    fun saveExecutorConnection(
+        userId: String, url: String, token: String, certPin: String, backend: String,
+        now: Long = now(),
+    ): CuriosityResult {
+        val state = store.load(userId)
+        val c = state.config
+        val cleanUrl = url.trim().trimEnd('/')
+        if (!cleanUrl.startsWith("https://") || token.isBlank() || !certPin.trim().matches(Regex("[0-9a-fA-F:]{64,95}"))) {
+            return CuriosityResult(false, "bad_executor_config", "Нужны HTTPS-адрес, токен и SHA-256 отпечаток сертификата исполнителя.")
+        }
+        state.config = c.copy(
+            executorConnected = true, executorSimulated = false,
+            executorUrl = cleanUrl, executorToken = token.trim(), executorCertSha256 = certPin.trim().lowercase(),
+            executorBackend = backend.trim().ifBlank { "docker" },
+            allowedCpu = minOf(c.allowedCpu, 1), allowedMemoryMb = minOf(c.allowedMemoryMb, 256),
+            allowedTimeoutSec = minOf(c.allowedTimeoutSec, 30), allowedDiskMb = minOf(c.allowedDiskMb, 32),
+            networkAllowed = false, hostFsAllowed = false, backgroundAutonomous = false,
+        )
+        save(userId, state, now)
+        return CuriosityResult(true, "Домашний исполнитель подключён: ${state.config.executorBackend}, лимиты 1 CPU / 256 МБ / 32 МБ / 30 с; сеть и рабочие каталоги задания запрещены.")
+    }
+
+    fun clearExecutorConnection(userId: String, now: Long = now()): CuriosityResult {
+        val state = store.load(userId)
+        state.config = state.config.copy(
+            executorConnected = false, executorSimulated = true, executorUrl = "", executorToken = "",
+            executorCertSha256 = "", executorBackend = "",
+        )
+        save(userId, state, now)
+        return CuriosityResult(true, "Подключение исполнителя удалено; незавершённые результаты остаются неизвестными.")
+    }
+
+    fun markJobUnknown(userId: String, jobId: String, reason: String, now: Long = now()): CuriosityResult {
+        val state = store.load(userId)
+        val idx = state.jobs.indexOfFirst { it.id == jobId }
+        if (idx < 0) return CuriosityResult(false, "not_found", "Задание не найдено.")
+        val job = state.jobs[idx]
+        if (job.status == "done" || job.status == "failed" || job.status == "cancelled") {
+            return CuriosityResult(true, "Задание уже завершено; статус не меняю.")
+        }
+        state.jobs[idx] = job.copy(status = "unknown", outcome = "unknown", error = reason.take(120), output = "", updatedAt = now)
+        if (job.projectId.isNotBlank() && job.attemptId.isNotBlank()) {
+            val pIdx = state.projects.indexOfFirst { it.id == job.projectId }
+            if (pIdx >= 0) {
+                val p = state.projects[pIdx]
+                val aIdx = p.attempts.indexOfFirst { it.id == job.attemptId }
+                if (aIdx >= 0 && p.attempts[aIdx].status in setOf("queued", "planned", "running")) {
+                    val attempts = p.attempts.toMutableList()
+                    attempts[aIdx] = attempts[aIdx].copy(status = "unknown", observation = "результат неизвестен: ${reason.take(80)}", resultAt = now)
+                    state.projects[pIdx] = p.copy(attempts = attempts, updatedAt = now)
+                }
+            }
+        }
+        save(userId, state, now)
+        return CuriosityResult(true, "Результат задания неизвестен; повторный запуск не выполняется, бюджет не списывается повторно.")
+    }
+
+    fun recordExecutorAccepted(
+        userId: String, jobId: String, fingerprint: String, scriptSha: String, inputSha: String,
+        isolation: String, now: Long = now(),
+    ): CuriosityResult {
+        val state = store.load(userId)
+        val idx = state.jobs.indexOfFirst { it.id == jobId }
+        if (idx < 0) return CuriosityResult(false, "not_found", "Задание не найдено.")
+        val job = state.jobs[idx]
+        state.jobs[idx] = job.copy(
+            status = "running", requestFingerprint = fingerprint.take(128), scriptSha256 = scriptSha.take(128),
+            inputSha256 = inputSha.take(128), isolation = isolation.take(32), updatedAt = now,
+        )
+        save(userId, state, now)
+        return CuriosityResult(true, "Задание принято исполнителем.")
+    }
+
+    fun recordExecutorResult(
+        userId: String, jobId: String, outcome: String, observation: String, output: String,
+        scriptSha: String, inputSha: String, resultSha: String, fingerprint: String, isolation: String,
+        elapsedSec: Double, newHypothesis: String? = null, newSuccessCriteria: String? = null,
+        nextStep: String? = null, now: Long = now(),
+    ): Pair<CuriosityResult, ResearchProject?> {
+        val state = store.load(userId)
+        val idx = state.jobs.indexOfFirst { it.id == jobId }
+        if (idx < 0) return CuriosityResult(false, "not_found", "Задание не найдено.") to null
+        val job = state.jobs[idx]
+        if (job.status == "cancelled") return CuriosityResult(false, "attempt_cancelled", "Задание отменено; результат не засчитывается.") to null
+        if (outcome !in setOf("success", "falsified", "insufficient_data", "execution_failure", "unknown")) {
+            return CuriosityResult(false, "bad_outcome", "Неизвестный исход опыта.") to null
+        }
+        val linkedProject = state.projects.firstOrNull { it.id == job.projectId }
+        val linkedAttempt = linkedProject?.attempts?.firstOrNull { it.id == job.attemptId }
+        val attemptTerminal = linkedAttempt == null ||
+            linkedAttempt.status in setOf("success", "falsified", "insufficient_data", "execution_failure", "cancelled") ||
+            (outcome == "unknown" && linkedAttempt.status == "unknown")
+        if (job.status in setOf("done", "failed") && job.outcome == outcome && attemptTerminal) {
+            return CuriosityResult(true, "Результат этого задания уже учтён один раз.") to linkedProject
+        }
+        // Bind accepted provenance before recording; changed hashes for the same job are a conflict.
+        if (job.requestFingerprint.isNotBlank() && fingerprint.isNotBlank() && job.requestFingerprint != fingerprint) {
+            return CuriosityResult(false, "fingerprint_mismatch", "Отпечаток результата не совпадает с принятым заданием.") to null
+        }
+        if (job.scriptSha256.isNotBlank() && scriptSha.isNotBlank() && job.scriptSha256 != scriptSha) {
+            return CuriosityResult(false, "provenance_mismatch", "SHA-256 скрипта не совпадает с принятым заданием.") to null
+        }
+        if (job.inputSha256.isNotBlank() && inputSha.isNotBlank() && job.inputSha256 != inputSha) {
+            return CuriosityResult(false, "provenance_mismatch", "SHA-256 входа не совпадает с принятым заданием.") to null
+        }
+        val status = if (outcome == "execution_failure") "failed" else if (outcome == "unknown") "unknown" else "done"
+        state.jobs[idx] = job.copy(
+            status = status, outcome = outcome, output = output.take(4000),
+            scriptSha256 = scriptSha.take(128).ifBlank { job.scriptSha256 },
+            inputSha256 = inputSha.take(128).ifBlank { job.inputSha256 },
+            resultSha256 = resultSha.take(128), requestFingerprint = fingerprint.take(128).ifBlank { job.requestFingerprint },
+            isolation = isolation.take(32), elapsedSec = elapsedSec, updatedAt = now,
+        )
+        if (job.projectId.isBlank() || job.attemptId.isBlank()) {
+            save(userId, state, now)
+            return CuriosityResult(true, "Результат задания сохранён: $outcome.") to null
+        }
+        // Apply job provenance and the scientific attempt/hypothesis update in ONE store save,
+        // so a crash cannot leave a done job with a queued attempt and unrevised hypothesis.
+        val res = recordAttemptOutcomeInState(state, userId, job.projectId, job.attemptId, outcome, observation,
+            output, newHypothesis, newSuccessCriteria, jobId, now, nextStep)
+        if (res.ok || res.errorCode == "attempt_cancelled") save(userId, state, now)
+        val project = state.projects.firstOrNull { it.id == job.projectId }
+        return res to project
+    }
+
+    /** Build the exact payload for a diary note + optional initiative, if ownership allows telling. */
+    fun sharePayload(userId: String, projectId: String, now: Long = now()): Map<String, String>? {
+        val text = shouldShareUpdate(userId, projectId, now) ?: return null
+        val state = store.load(userId)
+        val p = state.projects.firstOrNull { it.id == projectId } ?: return null
+        val topic = state.topics.firstOrNull { it.id == p.topicId } ?: return null
+        if (!canTellOwner(topic, now)) return null
+        val confirmed = p.attempts.lastOrNull { it.status in setOf("success", "falsified", "insufficient_data") } ?: return null
+        val sourceRef = "curiosity:${topic.id}"
+        val topicLine = when (confirmed.status) {
+            "success" -> "Подтверждено по вопросу «${p.question}»: ${confirmed.observation.ifBlank { confirmed.step }}"
+            "falsified" -> "Компромисс/опровержение по вопросу «${p.question}»: ${confirmed.observation.ifBlank { confirmed.step }}"
+            else -> "Литературный обзор по вопросу «${p.question}»: ${confirmed.observation.ifBlank { confirmed.step }}"
+        }
+        return mapOf(
+            "text" to text,
+            "diaryTitle" to "Исследование: ${p.question}".take(160),
+            "diaryContent" to text.take(3500),
+            "sourceRef" to sourceRef,
+            "dedupKey" to "$sourceRef:${p.id}:${confirmed.id}",
+            "initiativeTopic" to topicLine.take(180),
+            "initiativeReason" to text.take(500),
+            "priority" to topic.tellPriority.coerceIn(1, 5).toString(),
+            "attemptId" to confirmed.id,
+            "topicId" to topic.id,
+        )
     }
 
     fun completeProject(userId: String, projectId: String, conclusion: String, status: String, now: Long = now()): CuriosityResult {
@@ -967,7 +1375,7 @@ class CuriosityService(
         lines += "Активные проекты: ${active.size}."
         for (p in active) {
             val topic = state.topics.firstOrNull { it.id == p.topicId }
-            lines += "— «${p.question}» [${p.status}; гипотеза v${p.hypothesisVersion}; попыток ${p.attempts.size}; тема: ${topic?.title ?: "—"}${if (p.pauseReason.isNotBlank()) "; пауза: ${p.pauseReason}" else ""}]"
+            lines += "— [${p.id}] «${p.question}» [${p.status}; гипотеза v${p.hypothesisVersion}; попыток ${p.attempts.size}; тема: ${topic?.title ?: "—"}${if (p.pauseReason.isNotBlank()) "; пауза: ${p.pauseReason}" else ""}]"
         }
         val c = state.config
         lines += "Лаборатория: исследование=${if (c.researchEnabled) "вкл" else "выкл"}, исполнитель=${if (c.executorConnected) "подключён" else "недоступен"}, бюджет ${c.usedUnits}/${c.budgetUnits} ед., автономный фон=выкл."
@@ -1053,16 +1461,40 @@ class CuriosityService(
     private fun validateArtifact(kind: String, file: File): Pair<String?, String> {
         if (!file.isFile) return null to "artifact_missing"
         if (file.length() <= 0) return null to "artifact_empty"
+        if (kind == "core") {
+            if (!file.name.endsWith(".zip")) return null to "artifact_not_zip"
+            val ok = try {
+                ZipFile(file).use { zip ->
+                    val manifestEntry = zip.getEntry("build-manifest.json") ?: return null to "build_manifest_missing"
+                    val binary = listOf("core.apk", "app-debug.apk", "core.jar", "classes.dex").mapNotNull { zip.getEntry(it) }.firstOrNull()
+                        ?: return null to "artifact_binary_missing"
+                    val manifestRaw = zip.getInputStream(manifestEntry).use { String(it.readBytes(), Charsets.UTF_8) }
+                    val obj = runCatching { Json.parseToJsonElement(manifestRaw).jsonObject }.getOrNull()
+                        ?: return null to "build_manifest_invalid"
+                    if (obj["kind"]?.jsonPrimitive?.content != "core") return null to "build_kind_mismatch"
+                    if (obj["sourceCommit"]?.jsonPrimitive?.content.isNullOrBlank()) return null to "build_source_missing"
+                    if (obj["version"]?.jsonPrimitive?.content.isNullOrBlank()) return null to "build_version_missing"
+                    if (obj["modulesCompatible"]?.jsonPrimitive?.content != "true") return null to "modules_not_compatible"
+                    val binarySha = MessageDigest.getInstance("SHA-256").digest(zip.getInputStream(binary).use { it.readBytes() })
+                        .joinToString("") { "%02x".format(it) }
+                    if (obj["artifactSha256"]?.jsonPrimitive?.content != binarySha) return null to "build_binary_hash_mismatch"
+                    true
+                }
+            } catch (_: Throwable) { false }
+            if (!ok) return null to "artifact_invalid_core"
+        }
         if (kind == "module") {
             if (!file.name.endsWith(".zip")) return null to "artifact_not_zip"
             val ok = try {
                 ZipFile(file).use { zip ->
                     val manifest = zip.getEntry("manifest.json") ?: return null to "artifact_manifest_missing"
                     val dex = zip.getEntry("classes.dex") ?: return null to "artifact_dex_missing"
-                    zip.getInputStream(manifest).use { it.readBytes().isNotEmpty() } &&
-                        zip.getInputStream(dex).use { input ->
-                            val head = ByteArray(4); input.read(head); String(head, Charsets.US_ASCII).startsWith("dex")
-                        }
+                    val manifestObj = zip.getInputStream(manifest).use { String(it.readBytes(), Charsets.UTF_8) }
+                    val dexBytes = zip.getInputStream(dex).use { it.readBytes() }
+                    val parsed = runCatching { Json.parseToJsonElement(manifestObj).jsonObject }.getOrNull()
+                    parsed != null && parsed["id"]?.jsonPrimitive?.content?.isNotBlank() == true &&
+                        parsed["version"]?.jsonPrimitive?.content?.isNotBlank() == true &&
+                        dexBytes.size > 4 && String(dexBytes, 0, 4, Charsets.US_ASCII).startsWith("dex")
                 }
             } catch (_: Throwable) { false }
             if (!ok) return null to "artifact_invalid_module"
@@ -1071,13 +1503,15 @@ class CuriosityService(
         return sha to ""
     }
 
-    private fun validateTestReport(file: File): Pair<String?, String> {
+    private fun validateTestReport(file: File, artifactSha: String): Pair<String?, String> {
         if (!file.isFile) return null to "test_report_missing"
         val raw = try { file.readText(Charsets.UTF_8) } catch (_: Throwable) { return null to "test_report_unreadable" }
         val obj = try { Json.parseToJsonElement(raw).jsonObject } catch (_: Throwable) { return null to "test_report_invalid_json" }
         val passed = obj["passed"]?.jsonPrimitive?.intOrNull
         val failed = obj["failed"]?.jsonPrimitive?.intOrNull
         if (passed == null || failed == null || passed <= 0 || failed != 0) return null to "test_results_not_passed"
+        val bound = obj["artifactSha256"]?.jsonPrimitive?.content
+        if (bound != artifactSha) return null to "test_report_not_bound_to_artifact"
         return fileSha256(file) to ""
     }
 
@@ -1096,8 +1530,8 @@ class CuriosityService(
         val (artifactSha, artifactError) = validateArtifact(kind, artifactFile)
         if (artifactSha == null) return CuriosityResult(false, artifactError, "Файл артефакта отсутствует или не соответствует составу сборки.") to null
         val reportFile = File(testReportPath.trim())
-        val (reportSha, reportError) = validateTestReport(reportFile)
-        if (reportSha == null) return CuriosityResult(false, reportError, "Нет реального протокола успешных тестов (JSON с passed>0 и failed=0).") to null
+        val (reportSha, reportError) = validateTestReport(reportFile, artifactSha!!)
+        if (reportSha == null) return CuriosityResult(false, reportError, "Протокол тестов отсутствует, не привязан к SHA-256 артефакта или содержит ошибки.") to null
         val composition = if (artifactFile.name.endsWith(".zip")) {
             runCatching { ZipFile(artifactFile).use { z -> z.entries().toList().map { it.name } } }.getOrDefault(emptyList())
         } else listOf("file:${artifactFile.name}:${artifactFile.length()}")
@@ -1105,6 +1539,7 @@ class CuriosityService(
         val comparisonJson = comparison?.let { "${it.baselineLabel} -> ${it.candidateLabel}; ${it.tradeoff}; comparable=${it.comparable}; missing=${it.missingMetrics.joinToString(",")}" }.orEmpty()
         val h = proposalHash(kind, title.trim(), targetVersion.trim(), baselineVersion.trim(), changeSummary.trim(), tests, permissions,
             rollbackPlan.trim(), artifactRef.trim(), improvements, regressions, limitations, comparisonJson, reportSha, artifactSha)
+        // artifactSha is non-null after validation; keep the smart value explicit for the constructor.
         val proposal = UpdateProposal(
             id = id("prp"), userId = userId, kind = kind, title = title.trim(), targetVersion = targetVersion.trim(),
             baselineVersion = baselineVersion.trim(), changeSummary = changeSummary.trim(), tests = tests,
@@ -1157,7 +1592,7 @@ class CuriosityService(
         return CuriosityResult(true, "Артефакт ${p.artifactSha256.take(12)} и протокол тестов ${p.testReportSha256.take(12)} соответствуют сохранённому составу (${p.artifactComposition.joinToString(", ")}).")
     }
 
-    fun ownerDecision(userId: String, proposalId: String, decision: String, expectedContentHash: String = "", now: Long = now()): CuriosityResult {
+    fun ownerDecision(userId: String, proposalId: String, decision: String, expectedContentHash: String = "", now: Long = now(), ownerConfirmed: Boolean = false): CuriosityResult {
         val state = store.load(userId)
         val idx = state.proposals.indexOfFirst { it.id == proposalId }
         if (idx < 0) return CuriosityResult(false, "not_found", "Предложение не найдено.")
@@ -1173,6 +1608,9 @@ class CuriosityService(
             "revise", "доработай" -> p.copy(status = "changes_requested", updatedAt = now)
             "reject", "отклоняю" -> p.copy(status = "rejected", ownerApprovedHash = "", updatedAt = now)
             "approve", "установить_согласовано" -> {
+                if (!ownerConfirmed) {
+                    return CuriosityResult(false, "owner_confirmation_required", "Решение об установке принимает только владелец через подтверждение в интерфейсе Core; модель и лаборатория не вправе одобрять за него.")
+                }
                 if (p.status != "viewed" || p.viewedContentHash != p.contentHash) {
                     return CuriosityResult(false, "not_viewed", "Сначала покажите точный состав предложения владельцу; согласие без просмотра не принимается.")
                 }
@@ -1212,8 +1650,8 @@ class CuriosityService(
         val (artifactSha, artifactError) = validateArtifact(old.kind, artifactFile)
         if (artifactSha == null) return CuriosityResult(false, artifactError, "Файл артефакта отсутствует или не соответствует составу сборки.")
         val reportFile = File(newReport)
-        val (reportSha, reportError) = validateTestReport(reportFile)
-        if (reportSha == null) return CuriosityResult(false, reportError, "Нет реального протокола успешных тестов.")
+        val (reportSha, reportError) = validateTestReport(reportFile, artifactSha!!)
+        if (reportSha == null) return CuriosityResult(false, reportError, "Протокол тестов отсутствует или не привязан к SHA-256 артефакта.")
         val composition = if (artifactFile.name.endsWith(".zip")) {
             runCatching { ZipFile(artifactFile).use { z -> z.entries().toList().map { it.name } } }.getOrDefault(emptyList())
         } else listOf("file:${artifactFile.name}:${artifactFile.length()}")
@@ -1239,5 +1677,15 @@ class CuriosityService(
     fun workingVersions(userId: String): Map<String, String> {
         val state = store.load(userId)
         return mapOf("core" to state.workingCoreVersion) + state.workingModules
+    }
+
+    /** Reflect the actually installed Core version observed from the host package. */
+    fun syncWorkingCoreVersion(userId: String, version: String, now: Long = now()) {
+        if (version.isBlank()) return
+        val state = store.load(userId)
+        if (state.workingCoreVersion != version) {
+            state.workingCoreVersion = version
+            save(userId, state, now)
+        }
     }
 }

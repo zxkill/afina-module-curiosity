@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 1,
+  "apiVersion": 1,
+  "id": "experiment_audit",
+  "name": "Аудит опытов",
+  "version": "0.1.0",
+  "author": "Афина (лаборатория)",
+  "type": "dex",
+  "category": "lab",
+  "description": "Сводка исходов опытов с пустым вводом, русскими синонимами и отказом в доступе; собрана Афиной в изолированном стенде.",
+  "official": false,
+  "sdkVersion": 1,
+  "minServerVersion": "0.7.32",
+  "entryPoint": "dev.afina.modules.experiment_audit.EntryPoint",
+  "defaultEnabled": false,
+  "requiresUser": true,
+  "permissions": [
+    "experiment_audit.read"
+  ],
+  "tools": [
+    {
+      "name": "experiment_audit_summary",
+      "title": "Сводка опытов",
+      "description": "Свести исходы опытов в счётчики; пустой список явно сообщает об отсутствии данных; доступ только локальному владельцу.",
+      "timeoutMs": 5000,
+      "permissions": [
+        "experiment_audit.read"
+      ],
+      "confirmation": "never",
+      "args": {
+        "type": "object",
+        "properties": {
+          "outcomes": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "intents": {},
+  "triggers": [],
+  "widgets": [],
+  "dexSha256": "f744deccea7d950f761fe257bcba15f9f0047b904cdeb65614032899a3539c7c"
+}

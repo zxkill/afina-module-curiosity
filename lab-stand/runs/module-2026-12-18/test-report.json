@@ -1,0 +1,28 @@
+{
+  "passed": 3,
+  "failed": 0,
+  "artifactSha256": "9b6117394971ce144004ed29c45df7ba9d10fffba2740d35ea2816cd3f9b8ec3",
+  "tests": [
+    "accessDeniedForAnonymousAndCloudAndAllowedLocally",
+    "emptyInputReportsNoData",
+    "mixedOutcomesAndRussianAliasesAreCounted"
+  ],
+  "suite": "OutcomeAuditTest",
+  "sdk": {
+    "coreVersion": "0.7.32",
+    "sourceCommit": "ee486ff",
+    "classesJarSha256": "4b25bdf2d922b21496d637c812e1576f0197e8dab52f0f7eb45c2ec708f46fd5"
+  },
+  "artifact": {
+    "moduleId": "experiment_audit",
+    "version": "0.1.0",
+    "dexSha256": "f744deccea7d950f761fe257bcba15f9f0047b904cdeb65614032899a3539c7c",
+    "zipSha256": "9b6117394971ce144004ed29c45df7ba9d10fffba2740d35ea2816cd3f9b8ec3"
+  },
+  "isolation": {
+    "network": "offline",
+    "secretsPresent": false,
+    "signed": false,
+    "note": "unsigned lab artifact; official module signing key was not available or used"
+  }
+}
