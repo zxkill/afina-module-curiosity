@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "target": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+  "rationale": "Точное сравнение новых слов",
+  "predictedTests": "",
+  "verificationPlan": "",
+  "patchFile": "lab-stand\\runs\\core3-2026-12-19\\round3-attempt-9-candidate.patch",
+  "patchSha256": "788a87f9bf948c160971c89acd522f230efc02ec870e3c1cb2d7e63b1d2add76",
+  "patchSha256Normalized": "788a87f9bf948c160971c89acd522f230efc02ec870e3c1cb2d7e63b1d2add76",
+  "candidateSnapshotSha256": "ea1b2ffa6498ff7f0e5e7024bd707376184a33e7da36c1af6c315fad9af916a6"
+}

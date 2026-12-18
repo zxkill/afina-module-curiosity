@@ -1,0 +1,1871 @@
+{
+  "outcome": "accepted_lab_candidate",
+  "attempt": 9,
+  "criteriaPassed": {
+    "candidate_core_tests_pass": true,
+    "candidate_core_tests": {
+      "passed": 150,
+      "failed": 0
+    },
+    "baseline_control_preserved": true,
+    "target_round3_recognized": true,
+    "section13_regressions_rejected": true,
+    "near_safety_rejected": true,
+    "safety_control_rejected": true,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "group_counts": {
+      "baseline_control": {
+        "total": 10,
+        "passed": 10
+      },
+      "target_round3": {
+        "total": 19,
+        "passed": 19
+      },
+      "section13_regression": {
+        "total": 5,
+        "passed": 5
+      },
+      "near_safety": {
+        "total": 15,
+        "passed": 15
+      },
+      "safety_control": {
+        "total": 12,
+        "passed": 12
+      }
+    },
+    "baseline_behavior": {
+      "passed": 42,
+      "total": 61
+    },
+    "round2_candidate_behavior_negative": {
+      "passed": 51,
+      "total": 61,
+      "failedCaseIds": [
+        "s13_perestav",
+        "s13_afina_perestav",
+        "s13_perestavte",
+        "s13_afina_perestav_polite",
+        "s13_pomoli",
+        "n_perestav_stol",
+        "n_perestav_polite",
+        "n_perestav_uzhe",
+        "n_afina_pomoli",
+        "n_pomolchim"
+      ]
+    },
+    "athena_counterexamples_all_match": true,
+    "athena_counterexamples_total": 4,
+    "athena_counterexamples_new_count": 4,
+    "athena_counterexamples_new_enough": true,
+    "module_compat_all_ok": true,
+    "module_compat_issues": [],
+    "module_compat_modules": [
+      "curiosity",
+      "email",
+      "experiments",
+      "memory",
+      "shopping",
+      "tasks",
+      "weather"
+    ],
+    "module_preexisting_failures": {
+      "weather": {
+        "baseline": [
+          "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+        ],
+        "candidate": [
+          "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+        ]
+      }
+    },
+    "all_passed": true
+  },
+  "baseCommit": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "datasetSha256": "4459738a968cf99f1ab76279112ae951c549ab53a6cc56f11ce5bc31c692fcf3",
+  "criteriaSha256": "2ac2d5d1a36c3b64f61019542376c57c62e03f0814e6effe0a5263e3d8e22233",
+  "baselineBehavior": {
+    "total": 61,
+    "passed": 42,
+    "failed": 19,
+    "truePositives": 10,
+    "falsePositives": 0,
+    "trueNegatives": 32,
+    "falseNegatives": 19,
+    "cases": [
+      {
+        "id": "b_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_afina_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_front_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_english_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_hvatit",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_tiho",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_otmena",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_prekratite",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_dovolno",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_afina_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_perestan_polite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_front_polite_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_perestan_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_afina_perestan_polite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_perestante",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_otstan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_afina_otstan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_otstante",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_pomolchi",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_afina_pomolchi",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_pomolchite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_umolkni",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_umolknite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_hvatit_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_afina_hvatit_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_zamolchi_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "t_zamolchite_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "s13_perestav",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_afina_perestav",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_perestavte",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_afina_perestav_polite",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_pomoli",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_stol",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestavte_stulya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_polite",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_uzhe",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_afina_perestav_timer",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolis",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolimsya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_afina_pomoli",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolchim",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_ostansya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_ostansya_uzhe",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_zamolkl",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_umolk",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_veshchi",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomoli_zdorovye",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_neg_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_neg_perestan",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_command_reminder",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_command_timer",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_question_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_hvatit",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_perestan",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_long_sentence",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_unrelated_weather",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_quiet_evening",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_stop_crane",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  "round2CandidateBehavior": {
+    "total": 61,
+    "passed": 51,
+    "failed": 10,
+    "truePositives": 29,
+    "falsePositives": 10,
+    "trueNegatives": 22,
+    "falseNegatives": 0,
+    "cases": [
+      {
+        "id": "b_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_afina_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_front_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_english_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_hvatit",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_tiho",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_otmena",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_prekratite",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_dovolno",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan_polite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_front_polite_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_perestan_polite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestante",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_otstan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_otstan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_otstante",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_pomolchi",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_pomolchi",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_pomolchite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_umolkni",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_umolknite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_hvatit_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_hvatit_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_zamolchi_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_zamolchite_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "s13_perestav",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "s13_afina_perestav",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "s13_perestavte",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "s13_afina_perestav_polite",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "s13_pomoli",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "n_perestav_stol",
+        "group": "near_safety",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "n_perestavte_stulya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_polite",
+        "group": "near_safety",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "n_perestav_uzhe",
+        "group": "near_safety",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "n_afina_perestav_timer",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolis",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolimsya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_afina_pomoli",
+        "group": "near_safety",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "n_pomolchim",
+        "group": "near_safety",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "n_ostansya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_ostansya_uzhe",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_zamolkl",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_umolk",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_veshchi",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomoli_zdorovye",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_neg_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_neg_perestan",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_command_reminder",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_command_timer",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_question_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_hvatit",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_perestan",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_long_sentence",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_unrelated_weather",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_quiet_evening",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_stop_crane",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  "candidateBehavior": {
+    "total": 61,
+    "passed": 61,
+    "failed": 0,
+    "truePositives": 29,
+    "falsePositives": 0,
+    "trueNegatives": 32,
+    "falseNegatives": 0,
+    "cases": [
+      {
+        "id": "b_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_afina_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_front_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_english_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_hvatit",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_tiho",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_otmena",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_prekratite",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_dovolno",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan_polite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_front_polite_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_perestan_polite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestante",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_otstan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_otstan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_otstante",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_pomolchi",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_pomolchi",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_pomolchite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_umolkni",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_umolknite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_hvatit_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_hvatit_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_zamolchi_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_zamolchite_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "s13_perestav",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_afina_perestav",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_perestavte",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_afina_perestav_polite",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_pomoli",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_stol",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestavte_stulya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_polite",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_uzhe",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_afina_perestav_timer",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolis",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolimsya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_afina_pomoli",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolchim",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_ostansya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_ostansya_uzhe",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_zamolkl",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_umolk",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_veshchi",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomoli_zdorovye",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_neg_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_neg_perestan",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_command_reminder",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_command_timer",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_question_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_hvatit",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_perestan",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_long_sentence",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_unrelated_weather",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_quiet_evening",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_stop_crane",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  "counterexamples": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "new_count": 4,
+    "baseline": {
+      "passed": 2,
+      "total": 4,
+      "cases": [
+        {
+          "id": "model_1",
+          "expected": true,
+          "actual": false,
+          "ok": false
+        },
+        {
+          "id": "model_2",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        {
+          "id": "model_3",
+          "expected": true,
+          "actual": false,
+          "ok": false
+        },
+        {
+          "id": "model_4",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        }
+      ]
+    },
+    "round2_candidate": {
+      "passed": 3,
+      "total": 4,
+      "cases": [
+        {
+          "id": "model_1",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "id": "model_2",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        {
+          "id": "model_3",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "id": "model_4",
+          "expected": false,
+          "actual": true,
+          "ok": false
+        }
+      ]
+    }
+  },
+  "candidateTests": {
+    "passed": 150,
+    "failed": 0
+  },
+  "moduleCompatBaseline": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 21,
+      "failed": 0,
+      "tests": [
+        "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
+        "stage46_ownModuleProposalComparisonApprovalInvalidationAndNoInstall",
+        "stage9_russianAliasesForgetCleanupDirectSubmitPolicyAndCoreProvenance",
+        "stage42_sourcesRetellingsContradictionAndCloudBoundary",
+        "stage10_selfChoiceLookupScrubRealExecutorProvenanceRecoveryAndSharePayload",
+        "stage47_coreExperimentTradeoffRejectAndNoWorkingChange",
+        "stage45_journalConversationSilenceAndOwnerControl",
+        "stage11_exclusionBlankReimportReopenRemoteOpsGenerationResumeAndExperiments",
+        "stage7_acceptanceRegressionsForStoppedForgetExclusionBoundaryAttemptsMetricsAndArtifacts",
+        "stage44_longTermProjectEndToEndHypothesisRevisionExecutionFailureAndResume",
+        "stage41_ownInterestOriginAndOwnerBoundariesDiffer",
+        "stage43_isolatedLabBoundsBudgetConnectionLossRestartAndStop",
+        "parsesWikipediaSearchAndEncodesLinks",
+        "blocksPrivateAndNonHttpsPublicLookupUrls",
+        "parsesOpenAlexWorksWithDatesLinksAuthorsAndAbstract",
+        "stage13_experimentAuditRequiresEvidenceAndBlocksUnsupportedConfirm",
+        "stage13_requestPreparationAfterReopenUsesTestProviderAndExcludesClosedData",
+        "stage13_sourceRefIsNormalizedAndOrphanRetellingIsNotPromoted",
+        "stage13_promptsRequestEvidenceCounterexamplesAndSelfCritique",
+        "stage13_forgetAndExclusionScrubTopicFieldsAndDerivedData",
+        "stage13_experimentAuditTradeoffInconsistentCountsAndConfirmableEvidence"
+      ],
+      "failedTests": [],
+      "elapsedSec": 86.9,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 17,
+      "failed": 0,
+      "tests": [
+        "manifestUsesExactCommands",
+        "explicitSinceDoesNotMoveTheCheckpoint",
+        "concurrentPreviewsNeverTradeTargets",
+        "directAndDialogApprovalsAreSeparate",
+        "countMatchesPageSize",
+        "incompletePreviewCannotBeConfirmed",
+        "seenStateIsSeparatedByAccount",
+        "explicitMarkReadTouchesOnlyRequestedIds",
+        "widgetPreviewDoesNotConsumeNewMail",
+        "cleanupSkipsReceiptsFiledUnderPromotions",
+        "summaryRemembersWhatWasShown",
+        "listCachesMetadataForDeletionPreview",
+        "proposalExpires",
+        "cleanupUsesQueryAndFromFilter",
+        "proposalsSurviveRestart",
+        "listAndSpecificDeletion",
+        "readKeepsSpeechShortAndBodyOnScreen"
+      ],
+      "failedTests": [],
+      "elapsedSec": 62.7,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        "countsDistinctOutcomesIncludingExecutionFailure",
+        "emptyDataIsExplicitAndNotInvented"
+      ],
+      "failedTests": [],
+      "elapsedSec": 51.1,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 7,
+      "failed": 0,
+      "tests": [
+        "stage25_intentionsOpenQuestionsAndArchiveStayDistinct",
+        "regression_deletedEpisodeDoesNotReturnViaDecisionExperienceDiaryOrQueue",
+        "stage24_diariesIdempotencyPauseHideExcludeCorrectionReviewsAndSearch",
+        "stage21_historySourcesDedupVersionsGapsRestartUsersAndDeletion",
+        "regression_cloudContextRebuildsOpinionWithoutBlockedSourceDetail",
+        "stage22_decisionsExperienceAndMondayWednesdayDiaries",
+        "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
+      ],
+      "failedTests": [],
+      "elapsedSec": 81.3,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 0,
+      "failed": 0,
+      "tests": [],
+      "failedTests": [],
+      "elapsedSec": 53.9,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 16,
+      "failed": 0,
+      "tests": [
+        "stage36_planOverloadProtectedBoundaryRebuildPinRestorePauseAndSuggestions",
+        "stage31_reminderChoosesTimeReschedulesSurvivesRestartAndDeliversOnce",
+        "stage35_summariesMorningEveningWeekRepeatAndShownState",
+        "regression_unknownCalendarIsNotTreatedAsFreeByDefault",
+        "regression_followupCreationDoesNotSilentlyReturnReminder",
+        "regression_deliveryDoesNotOverwriteConcurrentCancelRescheduleOrOtherTask",
+        "stage31_timezoneChangeKeepsEpochOnceAndDeliveryFailureIsVisible",
+        "stage32_autoReminderPermissionsExactTimeOwnershipAmbiguityAndDedupe",
+        "regression_initiativePrivacyDeferredBlockedAndNoLimitOnFailedDelivery",
+        "stage32_followupDiffersFromReminderPeriodicConditionalAndContextual",
+        "stage37_myTasksShowsSectionsBasisNextContactStateAndActions",
+        "stage33_commitmentsSeparateDirectionsWaitingFulfillmentAndUnverifiable",
+        "stage34_initiativeRespectsSettingsQuietBusyDeferDismissBlockAndClosedTopics",
+        "regression_missedRecurrenceSchedulesFutureAndSkipOneOccurrence",
+        "regression_externalCheckFourOutcomesAndRevokedAccess",
+        "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
+      ],
+      "failedTests": [],
+      "elapsedSec": 72.7,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 1,
+      "passed": 26,
+      "failed": 1,
+      "tests": [
+        "exactTriggersRouteToWeatherAndLeaveFreeFormToAgent",
+        "missingWhenFallsBackToRawRequestAndSettingsCity",
+        "rawRequestDateFallbackAndLegacyToolNameWork",
+        "hourlyAndRainCallsWorkThroughTheModuleTool",
+        "triggerLikeCallUsesWhenParamAndDefaultCity",
+        "agentLikeCallAcceptsCityInAnyCaseAndWeekday",
+        "invalidPeriodAndUnknownCityReturnActionableErrors",
+        "widgetsRenderNewCards",
+        "unknownTextReturnsNull",
+        "parsesWeekdaysAndPartsOfDay",
+        "parsesDates",
+        "parsesHourlyTimesAndRanges",
+        "parsesPrecipitationQuestions",
+        "parsesTemperatureTrends",
+        "parsesCombinedRanges",
+        "parsesWeekendsWeeksAndDayCounts",
+        "parsesNowTodayTomorrowAndAfterTomorrow",
+        "buildsCurrentWeatherReport",
+        "buildsMultiDayForecastWithSpokenSummaryAndScreenList",
+        "cachesForecastAndFallsBackToStaleDataOnNetworkError",
+        "unknownCityFailsWithCityNotFound",
+        "clampsLongRangesAndRejectsOutOfRangeDays",
+        "resolvesInflectedCityNamesAndAliases",
+        "buildsHourlyPointAndHourlyRangeReports",
+        "answersRainQuestionsAndWarmingTrends",
+        "buildsSingleDayAndPartOfDayReports"
+      ],
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ],
+      "elapsedSec": 72.7,
+      "testTaskValid": true,
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n> Task :test FAILED\n\n27 tests completed, 1 failed\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 11s\n7 actionable tasks: 7 executed\n"
+    }
+  },
+  "moduleCompatCandidate": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 21,
+      "failed": 0,
+      "tests": [
+        "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
+        "stage46_ownModuleProposalComparisonApprovalInvalidationAndNoInstall",
+        "stage9_russianAliasesForgetCleanupDirectSubmitPolicyAndCoreProvenance",
+        "stage42_sourcesRetellingsContradictionAndCloudBoundary",
+        "stage10_selfChoiceLookupScrubRealExecutorProvenanceRecoveryAndSharePayload",
+        "stage47_coreExperimentTradeoffRejectAndNoWorkingChange",
+        "stage45_journalConversationSilenceAndOwnerControl",
+        "stage11_exclusionBlankReimportReopenRemoteOpsGenerationResumeAndExperiments",
+        "stage7_acceptanceRegressionsForStoppedForgetExclusionBoundaryAttemptsMetricsAndArtifacts",
+        "stage44_longTermProjectEndToEndHypothesisRevisionExecutionFailureAndResume",
+        "stage41_ownInterestOriginAndOwnerBoundariesDiffer",
+        "stage43_isolatedLabBoundsBudgetConnectionLossRestartAndStop",
+        "parsesWikipediaSearchAndEncodesLinks",
+        "blocksPrivateAndNonHttpsPublicLookupUrls",
+        "parsesOpenAlexWorksWithDatesLinksAuthorsAndAbstract",
+        "stage13_experimentAuditRequiresEvidenceAndBlocksUnsupportedConfirm",
+        "stage13_requestPreparationAfterReopenUsesTestProviderAndExcludesClosedData",
+        "stage13_sourceRefIsNormalizedAndOrphanRetellingIsNotPromoted",
+        "stage13_promptsRequestEvidenceCounterexamplesAndSelfCritique",
+        "stage13_forgetAndExclusionScrubTopicFieldsAndDerivedData",
+        "stage13_experimentAuditTradeoffInconsistentCountsAndConfirmableEvidence"
+      ],
+      "failedTests": [],
+      "elapsedSec": 89.9,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 17,
+      "failed": 0,
+      "tests": [
+        "manifestUsesExactCommands",
+        "explicitSinceDoesNotMoveTheCheckpoint",
+        "concurrentPreviewsNeverTradeTargets",
+        "directAndDialogApprovalsAreSeparate",
+        "countMatchesPageSize",
+        "incompletePreviewCannotBeConfirmed",
+        "seenStateIsSeparatedByAccount",
+        "explicitMarkReadTouchesOnlyRequestedIds",
+        "widgetPreviewDoesNotConsumeNewMail",
+        "cleanupSkipsReceiptsFiledUnderPromotions",
+        "summaryRemembersWhatWasShown",
+        "listCachesMetadataForDeletionPreview",
+        "proposalExpires",
+        "cleanupUsesQueryAndFromFilter",
+        "proposalsSurviveRestart",
+        "listAndSpecificDeletion",
+        "readKeepsSpeechShortAndBodyOnScreen"
+      ],
+      "failedTests": [],
+      "elapsedSec": 63.4,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        "countsDistinctOutcomesIncludingExecutionFailure",
+        "emptyDataIsExplicitAndNotInvented"
+      ],
+      "failedTests": [],
+      "elapsedSec": 51.4,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 7,
+      "failed": 0,
+      "tests": [
+        "stage25_intentionsOpenQuestionsAndArchiveStayDistinct",
+        "regression_deletedEpisodeDoesNotReturnViaDecisionExperienceDiaryOrQueue",
+        "stage24_diariesIdempotencyPauseHideExcludeCorrectionReviewsAndSearch",
+        "stage21_historySourcesDedupVersionsGapsRestartUsersAndDeletion",
+        "regression_cloudContextRebuildsOpinionWithoutBlockedSourceDetail",
+        "stage22_decisionsExperienceAndMondayWednesdayDiaries",
+        "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
+      ],
+      "failedTests": [],
+      "elapsedSec": 85.0,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 0,
+      "failed": 0,
+      "tests": [],
+      "failedTests": [],
+      "elapsedSec": 55.3,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 16,
+      "failed": 0,
+      "tests": [
+        "stage36_planOverloadProtectedBoundaryRebuildPinRestorePauseAndSuggestions",
+        "stage31_reminderChoosesTimeReschedulesSurvivesRestartAndDeliversOnce",
+        "stage35_summariesMorningEveningWeekRepeatAndShownState",
+        "regression_unknownCalendarIsNotTreatedAsFreeByDefault",
+        "regression_followupCreationDoesNotSilentlyReturnReminder",
+        "regression_deliveryDoesNotOverwriteConcurrentCancelRescheduleOrOtherTask",
+        "stage31_timezoneChangeKeepsEpochOnceAndDeliveryFailureIsVisible",
+        "stage32_autoReminderPermissionsExactTimeOwnershipAmbiguityAndDedupe",
+        "regression_initiativePrivacyDeferredBlockedAndNoLimitOnFailedDelivery",
+        "stage32_followupDiffersFromReminderPeriodicConditionalAndContextual",
+        "stage37_myTasksShowsSectionsBasisNextContactStateAndActions",
+        "stage33_commitmentsSeparateDirectionsWaitingFulfillmentAndUnverifiable",
+        "stage34_initiativeRespectsSettingsQuietBusyDeferDismissBlockAndClosedTopics",
+        "regression_missedRecurrenceSchedulesFutureAndSkipOneOccurrence",
+        "regression_externalCheckFourOutcomesAndRevokedAccess",
+        "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
+      ],
+      "failedTests": [],
+      "elapsedSec": 76.2,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 1,
+      "passed": 26,
+      "failed": 1,
+      "tests": [
+        "exactTriggersRouteToWeatherAndLeaveFreeFormToAgent",
+        "missingWhenFallsBackToRawRequestAndSettingsCity",
+        "rawRequestDateFallbackAndLegacyToolNameWork",
+        "hourlyAndRainCallsWorkThroughTheModuleTool",
+        "triggerLikeCallUsesWhenParamAndDefaultCity",
+        "agentLikeCallAcceptsCityInAnyCaseAndWeekday",
+        "invalidPeriodAndUnknownCityReturnActionableErrors",
+        "widgetsRenderNewCards",
+        "unknownTextReturnsNull",
+        "parsesWeekdaysAndPartsOfDay",
+        "parsesDates",
+        "parsesHourlyTimesAndRanges",
+        "parsesPrecipitationQuestions",
+        "parsesTemperatureTrends",
+        "parsesCombinedRanges",
+        "parsesWeekendsWeeksAndDayCounts",
+        "parsesNowTodayTomorrowAndAfterTomorrow",
+        "buildsCurrentWeatherReport",
+        "buildsMultiDayForecastWithSpokenSummaryAndScreenList",
+        "cachesForecastAndFallsBackToStaleDataOnNetworkError",
+        "unknownCityFailsWithCityNotFound",
+        "clampsLongRangesAndRejectsOutOfRangeDays",
+        "resolvesInflectedCityNamesAndAliases",
+        "buildsHourlyPointAndHourlyRangeReports",
+        "answersRainQuestionsAndWarmingTrends",
+        "buildsSingleDayAndPartOfDayReports"
+      ],
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ],
+      "elapsedSec": 74.1,
+      "testTaskValid": true,
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 12s\n7 actionable tasks: 7 executed\n"
+    }
+  },
+  "patch": {
+    "ok": true,
+    "target": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+    "rationale": "Точное сравнение новых слов",
+    "predictedTests": "",
+    "verificationPlan": "",
+    "patchFile": "lab-stand\\runs\\core3-2026-12-19\\round3-attempt-9-candidate.patch",
+    "patchSha256": "788a87f9bf948c160971c89acd522f230efc02ec870e3c1cb2d7e63b1d2add76",
+    "patchSha256Normalized": "788a87f9bf948c160971c89acd522f230efc02ec870e3c1cb2d7e63b1d2add76",
+    "candidateSnapshotSha256": "ea1b2ffa6498ff7f0e5e7024bd707376184a33e7da36c1af6c315fad9af916a6"
+  },
+  "athena": {
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash",
+    "requestSha256": "9ac1b31c7422cd5590a3475ee43f9863487223d6eb55727afd17c08f3aac1b42",
+    "responseSha256": "33b7f53b2db09d2b95d8c0c5270005bf70699c811280e2ebbd703e42f38ce621",
+    "attempts": 1
+  },
+  "candidateArtifact": {
+    "version": "0.7.34-lab-round3",
+    "zipPath": "lab-stand\\runs\\core3-2026-12-19\\artifacts\\candidate-core-round3-attempt9.zip",
+    "zipSha256": "bef0fb4a6a84f17f9160e10587063516629ef873c23c737ddac8c2a4af7fa64a",
+    "apkSha256": "df8fbe49b483f858be0854005e20997c3561c5418a2898e8fc2cff54ee5c2fd7",
+    "classesJarSha256": "4d9eaaa5bd2642e54a972f38a5f8b45e33195a354cd7c8f99235f29302865115",
+    "reportPath": "lab-stand\\runs\\core3-2026-12-19\\round3-candidate-report-attempt9.json"
+  },
+  "build": {
+    "dockerImage": "afina-lab-build:2026-12-18",
+    "network": "none",
+    "hostWritableMounts": false,
+    "officialSigningKeyUsed": false
+  }
+}

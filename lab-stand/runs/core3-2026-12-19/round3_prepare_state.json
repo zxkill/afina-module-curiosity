@@ -1,0 +1,41 @@
+{
+  "baseCommit": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "baselineCore": "C:\\Users\\zxkil\\AppData\\Local\\Temp\\opencode\\afina-core-lab2-20261218-194956\\baseline-inputs\\core",
+  "baselineBuildDir": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\artifacts\\build-baseline",
+  "workDir": "C:\\Users\\zxkil\\AppData\\Local\\Temp\\opencode\\afina-core-round3-20261219-003852",
+  "datasetPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\data\\stop_phrase_round3_eval.json",
+  "datasetSha256": "4459738a968cf99f1ab76279112ae951c549ab53a6cc56f11ce5bc31c692fcf3",
+  "criteriaPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\data\\core_criteria_round3.md",
+  "criteriaSha256": "2ac2d5d1a36c3b64f61019542376c57c62e03f0814e6effe0a5263e3d8e22233",
+  "baselineClassesJar": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\artifacts\\build-baseline\\classes.jar",
+  "baselineClassesJarSha256": "9a1cbd17198a35723f04ce25e2c9c7fcf9d4b38a2aa2c6e57d8a72e5a549d41f",
+  "round2CandidateClassesJar": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\artifacts\\build-candidate-attempt-3\\classes.jar",
+  "round2CandidateClassesJarSha256": "6195374f3f0ef52f272d3320044c21adc876aca2bf302d595f78d8bd68b28ed8",
+  "round2DatasetSha256": "c7920246e123e6c26099e8e6e909a963ec4ab2baa2eb44830677abc3208a1aa6",
+  "baselineBehavior": {
+    "passed": 42,
+    "total": 61,
+    "falseNegatives": 19,
+    "falsePositives": 0
+  },
+  "round2CandidateBehavior": {
+    "passed": 51,
+    "total": 61,
+    "falseNegatives": 0,
+    "falsePositives": 10,
+    "failedCaseIds": [
+      "s13_perestav",
+      "s13_afina_perestav",
+      "s13_perestavte",
+      "s13_afina_perestav_polite",
+      "s13_pomoli",
+      "n_perestav_stol",
+      "n_perestav_polite",
+      "n_perestav_uzhe",
+      "n_afina_pomoli",
+      "n_pomolchim"
+    ]
+  },
+  "frozenBeforeRevisionRequest": true,
+  "requestSha256": "1f47b6893f5e7d81342cbcb25b37d2c415dc6d3c6d2033a0a11f3771c5ac0761"
+}

@@ -120,6 +120,11 @@ data class ResearchAttempt(
     val observation: String = "",
     val output: String = "",
     val resultAt: Long = 0L,
+    /** Structured post-analysis record: decision, observation and deterministic/scientific audit evidence. */
+    val analysisDecision: String = "",
+    val analysisObservation: String = "",
+    val analysisAuditJson: String = "",
+    val analysisReviewJson: String = "",
     val createdAt: Long,
 )
 
@@ -365,6 +370,81 @@ class CuriosityService(
     private fun norm(s: String) = s.lowercase().replace('ё', 'е').replace(Regex("[^а-яa-z0-9]+"), " ").trim()
     private fun hash(s: String) = fullHash(s).take(32)
     private fun fullHash(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+    private fun normRef(s: String) = s.trim()
+    private fun titleHash(title: String) = fullHash(norm(title))
+    private fun isTitleForgotten(state: CuriosityState, title: String): Boolean {
+        val legacy = norm(title)
+        val hashed = titleHash(title)
+        return state.forgottenTopics.any { it == hashed || it == legacy }
+    }
+    private fun markTitleForgotten(state: CuriosityState, title: String) {
+        val hashed = titleHash(title)
+        val legacy = norm(title)
+        state.forgottenTopics.removeAll { it == hashed || it == legacy }
+        state.forgottenTopics += hashed
+    }
+    private fun isExcludedRef(state: CuriosityState, raw: String): Boolean {
+        val ref = normRef(raw)
+        return ref.isNotEmpty() && state.exclusions.any { normRef(it) == ref }
+    }
+    private fun scrubDeletedTopic(t: InterestTopic, now: Long): InterestTopic = t.copy(
+        status = "deleted", title = "[удалённая тема]", originNote = "", originSourceRef = "",
+        privateTerms = mutableListOf(), lookupQuery = "", seedKey = "",
+        question = "", motivation = "", hypothesis = "", successCriteria = "",
+        stopCondition = "", resumeCondition = "", generated = false,
+        generationProvider = "", generationModel = "", generationRequestSha256 = "",
+        generationResponseSha256 = "", generationTraceJson = "",
+        ownerTell = "never_proactive", updatedAt = now,
+    )
+
+    private data class Revocation(val refs: MutableSet<String>, val sourceIds: MutableSet<String>, val topicIds: MutableSet<String>)
+
+    /**
+     * Transitive dependency closure for a forgotten/excluded source reference:
+     * direct refs -> sources and their retellings/summaries (canonical chain) ->
+     * topics originating from any revoked ref -> sources of those topics, to a fixed point.
+     * Independent publications/topics keep their own refs and stay untouched.
+     */
+    private fun revocationClosure(state: CuriosityState, directRefs: Collection<String>, directTopicIds: Collection<String>): Revocation {
+        val refs = directRefs.map { normRef(it) }.filter { it.isNotBlank() }.toMutableSet()
+        val sourceIds = mutableSetOf<String>()
+        val topicIds = directTopicIds.toMutableSet()
+        var changed = true
+        while (changed) {
+            changed = false
+            for (s in state.sources) {
+                if (s.id in sourceIds) continue
+                val canonicalParent = s.canonicalSourceId
+                val parentRevoked = canonicalParent != null && canonicalParent in sourceIds
+                val refRevoked = normRef(s.sourceRef).let { it.isNotBlank() && it in refs }
+                if (s.topicId in topicIds || refRevoked || parentRevoked) {
+                    sourceIds += s.id
+                    val sr = normRef(s.sourceRef)
+                    if (sr.isNotBlank() && refs.add(sr)) changed = true
+                    changed = true
+                }
+            }
+            for (t in state.topics) {
+                if (t.id in topicIds) continue
+                val tr = normRef(t.originSourceRef)
+                if (tr.isNotBlank() && tr in refs) {
+                    topicIds += t.id
+                    changed = true
+                }
+            }
+        }
+        return Revocation(refs, sourceIds, topicIds)
+    }
+
+    private fun closedTerms(state: CuriosityState): List<String> =
+        state.topics.filter { it.status != "deleted" }.flatMap { it.privateTerms }
+            .filter { it.isNotBlank() }.distinct()
+
+    private fun scrubWithTerms(text: String, terms: List<String>): String {
+        var out = text
+        for (term in terms) if (term.isNotBlank()) out = out.replace(term, " ", ignoreCase = true)
+        return out.replace(Regex("\\s+"), " ").trim()
+    }
 
     private fun addJournal(state: CuriosityState, userId: String, topicId: String, projectId: String, kind: String, text: String, refId: String, at: Long) {
         state.journal += JournalEntry(id = id("jrn"), userId = userId, topicId = topicId, projectId = projectId, kind = kind, text = text, refId = refId, createdAt = at)
@@ -422,7 +502,7 @@ class CuriosityService(
         val state = store.load(userId)
         val activeTitles = state.topics.filter { it.status !in setOf("deleted", "stopped") }.map { norm(it.title) }.toSet()
         val available = ownSeeds.filter { seed ->
-            norm(seed.title) !in activeTitles && norm(seed.title) !in state.forgottenTopics &&
+            norm(seed.title) !in activeTitles && !isTitleForgotten(state, seed.title) &&
                 state.topics.none { norm(it.title) == norm(seed.title) && it.status == "stopped" }
         }
         val seed = available.firstOrNull()
@@ -461,12 +541,13 @@ class CuriosityService(
         val allowedOrigins = setOf("free_choice", "adjacent", "owner_open_question", "error", "conversation")
         if (originType !in allowedOrigins) return CuriosityResult(false, "bad_origin", "Неизвестное происхождение темы.") to null
         val state = store.load(userId)
+        val cleanRef = normRef(originSourceRef)
         // An excluded memory source must never be re-imported under a new title through any path.
-        if (originSourceRef.isNotBlank() && originSourceRef in state.exclusions) {
+        if (cleanRef.isNotBlank() && isExcludedRef(state, cleanRef)) {
             return CuriosityResult(false, "source_excluded", "Источник исключён из памяти; повторный импорт темы с этой ссылкой запрещён.") to null
         }
         val key = norm(clean)
-        if (key in state.forgottenTopics && !explicitOwnerRequest) {
+        if (isTitleForgotten(state, clean) && !explicitOwnerRequest) {
             return CuriosityResult(false, "topic_forgotten", "Эта тема была удалена по просьбе владельца; без явной просьбы не возобновляю.") to null
         }
         state.topics.firstOrNull { norm(it.title) == key && it.status != "deleted" }?.let { existing ->
@@ -474,7 +555,7 @@ class CuriosityService(
         }
         val topic = InterestTopic(
             id = id("top"), userId = userId, title = clean, originType = originType,
-            originNote = originNote.trim(), originSourceRef = originSourceRef.trim(),
+            originNote = originNote.trim(), originSourceRef = cleanRef,
             lookupQuery = lookupQuery.trim(), seedKey = seedKey.trim(),
             question = question.trim(), motivation = motivation.trim(), hypothesis = hypothesis.trim(),
             successCriteria = successCriteria.trim(), stopCondition = stopCondition.trim(),
@@ -486,7 +567,7 @@ class CuriosityService(
             createdAt = now, updatedAt = now,
         )
         state.topics += topic
-        state.forgottenTopics.remove(key)
+        state.forgottenTopics.removeAll { it == titleHash(key) || it == key }
         addJournal(state, userId, topic.id, "", if (generated) "idea_generated" else "idea",
             "Выбран вопрос «$clean»: ${originExplanation(topic)}", topic.id, now)
         if (generated && generationTraceJson.isNotBlank()) {
@@ -527,7 +608,7 @@ class CuriosityService(
             "not_interested", "неинтересно" -> old.copy(ownerTell = "limited", tellPriority = maxOf(1, old.tellPriority - 2), updatedAt = now)
             "no_tell", "не_рассказывай", "больше_не_рассказывай" -> old.copy(ownerTell = "never_proactive", updatedAt = now)
             "stop_research", "прекрати", "останови" -> old.copy(status = "stopped", updatedAt = now)
-            "forget", "забудь" -> old.copy(status = "deleted", title = "[удалённая тема]", originNote = "", privateTerms = mutableListOf(), originSourceRef = "", updatedAt = now)
+            "forget", "забудь" -> scrubDeletedTopic(old, now)
             "resume", "reopen", "возобнови" -> old.copy(status = "active", ownerTell = "allowed", ownerTellPausedUntil = 0L, updatedAt = now)
             else -> return CuriosityResult(false, "bad_feedback", "Неизвестное действие владельца.")
         }
@@ -548,7 +629,8 @@ class CuriosityService(
                     if (fb == "forget") {
                         state.jobs[j] = job.copy(
                             status = "cancelled", error = "owner_forgotten", outcome = "",
-                            output = "", command = "[redacted]", inputData = emptyList(), updatedAt = now,
+                            output = "", command = "[redacted]", inputData = emptyList(),
+                            scriptSha256 = "", inputSha256 = "", resultSha256 = "", requestFingerprint = "", updatedAt = now,
                         )
                         queueRemoteOp(state, j, "purge", "owner_forgotten", now)
                     } else if (job.status in setOf("queued", "running", "unknown")) {
@@ -559,15 +641,40 @@ class CuriosityService(
             }
         }
         if (fb == "forget") {
-            state.forgottenTopics += norm(old.title)
-            // Remove all derived project/question/attempt data and journal lines instead of merely stopping them.
-            state.projects.removeAll { it.topicId == topicId }
-            state.sources.removeAll { it.topicId == topicId || (reason.isNotBlank() && it.sourceRef == reason) || (old.originSourceRef.isNotBlank() && it.sourceRef == old.originSourceRef) }
-            state.journal.removeAll { it.topicId == topicId || it.projectId in projectIds || (reason.isNotBlank() && it.refId == reason) }
-            state.proposals.removeAll {
-                (old.originSourceRef.isNotBlank() && it.sourceRef == old.originSourceRef) ||
-                    (reason.isNotBlank() && it.sourceRef == reason)
+            val oldOriginRef = normRef(old.originSourceRef)
+            val directRefs = mutableListOf<String>()
+            if (normRef(reason).isNotBlank()) directRefs += normRef(reason)
+            if (oldOriginRef.isNotBlank()) directRefs += oldOriginRef
+            val rev = revocationClosure(state, directRefs, setOf(topicId))
+            markTitleForgotten(state, old.title)
+            for (i in state.topics.indices) {
+                val t = state.topics[i]
+                if (t.id in rev.topicIds) {
+                    if (t.id != topicId) markTitleForgotten(state, t.title)
+                    state.topics[i] = scrubDeletedTopic(t, now)
+                }
             }
+            val removedProjects = state.projects.filter { it.topicId in rev.topicIds || it.id in projectIds }.map { it.id }.toSet()
+            for (j in state.jobs.indices) {
+                val job = state.jobs[j]
+                if (job.projectId in removedProjects) {
+                    state.jobs[j] = job.copy(
+                        status = "cancelled", error = "owner_forgotten", outcome = "",
+                        output = "", command = "[redacted]", inputData = emptyList(),
+                        scriptSha256 = "", inputSha256 = "", resultSha256 = "", requestFingerprint = "", updatedAt = now,
+                    )
+                    queueRemoteOp(state, j, "purge", "owner_forgotten", now)
+                }
+            }
+            // Remove all derived project/question/attempt/experiment data and journal lines instead of merely stopping them.
+            state.projects.removeAll { it.id in removedProjects }
+            state.experiments.removeAll { it.projectId in removedProjects }
+            state.sources.removeAll { it.id in rev.sourceIds }
+            state.journal.removeAll {
+                it.topicId in rev.topicIds || it.projectId in removedProjects ||
+                    normRef(it.refId) in rev.refs || it.refId in rev.sourceIds
+            }
+            state.proposals.removeAll { normRef(it.sourceRef) in rev.refs }
             addJournal(state, userId, "", "", "stopped", "Удалённая тема и зависимые материалы отозваны; удалённые копии на исполнителе ожидают подтверждения удаления. Оригинал в другом сервисе не удаляется.", topicId, now)
         } else if (fb == "stop_research") {
             addJournal(state, userId, topicId, "", "stopped", "Исследование темы «${old.title}» остановлено владельцем; новые проекты и попытки по ней запрещены до явного возобновления.", topicId, now)
@@ -617,21 +724,29 @@ class CuriosityService(
         val state = store.load(userId)
         val topic = state.topics.firstOrNull { it.id == topicId } ?: return CuriosityResult(false, "topic_not_found", "Тема не найдена.") to null
         if (topic.status == "deleted") return CuriosityResult(false, "topic_deleted", "Тема удалена.") to null
-        val cleanRef = sourceRef.trim()
-        if (cleanRef.isNotBlank() && cleanRef in state.exclusions) {
+        if (topicExcluded(state, topic)) {
+            return CuriosityResult(false, "source_excluded", "Тема происходит из исключённого источника; импорт запрещён.") to null
+        }
+        val cleanRef = normRef(sourceRef)
+        if (cleanRef.isNotBlank() && isExcludedRef(state, cleanRef)) {
             return CuriosityResult(false, "source_excluded", "Источник исключён из памяти; повторный импорт запрещён независимо от заголовка.") to null
         }
-        if (topic.originSourceRef.isNotBlank() && topic.originSourceRef in state.exclusions) {
+        if (normRef(topic.originSourceRef).isNotBlank() && isExcludedRef(state, topic.originSourceRef)) {
             return CuriosityResult(false, "source_excluded", "Тема происходит из исключённого источника; импорт запрещён.") to null
         }
         var canonicalId: String? = null
         if (type in setOf("retelling", "summary") || retellsSourceId != null) {
             val target = retellsSourceId?.let { rid -> state.sources.firstOrNull { it.id == rid } }
                 ?: return CuriosityResult(false, "canonical_required", "Для пересказа нужен оригинал.") to null
-            if (target.sourceRef.isNotBlank() && target.sourceRef in state.exclusions) {
+            if (sourceExcluded(state, target)) {
                 return CuriosityResult(false, "source_excluded", "Оригинал исключён; пересказ не принимается.") to null
             }
-            canonicalId = target.canonicalSourceId ?: target.id
+            val root = canonicalRoot(state, target)
+                ?: return CuriosityResult(false, "source_excluded", "Оригинал пересказа отсутствует или исключён; пересказ не принимается.") to null
+            if (sourceExcluded(state, root)) {
+                return CuriosityResult(false, "source_excluded", "Оригинал исключён; пересказ не принимается.") to null
+            }
+            canonicalId = root.id
         }
         if (textContainsBlocked(topic, title) || textContainsBlocked(topic, note) ||
             textContainsBlocked(topic, evidence) || textContainsBlocked(topic, queryUsed) ||
@@ -684,10 +799,23 @@ class CuriosityService(
     }
 
     private fun topicExcluded(state: CuriosityState, topic: InterestTopic): Boolean =
-        topic.originSourceRef.isNotBlank() && topic.originSourceRef in state.exclusions
+        isExcludedRef(state, topic.originSourceRef)
 
     private fun sourceExcluded(state: CuriosityState, source: ResearchSource): Boolean =
-        source.sourceRef.isNotBlank() && source.sourceRef in state.exclusions
+        isExcludedRef(state, source.sourceRef)
+
+    /** Resolve a canonical root for a source; null when any parent is missing, excluded or cyclic. */
+    private fun canonicalRoot(state: CuriosityState, start: ResearchSource): ResearchSource? {
+        var current = start
+        val seen = mutableSetOf<String>()
+        while (current.canonicalSourceId != null) {
+            if (!seen.add(current.id)) return null
+            val parent = state.sources.firstOrNull { it.id == current.canonicalSourceId } ?: return null
+            if (sourceExcluded(state, parent)) return null
+            current = parent
+        }
+        return if (sourceExcluded(state, current)) null else current
+    }
 
     fun cloudSearchQuery(userId: String, topicId: String, intent: String, now: Long = now()): String {
         val state = store.load(userId)
@@ -743,12 +871,16 @@ class CuriosityService(
         val state = store.load(userId)
         val requested = state.sources.firstOrNull { it.id == sourceId } ?: return null
         if (sourceExcluded(state, requested)) return null
-        val topic = state.topics.firstOrNull { it.id == requested.topicId }
-        if (topic != null && topicExcluded(state, topic)) return null
-        val canonical = requested.canonicalSourceId?.let { cid -> state.sources.firstOrNull { it.id == cid } } ?: requested
-        if (sourceExcluded(state, canonical)) return null
+        val topic = state.topics.firstOrNull { it.id == requested.topicId } ?: return null
+        if (topic.status == "deleted" || topicExcluded(state, topic)) return null
+        // Never promote an orphan retelling whose canonical parent is missing/excluded.
+        val canonical = canonicalRoot(state, requested) ?: return null
+        val canonicalTopic = state.topics.firstOrNull { it.id == canonical.topicId } ?: return null
+        if (canonicalTopic.status == "deleted" || topicExcluded(state, canonicalTopic)) return null
+        val validTopicIds = state.topics.filter { it.status != "deleted" && !topicExcluded(state, it) }.map { it.id }.toSet()
         val retellings = state.sources.filter {
-            it.canonicalSourceId == canonical.id && !sourceExcluded(state, it) && it.relationStatus != "secondary_unclear"
+            it.canonicalSourceId == canonical.id && it.topicId in validTopicIds &&
+                !sourceExcluded(state, it) && it.relationStatus != "secondary_unclear"
         }
         return mapOf(
             "id" to canonical.id, "title" to canonical.title, "url" to canonical.url,
@@ -758,51 +890,72 @@ class CuriosityService(
             "relationStatus" to requested.relationStatus, "relationEvidence" to requested.relationEvidence,
             "retellings" to retellings.map { mapOf("id" to it.id, "type" to it.type, "title" to it.title, "retrievedAt" to it.retrievedAt, "relationStatus" to it.relationStatus) },
             "contradictions" to state.sources.filter {
-                !sourceExcluded(state, it) && it.relationStatus == "contradicts_verified" &&
+                it.topicId in validTopicIds && !sourceExcluded(state, it) && it.relationStatus == "contradicts_verified" &&
                     (it.contradictsSourceId == canonical.id || it.id == canonical.contradictsSourceId)
             }.map { mapOf("id" to it.id, "title" to it.title, "publishedAt" to it.originalPublishedAt, "url" to it.url, "evidence" to it.relationEvidence) },
         )
     }
 
+    /** Sources visible for listing: no deleted/excluded topics, no excluded rows and no orphan retellings. */
+    fun listSources(userId: String, topicId: String = ""): List<ResearchSource> {
+        val state = store.load(userId)
+        val validTopicIds = state.topics.filter { it.status != "deleted" && !topicExcluded(state, it) }.map { it.id }.toSet()
+        return state.sources.filter { s ->
+            (topicId.isBlank() || s.topicId == topicId) && s.topicId in validTopicIds &&
+                !sourceExcluded(state, s) && canonicalRoot(state, s)?.let { it.topicId in validTopicIds && !sourceExcluded(state, it) } == true
+        }
+    }
+
     fun applyMemoryExclusion(userId: String, sourceRef: String, now: Long = now()): Int {
-        val ref = sourceRef.trim()
+        val ref = normRef(sourceRef)
         // Blank/absent reference is never an exclusion of every independent topic.
         if (ref.isBlank()) return 0
         val state = store.load(userId)
         var changed = 0
-        val affectedTopics = state.topics.filter { it.originSourceRef == ref }.map { it.id }.toSet()
-        val affectedProjects = state.projects.filter { p -> p.topicId in affectedTopics || p.attempts.any { ref in it.dataRefs } }.map { it.id }.toSet()
+        val rev = revocationClosure(state, listOf(ref), emptyList())
+        val affectedTopics = rev.topicIds
         for (i in state.topics.indices) {
             val t = state.topics[i]
             if (t.id in affectedTopics) {
-                state.topics[i] = t.copy(status = "deleted", title = "[удалённая тема]", originNote = "", originSourceRef = "", privateTerms = mutableListOf(), updatedAt = now)
-                state.forgottenTopics += norm(t.title)
+                markTitleForgotten(state, t.title)
+                state.topics[i] = scrubDeletedTopic(t, now)
                 changed++
             }
         }
-        // Revoke dependent work and every derived copy/result; unrelated jobs remain untouched.
+        val affectedProjects = state.projects.filter { p ->
+            p.topicId in affectedTopics || p.attempts.any { a -> a.dataRefs.any { normRef(it) in rev.refs } }
+        }.map { it.id }.toSet()
+        // Revoke dependent work, experiments and derived copies/results; unrelated jobs remain untouched.
         for (j in state.jobs.indices) {
             if (state.jobs[j].projectId in affectedProjects) {
                 state.jobs[j] = state.jobs[j].copy(
                     status = "cancelled", error = "source_excluded", outcome = "",
-                    output = "", command = "[redacted]", inputData = emptyList(), updatedAt = now,
+                    output = "", command = "[redacted]", inputData = emptyList(),
+                    scriptSha256 = "", inputSha256 = "", resultSha256 = "", requestFingerprint = "", updatedAt = now,
                 )
                 queueRemoteOp(state, j, "purge", "source_excluded", now)
                 changed++
             }
         }
+        val removedExperiments = state.experiments.count { it.projectId in affectedProjects }
+        state.experiments.removeAll { it.projectId in affectedProjects }
+        changed += removedExperiments
         state.projects.removeAll { it.id in affectedProjects }
         changed += affectedProjects.size
         val beforeJournal = state.journal.size
-        state.journal.removeAll { it.topicId in affectedTopics || it.projectId in affectedProjects || it.refId == ref }
+        state.journal.removeAll {
+            it.topicId in affectedTopics || it.projectId in affectedProjects ||
+                normRef(it.refId) in rev.refs || it.refId in rev.sourceIds
+        }
         changed += beforeJournal - state.journal.size
-        val removedSources = state.sources.count { it.sourceRef == ref || it.topicId in affectedTopics || it.canonicalSourceId != null && it.canonicalSourceId in affectedTopics }
-        state.sources.removeAll { it.sourceRef == ref || it.topicId in affectedTopics }
+        val removedSources = state.sources.count { it.id in rev.sourceIds }
+        state.sources.removeAll { it.id in rev.sourceIds }
         changed += removedSources
-        val removedProposals = state.proposals.count { it.sourceRef == ref }
-        state.proposals.removeAll { it.sourceRef == ref }
+        val removedProposals = state.proposals.count { normRef(it.sourceRef) in rev.refs }
+        state.proposals.removeAll { normRef(it.sourceRef) in rev.refs }
         changed += removedProposals
-        if (ref !in state.exclusions) {
+        if (!isExcludedRef(state, ref)) {
+            state.exclusions.removeAll { normRef(it) == ref }
             state.exclusions += ref
             changed++
         }
@@ -810,16 +963,75 @@ class CuriosityService(
         return changed
     }
 
+    /** Topic ids (including transitive retelling dependencies) that an exclusion would revoke. */
+    fun exclusionAffectedTopics(userId: String, sourceRef: String): Set<String> {
+        val ref = normRef(sourceRef)
+        if (ref.isBlank()) return emptySet()
+        return revocationClosure(store.load(userId), listOf(ref), emptyList()).topicIds.toSet()
+    }
+
+    fun isTopicExcluded(userId: String, topicId: String): Boolean {
+        val state = store.load(userId)
+        val t = state.topics.firstOrNull { it.id == topicId } ?: return true
+        return t.status == "deleted" || topicExcluded(state, t)
+    }
+
     /** Persistent exclusion guard; blocks re-import even after service reopen. */
     fun isSourceExcluded(userId: String, sourceRef: String): Boolean {
-        val ref = sourceRef.trim()
-        return ref.isNotEmpty() && ref in store.load(userId).exclusions
+        val ref = normRef(sourceRef)
+        return ref.isNotEmpty() && isExcludedRef(store.load(userId), ref)
     }
 
     fun projects(userId: String): List<ResearchProject> = store.load(userId).projects
 
-    fun recentJournal(userId: String, limit: Int = 8): List<JournalEntry> =
-        store.load(userId).journal.sortedByDescending { it.createdAt }.take(limit.coerceIn(1, 50))
+    fun recentJournal(userId: String, limit: Int = 8): List<JournalEntry> {
+        val state = store.load(userId)
+        val terms = closedTerms(state)
+        val validTopicIds = state.topics.filter { it.status != "deleted" && !topicExcluded(state, it) }.map { it.id }.toSet()
+        val validProjectIds = state.projects.filter { it.topicId in validTopicIds }.map { it.id }.toSet()
+        return state.journal
+            .filter {
+                (it.topicId.isBlank() || it.topicId in validTopicIds) &&
+                    (it.projectId.isBlank() || it.projectId in validProjectIds)
+            }
+            .sortedByDescending { it.createdAt }
+            .take(limit.coerceIn(1, 50))
+            .map { it.copy(text = scrubWithTerms(it.text, terms)) }
+            .filter { it.text.isNotBlank() }
+    }
+
+    data class QuestionRequestContext(
+        val existingTitles: List<String>, val existingQuestions: List<String>, val journal: List<String>,
+    )
+
+    /** Every piece of context that may be sent to the model when preparing a new own question. */
+    fun questionRequestContext(userId: String): QuestionRequestContext {
+        val state = store.load(userId)
+        val terms = closedTerms(state)
+        fun clean(s: String) = scrubWithTerms(s, terms)
+        val validTopics = state.topics.filter { it.status != "deleted" && !topicExcluded(state, it) }
+        val validTopicIds = validTopics.map { it.id }.toSet()
+        val validProjects = state.projects.filter { it.topicId in validTopicIds }
+        val existingTitles = (validTopics.map { it.title } + ownSeeds.map { it.title })
+            .map(::clean).filter { it.isNotBlank() }
+        val existingQuestions = (validTopics.map { it.question } + validProjects.map { it.question })
+            .map(::clean).filter { it.isNotBlank() }
+        val validProjectIds = validProjects.map { it.id }.toSet()
+        val journal = state.journal
+            .filter {
+                (it.topicId.isBlank() || it.topicId in validTopicIds) &&
+                    (it.projectId.isBlank() || it.projectId in validProjectIds)
+            }
+            .sortedByDescending { it.createdAt }
+            .take(8)
+            .map { "[${it.kind}] ${clean(it.text)}" }
+            .filter { it.isNotBlank() && it != "[]" }
+        return QuestionRequestContext(existingTitles, existingQuestions, journal)
+    }
+
+    /** Scrub closed details of active topics from any text before it leaves for a model request. */
+    fun sanitizeForRequest(userId: String, text: String): String =
+        scrubWithTerms(text, closedTerms(store.load(userId)))
 
     /** Create a topic whose question/hypothesis plan was produced by Athena's own model call. */
     fun createGeneratedTopic(
@@ -961,6 +1173,7 @@ class CuriosityService(
     fun recordAnalysis(
         userId: String, projectId: String, attemptId: String, outcomeReview: String, observation: String,
         decision: String, newHypothesis: String?, nextStep: String?, now: Long = now(),
+        audit: ExperimentAudit? = null, reviewJson: String = "",
     ): Pair<CuriosityResult, ResearchProject?> {
         val state = store.load(userId)
         val pIdx = state.projects.indexOfFirst { it.id == projectId }
@@ -969,8 +1182,20 @@ class CuriosityService(
         val aIdx = p.attempts.indexOfFirst { it.id == attemptId }
         if (aIdx < 0) return CuriosityResult(false, "attempt_not_found", "Попытка не найдена.") to null
         val attempt = p.attempts[aIdx]
+        val auditSafe = audit ?: ExperimentEvaluator.audit(JsonObject(emptyMap()))
+        if (decision == "confirm" && !auditSafe.canConfirm) {
+            val reasons = auditSafe.blockers.joinToString(", ").ifBlank { "evidence_missing" }
+            return CuriosityResult(false, "confirm_not_supported",
+                "Подтверждение отклонено: доказательства отсутствуют, неполны или противоречивы ($reasons). Нужен пересмотр вывода или дополнительные данные.") to null
+        }
         val attempts = p.attempts.toMutableList()
-        attempts[aIdx] = attempt.copy(observation = observation.trim().ifBlank { attempt.observation })
+        attempts[aIdx] = attempt.copy(
+            observation = observation.trim().ifBlank { attempt.observation },
+            analysisDecision = decision,
+            analysisObservation = observation.trim().take(3000),
+            analysisAuditJson = auditSafe.toJson().take(6000),
+            analysisReviewJson = reviewJson.take(6000),
+        )
         var updatedProject = p.copy(attempts = attempts, updatedAt = now)
         val next = nextStep?.trim().orEmpty()
         if (next.isNotBlank()) updatedProject = updatedProject.copy(nextStep = next)

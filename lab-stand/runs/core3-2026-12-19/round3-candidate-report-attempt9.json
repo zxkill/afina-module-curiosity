@@ -1,0 +1,30 @@
+{
+  "passed": 150,
+  "failed": 0,
+  "artifactSha256": "bef0fb4a6a84f17f9160e10587063516629ef873c23c737ddac8c2a4af7fa64a",
+  "variant": "candidate-round3",
+  "version": "0.7.34-lab-round3",
+  "suite": "core-testDebugUnitTest",
+  "artifact": {
+    "apkSha256": "df8fbe49b483f858be0854005e20997c3561c5418a2898e8fc2cff54ee5c2fd7",
+    "zipSha256": "bef0fb4a6a84f17f9160e10587063516629ef873c23c737ddac8c2a4af7fa64a",
+    "classesJarSha256": "4d9eaaa5bd2642e54a972f38a5f8b45e33195a354cd7c8f99235f29302865115"
+  },
+  "behavior": {
+    "total": 61,
+    "passed": 61,
+    "failed": 0
+  },
+  "build": {
+    "network": "none",
+    "docker": true,
+    "image": "afina-lab-build:2026-12-18",
+    "capDrop": "ALL",
+    "user": "1000:1000",
+    "hostWritableMounts": false,
+    "officialSigningKeyUsed": false,
+    "sourceIsolation": "sanitized snapshot"
+  },
+  "patchSha256": "788a87f9bf948c160971c89acd522f230efc02ec870e3c1cb2d7e63b1d2add76",
+  "datasetSha256": "4459738a968cf99f1ab76279112ae951c549ab53a6cc56f11ce5bc31c692fcf3"
+}

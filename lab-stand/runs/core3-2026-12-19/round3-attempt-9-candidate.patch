@@ -1,0 +1,16 @@
+--- a/source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt
++++ b/source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt
+@@ -62,8 +62,12 @@
+     private fun allowed(token: String, answerTokens: List<String>): Boolean =
+         isAny(token, FILLERS) || isAny(token, WORDS) || answerTokens.any { near(token, it) }
+ 
++    private val EXACT = setOf(
++        "перестань", "перестаньте", "отстань", "отстаньте",
++        "помолчи", "помолчите", "умолкни", "умолкните", "уже",
++    )
+     private fun isAny(token: String, words: Set<String>): Boolean =
+-        words.any { near(token, it) }
++        token in EXACT || words.any { near(token, it) }
+ 
+     private fun near(a: String, b: String): Boolean =
+         if (a.length < 3 || b.length < 3) a == b else WakeMatcher.distance(a, b) <= 1

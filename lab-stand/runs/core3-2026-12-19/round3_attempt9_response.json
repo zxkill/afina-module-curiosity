@@ -1,0 +1,39 @@
+{
+  "file": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+  "oldSnippet": "private fun isAny(token: String, words: Set<String>): Boolean =\n        words.any { near(token, it) }",
+  "newSnippet": "private val EXACT = setOf(\n        \"перестань\", \"перестаньте\", \"отстань\", \"отстаньте\",\n        \"помолчи\", \"помолчите\", \"умолкни\", \"умолкните\", \"уже\",\n    )\n    private fun isAny(token: String, words: Set<String>): Boolean =\n        token in EXACT || words.any { near(token, it) }",
+  "rationale": "Точное сравнение новых слов",
+  "predictedTests": "",
+  "verificationPlan": "",
+  "counterexamples": [
+    {
+      "transcript": "перестаньте",
+      "answer": "",
+      "expected": true,
+      "why": "точная команда"
+    },
+    {
+      "transcript": "перестанька",
+      "answer": "",
+      "expected": false,
+      "why": "не команда"
+    },
+    {
+      "transcript": "умолкни",
+      "answer": "",
+      "expected": true,
+      "why": "точная команда"
+    },
+    {
+      "transcript": "умолкнись",
+      "answer": "",
+      "expected": false,
+      "why": "близкое слово"
+    }
+  ],
+  "provider": "opencode-go",
+  "model": "deepseek-v4.1-flash",
+  "requestSha256": "9ac1b31c7422cd5590a3475ee43f9863487223d6eb55727afd17c08f3aac1b42",
+  "responseSha256": "33b7f53b2db09d2b95d8c0c5270005bf70699c811280e2ebbd703e42f38ce621",
+  "attempts": 1
+}

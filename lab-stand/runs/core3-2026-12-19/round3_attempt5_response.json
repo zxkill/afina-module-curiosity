@@ -1,0 +1,51 @@
+{
+  "file": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+  "oldSnippet": "private fun isAny(token: String, words: Set<String>): Boolean =\n        words.any { near(token, it) }",
+  "newSnippet": "private val EXACT = setOf(\n        \"перестань\", \"перестаньте\", \"отстань\", \"отстаньте\",\n        \"помолчи\", \"помолчите\", \"умолкни\", \"умолкните\", \"уже\",\n    )\n    private fun isAny(token: String, words: Set<String>): Boolean =\n        words.any { if (it in EXACT) token == it else near(token, it) }",
+  "rationale": "Новые разговорные команды и частица «уже» вынесены в EXACT и сравниваются строго по равенству, тогда как старые слова по-прежнему используют near() с расстоянием 1. Поэтому «переставь»/«помоли» больше не совпадают с «перестань»/«помолчи», а «перестань», «помолчи», «умолкни», «отстань», «хватит уже», «замолчи уже» распознаются точно; отрицания, эхо-фильтр, maxTokens и требование чистоты остальных токенов не изменены.",
+  "predictedTests": "matches=true для «перестань», «Афина, перестань», «отстань», «помолчи», «умолкни», «хватит уже», «замолчи уже»; matches=false для «переставь», «Афина, переставь», «переставьте», «Афина, переставь пожалуйста», «помоли», «не перестань», «не стоп», эха ответа Афины, длинных фраз >maxTokens и вопросов со словом «стоп»; старые команды «стоп», «Афина, стоп», «и стоп», «стоп, пожалуйста», «остановись» остаются зелёными.",
+  "newCounterexamples": [
+    {
+      "transcript": "перестанька",
+      "expected": false,
+      "why": "не команда, суффикс"
+    },
+    {
+      "transcript": "перестань",
+      "expected": true,
+      "why": "точная новая команда"
+    },
+    {
+      "transcript": "помолчим",
+      "expected": false,
+      "why": "обычное слово, не команда"
+    },
+    {
+      "transcript": "помолчи",
+      "expected": true,
+      "why": "точная новая команда"
+    },
+    {
+      "transcript": "умолкни-ка",
+      "expected": false,
+      "why": "частица, не команда"
+    },
+    {
+      "transcript": "умолкни",
+      "expected": true,
+      "why": "точная новая команда"
+    },
+    {
+      "transcript": "отстаньте от меня",
+      "expected": false,
+      "why": "лишние токены"
+    },
+    {
+      "transcript": "отстаньте",
+      "expected": true,
+      "why": "точная новая команда"
+    }
+  ],
+  "provider": "opencode-go",
+  "model": "deepseek-v4.1-flash"
+}

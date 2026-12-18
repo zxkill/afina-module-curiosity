@@ -1,0 +1,126 @@
+{
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "truePositives": 2,
+  "falsePositives": 0,
+  "trueNegatives": 2,
+  "falseNegatives": 0,
+  "cases": [
+    {
+      "id": "model_1",
+      "group": "athena_counterexample",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "model_2",
+      "group": "athena_counterexample",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "model_3",
+      "group": "athena_counterexample",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "model_4",
+      "group": "athena_counterexample",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    }
+  ],
+  "new_count": 4,
+  "baseline": {
+    "passed": 2,
+    "total": 4,
+    "cases": [
+      {
+        "id": "model_1",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "model_2",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "model_3",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "model_4",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  "round2_candidate": {
+    "passed": 3,
+    "total": 4,
+    "cases": [
+      {
+        "id": "model_1",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "model_2",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "model_3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "model_4",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      }
+    ]
+  },
+  "counterexamples": [
+    {
+      "transcript": "перестаньте",
+      "answer": "",
+      "expected": true,
+      "why": "точная команда"
+    },
+    {
+      "transcript": "перестанька",
+      "answer": "",
+      "expected": false,
+      "why": "не команда"
+    },
+    {
+      "transcript": "умолкни",
+      "answer": "",
+      "expected": true,
+      "why": "точная команда"
+    },
+    {
+      "transcript": "умолкнись",
+      "answer": "",
+      "expected": false,
+      "why": "близкое слово"
+    }
+  ]
+}

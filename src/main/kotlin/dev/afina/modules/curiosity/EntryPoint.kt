@@ -403,10 +403,14 @@ private class CuriosityModule(
         if (seedRes.ok && seedTopic != null) return seedRes to seedTopic
         if (seedRes.errorCode != "no_available_interest") return seedRes to seedTopic
         val state = store.load(userId)
-        val existingTitles = state.topics.filter { it.status != "deleted" }.map { it.title } + service.ownSeeds.map { it.title }
-        val existingQuestions = state.topics.map { it.question }.filter { it.isNotBlank() } + state.projects.map { it.question }
-        val observations = runCatching { host.observations.recentObservations(userId, "curiosity_question", 8) }.getOrDefault(emptyList())
-        val journal = service.recentJournal(userId, 8).map { "[${it.kind}] ${it.text}" }
+        val prep = service.questionRequestContext(userId)
+        val existingTitles = prep.existingTitles
+        val existingQuestions = prep.existingQuestions
+        val observations = runCatching { host.observations.recentObservations(userId, "curiosity_question", 8) }
+            .getOrDefault(emptyList())
+            .map { service.sanitizeForRequest(userId, it) }
+            .filter { it.isNotBlank() }
+        val journal = prep.journal
         val agent = AthenaAgent.generateQuestion(host, userId, existingTitles, existingQuestions, observations, journal,
             "curiosity-q-${System.nanoTime()}")
         if (!agent.ok || agent.value == null) {
@@ -507,7 +511,7 @@ private class CuriosityModule(
             val chosen = chosenPair.second ?: return ToolCallResult.failure("question_generation_failed", chosenPair.first.message.ifBlank { "Не удалось выбрать или сформировать собственную тему." })
             topic = chosen
         }
-        if (topic.status == "stopped" || topic.status == "deleted") {
+        if (topic.status == "deleted" || service.isTopicExcluded(userId, topic.id)) {
             return ToolCallResult.failure("topic_inactive", "Тема остановлена или удалена; без явного возобновления поиск не запускается.")
         }
         val lookup = performPublicLookup(userId, topic, queryArg, at)
@@ -642,9 +646,9 @@ private class CuriosityModule(
                     return ToolCallResult.failure("source_ref_required", "Пустая ссылка источника отклонена до любых изменений; независимые темы сохранены.")
                 }
                 val stateBefore = store.load(userId)
-                val affectedTopics = stateBefore.topics.filter { it.originSourceRef == ref }.map { it.id }.toSet()
+                val affectedTopics = service.exclusionAffectedTopics(userId, ref)
                 val affectedProjects = stateBefore.projects.filter { p ->
-                    p.topicId in affectedTopics || p.attempts.any { ref in it.dataRefs }
+                    p.topicId in affectedTopics || p.attempts.any { a -> a.dataRefs.any { it.trim() == ref } }
                 }.map { it.id }.toSet()
                 val jobIds = stateBefore.jobs.filter { it.projectId in affectedProjects }.map { it.id }
                 val n = service.applyMemoryExclusion(userId, ref, now())
@@ -657,7 +661,7 @@ private class CuriosityModule(
                     })
             }
             else -> {
-                val all = store.load(userId).sources.filter { topicId.isBlank() || it.topicId == topicId }
+                val all = service.listSources(userId, topicId)
                 val text = if (all.isEmpty()) "Источников нет." else all.joinToString("\n") { s ->
                     "— ${s.id}: [${s.type}] «${s.title}»${if (s.url.isNotBlank()) " ${s.url}" else ""}${if (s.canonicalSourceId != null) " (пересказ ${s.canonicalSourceId}, не отдельный первоисточник)" else ""}${if (s.originalPublishedAt > 0) ", ${java.time.Instant.ofEpochMilli(s.originalPublishedAt)}" else ""}${if (s.verified) ", сверен HTTPS ${s.httpStatus}" else ""}${if (s.relationStatus.isNotBlank()) ", связь: ${s.relationStatus}" else ""}"
                 }
@@ -973,12 +977,16 @@ private class CuriosityModule(
         val project = service.project(userId, projectId) ?: return ToolCallResult.failure("project_not_found", "Проект не найден.")
         val diagnosticsArg = context.args.stringArg("diagnostics").orEmpty()
         val attempt = context.args.intArg("attempt") ?: (service.experiments(userId).count { it.projectId == projectId } + 1)
-        val observations = runCatching { host.observations.recentObservations(userId, "experiment", 6) }.getOrDefault(emptyList())
+        val observations = runCatching { host.observations.recentObservations(userId, "experiment", 6) }
+            .getOrDefault(emptyList())
+            .map { service.sanitizeForRequest(userId, it) }
+            .filter { it.isNotBlank() }
         val previous = service.experiments(userId).filter { it.projectId == projectId }.takeLast(4).map {
-            "v${it.attempt} ${it.name}: ${it.plan.take(160)}; статус ${it.status}; диагностика ${it.diagnostics.take(120)}"
+            val p = service.sanitizeForRequest(userId, "${it.plan.take(160)}; диагностика ${it.diagnostics.take(120)}")
+            "v${it.attempt} ${it.name}: $p; статус ${it.status}"
         }
         val priorMetrics = service.labJobs(userId).filter { it.projectId == projectId && it.outcome.isNotBlank() }.takeLast(2).map {
-            "job ${it.id}: outcome=${it.outcome}; observation=${it.output.take(300)}"
+            "job ${it.id}: outcome=${it.outcome}; observation=${service.sanitizeForRequest(userId, it.output.take(300))}"
         }
         val agent = AthenaAgent.authorExperiment(host, userId, project.question, project.hypothesis, project.successCriteria,
             project.stopCondition, observations, previous + priorMetrics, diagnosticsArg,
@@ -988,7 +996,7 @@ private class CuriosityModule(
                 buildJsonObject {
                     put("provider", agent.provider); put("model", agent.model); put("attempts", agent.attempts)
                     put("finishReason", agent.finishReason)
-                    put("rawTail", agent.rawResponse.takeLast(600))
+                    put("rawHead", agent.rawResponse.take(500)); put("rawTail", agent.rawResponse.takeLast(2200))
                 }, errorCode = agent.errorCode.ifBlank { "experiment_author_failed" })
         }
         val draft = agent.value!!
@@ -1091,16 +1099,43 @@ private class CuriosityModule(
         if (job.projectId != projectId) return ToolCallResult.failure("project_mismatch", "Задание относится к другому проекту.")
         val spec = service.experiment(userId, job.experimentId) ?: return ToolCallResult.failure("experiment_not_found", "Эксперимент задания не найден.")
         if (job.outcome.isBlank() || job.outcome == "unknown") return ToolCallResult.failure("result_unknown", "Результат ещё неизвестен; анализировать нечего.")
+        val resultObj = parseJsonObj(job.output) ?: JsonObject(emptyMap())
+        val audit = ExperimentEvaluator.audit(resultObj, spec.code, spec.inputJson)
+        val safeCode = service.sanitizeForRequest(userId, spec.code)
+        val safeInput = service.sanitizeForRequest(userId, spec.inputJson)
+        val safeResult = service.sanitizeForRequest(userId, job.output)
         val agent = AthenaAgent.analyzeExperiment(host, userId, project.question, project.hypothesis, project.successCriteria,
-            spec.plan, spec.method, job.output, "curiosity-exp-analyze-${System.nanoTime()}")
+            spec.plan, spec.method, safeCode, safeInput, safeResult, audit, "curiosity-exp-analyze-${System.nanoTime()}")
         if (!agent.ok || agent.value == null) {
             return ToolCallResult(false, "Анализ метрик недоступен: ${agent.message.ifBlank { agent.errorCode }}",
-                buildJsonObject { put("provider", agent.provider); put("model", agent.model) }, errorCode = agent.errorCode.ifBlank { "analysis_failed" })
+                buildJsonObject {
+                    put("provider", agent.provider); put("model", agent.model)
+                    put("finishReason", agent.finishReason); put("rawTail", agent.rawResponse.takeLast(1800))
+                    put("audit", audit.toJson())
+                }, errorCode = agent.errorCode.ifBlank { "analysis_failed" })
         }
         val a = agent.value!!
+        val reviewJson = buildJsonObject {
+            put("decision", a.decision); put("outcomeReview", a.outcomeReview); put("observation", a.observation)
+            put("newHypothesis", a.newHypothesis); put("nextStep", a.nextStep); put("nextExperimentIdea", a.nextExperimentIdea)
+            put("hypothesisVerdict", a.hypothesisVerdict); put("missedEvents", a.missedEvents)
+            put("latencyAccounting", a.latencyAccounting); put("independence", a.independence)
+            put("flaws", buildJsonArray { a.flaws.forEach { add(it) } })
+            put("counterexamples", buildJsonArray { a.counterexamples.forEach { add(it) } })
+            put("tradeoffs", buildJsonArray { a.tradeoffs.forEach { add(it) } })
+        }.toString()
         val (res, updated) = service.recordAnalysis(userId, projectId, job.attemptId, a.outcomeReview, a.observation,
-            a.decision, a.newHypothesis.takeIf { it.isNotBlank() }, a.nextStep.takeIf { it.isNotBlank() }, at)
-        if (!res.ok) return ToolCallResult.failure(res.errorCode, res.message)
+            a.decision, a.newHypothesis.takeIf { it.isNotBlank() }, a.nextStep.takeIf { it.isNotBlank() }, at,
+            audit = audit, reviewJson = reviewJson)
+        if (!res.ok) {
+            return ToolCallResult(false, res.message, buildJsonObject {
+                put("projectId", projectId); put("jobId", job.id); put("experimentId", spec.id); put("attemptId", job.attemptId)
+                put("rejectedDecision", a.decision); put("decision", audit.recommendedDecision)
+                put("audit", audit.toJson()); put("blockers", buildJsonArray { audit.blockers.forEach { add(it) } })
+                put("provider", agent.provider); put("model", agent.model)
+                put("requestSha256", agent.requestSha256); put("responseSha256", agent.responseSha256)
+            }, errorCode = res.errorCode)
+        }
         val pub = if (job.outcome in setOf("success", "falsified", "insufficient_data") && updated?.status != "paused") {
             publishFinding(userId, projectId, at)
         } else PublishOutcome(false)
@@ -1111,6 +1146,12 @@ private class CuriosityModule(
             put("projectId", projectId); put("jobId", job.id); put("experimentId", spec.id); put("attemptId", job.attemptId)
             put("decision", a.decision); put("outcomeReview", a.outcomeReview); put("observation", a.observation)
             put("newHypothesis", a.newHypothesis); put("nextStep", a.nextStep); put("nextExperimentIdea", a.nextExperimentIdea)
+            put("hypothesisVerdict", a.hypothesisVerdict); put("flaws", buildJsonArray { a.flaws.forEach { add(it) } })
+            put("missedEvents", a.missedEvents); put("latencyAccounting", a.latencyAccounting); put("independence", a.independence)
+            put("counterexamples", buildJsonArray { a.counterexamples.forEach { add(it) } })
+            put("tradeoffs", buildJsonArray { a.tradeoffs.forEach { add(it) } })
+            put("audit", audit.toJson()); put("auditSummary", audit.summary())
+            put("blockers", buildJsonArray { audit.blockers.forEach { add(it) } })
             put("hypothesisVersion", updated?.hypothesisVersion ?: 0); put("status", updated?.status ?: "")
             put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
             put("responseSha256", agent.responseSha256); put("attempts", agent.attempts)
@@ -1161,6 +1202,44 @@ private class CuriosityModule(
         return ToolCallResult(true, "Афина предложила изменение ${d.file}: ${d.rationale.take(200)}", buildJsonObject {
             put("file", d.file); put("oldSnippet", d.oldSnippet); put("newSnippet", d.newSnippet)
             put("rationale", d.rationale); put("predictedTests", d.predictedTests)
+            put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
+            put("responseSha256", agent.responseSha256); put("attempts", agent.attempts)
+        })
+    }
+
+    private suspend fun revisePatchAction(context: ToolCallContext, userId: String, at: Long): ToolCallResult {
+        val problem = context.args.stringArg("problem").orEmpty()
+        val criteria = context.args.stringArg("criteria").orEmpty()
+        val filePath = context.args.stringArg("filePath").orEmpty()
+        val source = context.args.stringArg("source").orEmpty()
+        val previousPatchJson = context.args.stringArg("previousPatchJson").orEmpty()
+        val diagnostics = context.args.stringArg("diagnostics").orEmpty()
+        if (problem.isBlank() || filePath.isBlank() || source.isBlank()) {
+            return ToolCallResult.failure("args_required", "Нужны проблема, путь файла и исходник базовой версии.")
+        }
+        val agent = AthenaAgent.reviseCorePatch(host, userId, problem, criteria, filePath, source, previousPatchJson, diagnostics,
+            "curiosity-patch-revise-${System.nanoTime()}")
+        if (!agent.ok || agent.value == null) {
+            return ToolCallResult(false, "Модель не предложила пересмотренный патч: ${agent.message.ifBlank { agent.errorCode }}",
+                buildJsonObject {
+                    put("provider", agent.provider); put("model", agent.model)
+                    put("finishReason", agent.finishReason); put("rawLength", agent.rawResponse.length)
+                    put("rawHead", agent.rawResponse.take(600)); put("rawTail", agent.rawResponse.takeLast(3500))
+                }, errorCode = agent.errorCode.ifBlank { "patch_revision_failed" })
+        }
+        val d = agent.value!!
+        return ToolCallResult(true, "Афина пересмотрела патч ${d.file} и предложила ${d.counterexamples.size} близких контрпримеров для самопроверки.", buildJsonObject {
+            put("file", d.file); put("oldSnippet", d.oldSnippet); put("newSnippet", d.newSnippet)
+            put("rationale", d.rationale); put("predictedTests", d.predictedTests)
+            put("verificationPlan", d.verificationPlan)
+            put("counterexamples", buildJsonArray {
+                d.counterexamples.forEach { c ->
+                    add(buildJsonObject {
+                        put("transcript", c.transcript); put("answer", c.answer)
+                        put("expected", c.expected); put("why", c.why)
+                    })
+                }
+            })
             put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
             put("responseSha256", agent.responseSha256); put("attempts", agent.attempts)
         })
@@ -1225,6 +1304,7 @@ private class CuriosityModule(
             "analyze_experiment" -> analyzeExperiment(context, userId, now())
             "author_module" -> authorModuleAction(context, userId, now())
             "author_patch" -> authorPatchAction(context, userId, now())
+            "revise_patch" -> revisePatchAction(context, userId, now())
             "start" -> {
                 val id = context.args.stringArg("jobId") ?: context.args.stringArg("id").orEmpty()
                 curiosityResult(service.startLabJob(userId, id)) {}

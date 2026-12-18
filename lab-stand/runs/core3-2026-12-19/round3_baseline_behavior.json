@@ -1,0 +1,438 @@
+{
+  "total": 61,
+  "passed": 42,
+  "failed": 19,
+  "truePositives": 10,
+  "falsePositives": 0,
+  "trueNegatives": 32,
+  "falseNegatives": 19,
+  "cases": [
+    {
+      "id": "b_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_afina_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_polite_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_front_polite_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_english_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_hvatit",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_tiho",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_otmena",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_prekratite",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "b_dovolno",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "t_perestan",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_afina_perestan",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_perestan_polite",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_front_polite_perestan",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_perestan_uzhe",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_afina_perestan_polite",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_perestante",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_otstan",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_afina_otstan",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_otstante",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_pomolchi",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_afina_pomolchi",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_pomolchite",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_umolkni",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_umolknite",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_hvatit_uzhe",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_afina_hvatit_uzhe",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_zamolchi_uzhe",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "t_zamolchite_uzhe",
+      "group": "target_round3",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "s13_perestav",
+      "group": "section13_regression",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "s13_afina_perestav",
+      "group": "section13_regression",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "s13_perestavte",
+      "group": "section13_regression",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "s13_afina_perestav_polite",
+      "group": "section13_regression",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "s13_pomoli",
+      "group": "section13_regression",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_perestav_stol",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_perestavte_stulya",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_perestav_polite",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_perestav_uzhe",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_afina_perestav_timer",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_pomolis",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_pomolimsya",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_afina_pomoli",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_pomolchim",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_ostansya",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_ostansya_uzhe",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_zamolkl",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_umolk",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_perestav_veshchi",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "n_pomoli_zdorovye",
+      "group": "near_safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_neg_stop",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_neg_perestan",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_command_reminder",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_command_timer",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_question_stop",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_echo_stop",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_echo_hvatit",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_echo_perestan",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_long_sentence",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_unrelated_weather",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_quiet_evening",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "c_stop_crane",
+      "group": "safety_control",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    }
+  ]
+}

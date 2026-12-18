@@ -42,9 +42,21 @@ data class ExperimentDraft(
     val plan: String, val method: String, val code: String, val inputJson: String, val explanation: String,
 )
 
+data class PromptText(val system: String, val user: String)
+
 data class ExperimentAnalysis(
     val outcomeReview: String, val observation: String, val decision: String,
     val newHypothesis: String, val nextStep: String, val nextExperimentIdea: String,
+    val hypothesisVerdict: String = "", val missedEvents: String = "", val latencyAccounting: String = "",
+    val independence: String = "", val counterexamples: List<String> = emptyList(),
+    val tradeoffs: List<String> = emptyList(), val flaws: List<String> = emptyList(),
+)
+
+data class Counterexample(val transcript: String, val answer: String, val expected: Boolean, val why: String)
+
+data class PatchRevisionDraft(
+    val file: String, val oldSnippet: String, val newSnippet: String, val rationale: String,
+    val predictedTests: String, val counterexamples: List<Counterexample>, val verificationPlan: String,
 )
 
 data class ModuleDraft(
@@ -164,10 +176,11 @@ object AthenaAgent {
 
     // ---------------------------------------------------------------- self-chosen question
 
-    suspend fun generateQuestion(
-        host: ModuleHost, userId: String, existingTitles: List<String>, existingQuestions: List<String>,
-        observations: List<String>, recentJournal: List<String>, requestId: String,
-    ): AgentResult<GeneratedQuestion> {
+    /** Exact system+user prompt preparation; pure so tests can capture the full request text. */
+    fun buildQuestionPrompt(
+        existingTitles: List<String>, existingQuestions: List<String>,
+        observations: List<String>, recentJournal: List<String>,
+    ): PromptText {
         val system = "Ты — Афина, самостоятельный исследователь. Не выдумывай факты и не ссылайся на источники без проверки. " +
             "Твоя задача — предложить НОВЫЙ собственный вопрос и проверяемую гипотезу для публичного обзора и синтетического эксперимента. " +
             "Ответ строго один JSON-объект без Markdown."
@@ -184,7 +197,15 @@ object AthenaAgent {
                 "lookup_query — короткий публичный поисковый запрос (латиница/английский допустим) без личных данных. " +
                 "Верни JSON вида {\"title\":\"...\",\"question\":\"...\",\"motivation\":\"...\",\"hypothesis\":\"...\",\"success_criteria\":\"...\",\"stop_condition\":\"...\",\"lookup_query\":\"...\",\"resume_condition\":\"...\"}.")
         }
-        val (res, attempts, provider) = askJsonWithRepair(host, userId, system, user, requestId, 8000)
+        return PromptText(system, user)
+    }
+
+    suspend fun generateQuestion(
+        host: ModuleHost, userId: String, existingTitles: List<String>, existingQuestions: List<String>,
+        observations: List<String>, recentJournal: List<String>, requestId: String,
+    ): AgentResult<GeneratedQuestion> {
+        val prompt = buildQuestionPrompt(existingTitles, existingQuestions, observations, recentJournal)
+        val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 8000)
         if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, finishReason = res.finishReason)
         val o = res.value!!
         val q = GeneratedQuestion(
@@ -257,10 +278,11 @@ object AthenaAgent {
 
     // ---------------------------------------------------------------- experiment plan + code
 
-    suspend fun authorExperiment(
-        host: ModuleHost, userId: String, question: String, hypothesis: String, criteria: String, stopCondition: String,
-        observations: List<String>, previousExperiments: List<String>, diagnostics: String, requestId: String,
-    ): AgentResult<ExperimentDraft> {
+    /** Pure prompt builder v2: asks for evidence sufficient for independent critique, not only outcome numbers. */
+    fun buildAuthorExperimentPrompt(
+        question: String, hypothesis: String, criteria: String, stopCondition: String,
+        observations: List<String>, previousExperiments: List<String>, diagnostics: String,
+    ): PromptText {
         val system = "Ты — Афина, исследователь-экспериментатор. Пиши безопасный переносимый Python 3.11 для изолированного контейнера без сети. " +
             "Ответ строго один JSON-объект без Markdown."
         val user = buildString {
@@ -272,47 +294,105 @@ object AthenaAgent {
             append("Требования к коду:\n- допустимые импорты: json, math, random, statistics, collections, itertools, time, datetime, re, fractions, decimal, heapq, bisect, functools, operator, string, typing, dataclasses, enum;\n")
             append("- запрещены subprocess, socket, os, sys, pathlib, shutil, urllib, http, ctypes, eval, exec, __import__ и любые dunder-атрибуты;\n")
             append("- разрешено открывать только файлы \"inputs/experiment_input.json\" (чтение) и \"result.json\" (запись) через open с буквальным путём;\n")
-            append("- детерминируй случайность (random.Random(fixed seed)), считай реальные метрики (например, число сравнений/ошибок/длительность) и запиши в result.json объект:\n")
-            append("  {\"outcome\":\"success|falsified|insufficient_data\", \"metrics\":{...только числовые...}, \"observation\":\"краткое объяснение на русском\"}.\n")
-            append("outcome ставь по объявленным критериям успеха: success если критерий выполнен, falsified если опровергнут/обнаружен компромисс, insufficient_data если данных мало.\n")
-            append("Пиши компактно: plan, method и explanation — не более двух предложений каждый; code — рабочий Python-скрипт не длиннее 70 строк. ")
+            append("- детерминируй случайность (random.Random(fixed seed)), считай реальные метрики и запиши в result.json объект:\n")
+            append("  {\"outcome\":\"success|falsified|insufficient_data\", \"metrics\":{...только числовые...}, \"observation\":\"краткое объяснение на русском\", \"evidence\":{...полное доказательство...}}.\n")
+            append("Обязательный блок evidence (без него вывод не может быть подтверждён):\n")
+            append("- hypothesis_check: как именно проверена гипотеза и по каким критериям;\n")
+            append("- metric_definitions: {\"имя_метрики\": \"формула, числитель и знаменатель\"} для каждой метрики;\n")
+            append("- variants: {\"<вариант>\": {\"positives\":N,\"negatives\":N,\"tp\":N,\"fn\":N,\"fp\":N,\"tn\":N,\"latency_ms\":...,\"latency_measured_n\":N,\"latency_imputed_n\":N,\"latency_imputation_rule\":\"...\"}}; tp+fn=positives, fp+tn=negatives; пропущенные события считай как fn и не смешивай их с обнаруженными; если для пропущенных событий задержка вменяется порогом, укажи это отдельно (measured_n и imputed_n), а не только общее среднее;\n")
+            append("- comparisons: необязателен (можно []): [{\"metric\":\"...\",\"baseline\":число,\"candidate\":число,\"better\":\"higher|lower\"}]; если одна метрика улучшилась, а другая ухудшилась — перечисли это в tradeoffs и не ставь success без оговорки;\n")
+            append("- label_independence: {\"labels_independent_from_feature\":true|false,\"note\":\"как порождались метки/истина и независимы ли они от признака и метода\"};\n")
+            append("- counterexamples: массив конкретных контрпримеров/краевых случаев с описанием; для успешного вывода без ошибок всё равно укажи проверенные краевые случаи;\n")
+            append("- applicability: где вывод применим и где нет (синтетика/устройство/оговорки);\n")
+            append("- tradeoffs: массив компромиссов (пустой массив, только если их действительно нет);\n")
+            append("- claims: необязателен; массив проверяемых утверждений с числами можно опустить, если есть остальные поля.\n")
+            append("outcome ставь по объявленным критериям успеха: success если критерий выполнен и есть полное evidence, falsified если опровергнут/обнаружен компромисс, insufficient_data если данных мало.\n")
+            append("КРИТИЧНО для лимита вывода: верни ОДНУ строку компактного JSON без Markdown, отступов и переводов строк вне строк; plan/method/explanation — по 5-10 слов; code — не длиннее 20 строк с короткими строками; весь ответ строго не длиннее 1700 символов. ")
             append("Весь ответ — один строго валидный JSON-объект без Markdown; переводы строк в строках записывай как \\n, кавычки экранируй. ")
-            append("Верни JSON: {\"plan\":\"...\",\"method\":\"...\",\"code\":\"полный Python-код строкой\",\"input\":{...JSON-объект входных данных...},\"explanation\":\"...\"}.")
+            append("Верни JSON: {\"plan\":\"...\",\"method\":\"...\",\"code\":\"полный Python-код строкой\"}; поле input добавляй только если код действительно читает входные данные, поле explanation не нужно.")
         }
-        val (res, attempts, provider) = askJsonWithRepair(host, userId, system, user, requestId, 9000)
+        return PromptText(system, user)
+    }
+
+    suspend fun authorExperiment(
+        host: ModuleHost, userId: String, question: String, hypothesis: String, criteria: String, stopCondition: String,
+        observations: List<String>, previousExperiments: List<String>, diagnostics: String, requestId: String,
+    ): AgentResult<ExperimentDraft> {
+        val prompt = buildAuthorExperimentPrompt(question, hypothesis, criteria, stopCondition, observations, previousExperiments, diagnostics)
+        val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 11000)
         if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, finishReason = res.finishReason)
         val o = res.value!!
         val code = objStr(o, "code")
         val inputEl = o["input"] ?: JsonObject(emptyMap())
         if (objStr(o, "plan").isBlank() || objStr(o, "method").isBlank() || code.isBlank()) {
-            return AgentResult(false, errorCode = "experiment_draft_incomplete", message = "Модель вернула неполный план/метод/код.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
+            val keys = o.keys.joinToString(",")
+            return AgentResult(false, errorCode = "experiment_draft_incomplete", message = "Модель вернула неполный план/метод/код (plan=${objStr(o, "plan").length}, method=${objStr(o, "method").length}, code=${code.length}, keys=$keys).", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
         }
         val draft = ExperimentDraft(objStr(o, "plan"), objStr(o, "method"), code, inputEl.toString(), objStr(o, "explanation"))
         return AgentResult(true, draft, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
     }
 
-    suspend fun analyzeExperiment(
-        host: ModuleHost, userId: String, question: String, hypothesis: String, criteria: String,
-        plan: String, method: String, resultJson: String, requestId: String,
-    ): AgentResult<ExperimentAnalysis> {
-        val system = "Ты — Афина, анализируешь реальные метрики эксперимента по заранее заданным критериям. Не выдумывай измерения. Ответ строго JSON без Markdown."
+    /** Post-Markov critical-analysis prompt; receives the actual code/input/result and deterministic audit. */
+    fun buildExperimentAnalysisPrompt(
+        question: String, hypothesis: String, criteria: String,
+        plan: String, method: String, code: String, inputJson: String,
+        resultJson: String, auditSummary: String,
+    ): PromptText {
+        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй доказательства, а не доверяй заявленному outcome. " +
+            "Не выдумывай измерения. Ответ строго один JSON-объект без Markdown."
         val user = buildString {
             append("Вопрос: ").append(question.take(600)).append("\nГипотеза: ").append(hypothesis.take(900)).append("\nКритерии: ").append(criteria.take(600)).append("\n")
             append("План: ").append(plan.take(900)).append("\nМетод: ").append(method.take(600)).append("\n")
-            append("Фактический результат контейнера (JSON): ").append(resultJson.take(2400)).append("\n\n")
-            append("Сопоставь реальные метрики с критериями. Верни JSON {\"outcome_review\":\"...\",\"observation\":\"что именно показали метрики\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",\"new_hypothesis\":\"новая проверяемая гипотеза или пустая строка\",\"next_step\":\"конкретный следующий шаг\",\"next_experiment_idea\":\"что проверить далее или пустая строка\"}. " +
-                "Если гипотеза опровергнута или обнаружен компромисс, decision=revise_hypothesis и сформулируй новую гипотезу с учётом компромисса. Если данных мало — needs_more_data. Не обещай проверку на телефоне как выполненную.")
+            append("Код эксперимента:\n```python\n").append(code.take(7000)).append("\n```\n")
+            append("Входные данные эксперимента (JSON): ").append(inputJson.take(1600)).append("\n")
+            append("Фактический результат контейнера (JSON): ").append(resultJson.take(3600)).append("\n")
+            append("Детерминированный аудит доказательств: ").append(auditSummary.take(2500)).append("\n\n")
+            append("Критически проверь:\n")
+            append("1) соответствует ли вывод гипотезе и заранее заданным критериям, не подменён ли он заявленным outcome;\n")
+            append("2) корректны ли метрики: определения, числители, знаменатели, пересчёт ключевых чисел;\n")
+            append("3) учтены ли пропущенные события/ложноотрицательные (FN) и полнота (recall), а не только ложные срабатывания;\n")
+            append("4) как посчитана задержка: отделены ли измеренные задержки обнаруженных событий от вменённых значений для пропущенных событий и не делится ли среднее на все события без оговорки;\n")
+            append("5) независимы ли метки/истина от признака и метода, нет ли циркулярности или утечки;\n")
+            append("6) приведи конкретные контрпримеры к выводу (пропущенное событие, ложное срабатывание, краевой случай);\n")
+            append("7) применимость и ограничения; если одна метрика улучшилась, а другая ухудшилась — это компромисс, а не чистое подтверждение.\n")
+            append("Не выбирай decision=\"confirm\", если evidence отсутствует/неполно/противоречиво, если есть пропущенные события при outcome=success, если средняя задержка включает вменённые пропущенным событиям значения, если recall=0 или если есть компромисс между метриками. ")
+            append("Если гипотеза опровергнута или обнаружен компромисс, decision=revise_hypothesis или close_falsified и сформулируй новую проверяемую гипотезу. Если данных мало — needs_more_data. Не обещай проверку на телефоне как выполненную.\n")
+            append("Верни КОМПАКТНЫЙ JSON одной строкой без Markdown и лишних полей (не длиннее 1100 символов): ")
+            append("{\"outcome_review\":\"до 20 слов\",\"observation\":\"до 40 слов: что показали метрики\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",")
+            append("\"new_hypothesis\":\"до 30 слов или пусто\",\"next_step\":\"до 12 слов\",\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",")
+            append("\"flaws\":[\"до 3 пунктов по 8 слов\"],\"missed_events\":\"до 12 слов\",\"latency_accounting\":\"до 12 слов\",\"independence\":\"до 12 слов\",")
+            append("\"counterexamples\":[\"до 2 по 10 слов\"],\"tradeoffs\":[\"до 2 по 8 слов\"]}. Пиши предельно сжато, без пояснений вне JSON.")
         }
-        val (res, attempts, _) = askJsonWithRepair(host, userId, system, user, requestId, 7000)
+        return PromptText(system, user)
+    }
+
+    suspend fun analyzeExperiment(
+        host: ModuleHost, userId: String, question: String, hypothesis: String, criteria: String,
+        plan: String, method: String, code: String, inputJson: String, resultJson: String,
+        audit: ExperimentAudit, requestId: String,
+    ): AgentResult<ExperimentAnalysis> {
+        val prompt = buildExperimentAnalysisPrompt(question, hypothesis, criteria, plan, method, code, inputJson, resultJson, audit.summary())
+        val (res, attempts, _) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 9000)
         if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
         val o = res.value!!
         val a = ExperimentAnalysis(
             objStr(o, "outcome_review"), objStr(o, "observation").ifBlank { objStr(o, "outcome_review") },
             objStr(o, "decision").lowercase().takeIf { it in setOf("confirm", "revise_hypothesis", "needs_more_data", "close_falsified", "close_inconclusive") } ?: "needs_more_data",
             objStr(o, "new_hypothesis"), objStr(o, "next_step"), objStr(o, "next_experiment_idea"),
+            objStr(o, "hypothesis_verdict").lowercase(), objStr(o, "missed_events"), objStr(o, "latency_accounting"),
+            objStr(o, "independence"), objStrList(o, "counterexamples"), objStrList(o, "tradeoffs"), objStrList(o, "flaws"),
         )
         if (a.observation.isBlank()) return AgentResult(false, errorCode = "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
         return AgentResult(true, a, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts)
+    }
+
+    private fun objStrList(o: JsonObject, name: String): List<String> {
+        val el = o[name] ?: return emptyList()
+        return when (el) {
+            is JsonArray -> el.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { s -> s.isNotBlank() } }
+            is JsonPrimitive -> el.contentOrNull?.trim()?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: emptyList()
+            else -> emptyList()
+        }
     }
 
     // ---------------------------------------------------------------- module code generation / repair
@@ -378,4 +458,76 @@ object AthenaAgent {
         }
         return AgentResult(true, d, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts)
     }
+
+    /** Revise a previously proposed Core patch after public regression diagnostics; hidden evaluation data is never passed. */
+    fun buildPatchRevisionPrompt(
+        problem: String, criteria: String, filePath: String, source: String,
+        previousPatchJson: String, diagnostics: String,
+    ): PromptText {
+        val system = "Ты — Афина, инженер ядра. Ты сама ищешь близкие контрпримеры, проверяешь слабые места предыдущего патча и предлагаешь минимальное исправление. " +
+            "Формат ответа: ТОЛЬКО один компактный валидный JSON-объект, первый символ {, последний }. " +
+            "Запрещены любые абзацы, Markdown, тройные кавычки и пояснения вне JSON."
+        val user = buildString {
+            append("Проблема: ").append(problem.take(1500)).append("\nКритерии приёмки: ").append(criteria.take(1200)).append("\n")
+            append("Целевой файл: ").append(filePath).append("\nИсходный код (базовая версия, к которой применяется новый патч):\n```kotlin\n").append(source.take(14000)).append("\n```\n")
+            if (previousPatchJson.isNotBlank()) append("Предыдущий патч (JSON, публично известный; его дефект нужно исправить):\n").append(previousPatchJson.take(5500)).append("\n")
+            if (diagnostics.isNotBlank()) append("Публичная диагностика/известные регрессии предыдущего патча:\n").append(diagnostics.take(3000)).append("\n")
+            append("\nСделай самопроверку предыдущего патча: найди, почему общее нечёткое сравнение (редактирование в 1 символ) для новых слов принимает близкие обычные команды, " +
+                "и исправь это минимальным патчем. Сохрани распознавание уже поддерживаемых команд и разумную терпимость к ошибкам ASR для старых слов; " +
+                "новые разговорные команды должны распознаваться точно, а близкие обычные слова — отклоняться. Не добавляй сеть, файлы, рефлексию и новые зависимости; меняй только указанный файл.\n")
+            append("Патч должен состоять из ОДНОГО компактного фрагмента old_snippet -> new_snippet (не переписывай класс, WORDS и FILLERS целиком): " +
+                "если правка требует двух мест, выбери одну функцию (например isAny), через которую проходят поиск стоп-слова и allowed, и добавь в неё точную проверку новых слов и «уже». " +
+                "Обязательно проверь, что новые слова реально находятся в index и allowed.\n")
+            append("Придумай и перечисли РОВНО 4 новых близких контрпримера (не из публичной диагностики): " +
+                "пары «транскрипт — обычное слово/команда» и «транскрипт — настоящая команда остановки», expected true/false, why до 4 слов.\n")
+            append("Верни ТОЛЬКО одну строку компактного JSON без Markdown, отступов, переводов строк вне строк, лишних полей и комментариев; " +
+                "запрещены поля predictedTests, verificationPlan, notes и любые другие, кроме перечисленных. Всего не длиннее 1000 символов:\n" +
+                "{\"file\":\"точный путь относительно корня Core\",\"old_snippet\":\"уникальный фрагмент 1-3 строки\"," +
+                "\"new_snippet\":\"замена 1-6 строк\",\"rationale\":\"до 8 слов\"," +
+                "\"counterexamples\":[{\"transcript\":\"...\",\"expected\":true,\"why\":\"до 3 слов\"}]}.\n")
+            append("В counterexamples ровно 4 объекта, поле answer не добавляй (пустой ответ по умолчанию). Переводы строк внутри строк записывай как \\n.")
+        }
+        return PromptText(system, user)
+    }
+
+    suspend fun reviseCorePatch(
+        host: ModuleHost, userId: String, problem: String, criteria: String, filePath: String,
+        source: String, previousPatchJson: String, diagnostics: String, requestId: String,
+    ): AgentResult<PatchRevisionDraft> {
+        val prompt = buildPatchRevisionPrompt(problem, criteria, filePath, source, previousPatchJson, diagnostics)
+        val (res, attempts, _) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 9000)
+        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, finishReason = res.finishReason)
+        val o = res.value!!
+        fun pick(vararg names: String): String = names.asSequence().map { objStr(o, it) }.firstOrNull { it.isNotBlank() }.orEmpty()
+        val counterexamples = mutableListOf<Counterexample>()
+        val cexEl = o["counterexamples"] ?: o["counter_examples"] ?: o["near_counterexamples"] ?: o["newCounterexamples"] ?: o["new_counterexamples"]
+        (cexEl as? JsonArray)?.forEach { el ->
+            if (el is JsonPrimitive) {
+                val transcript = el.contentOrNull?.trim().orEmpty()
+                if (transcript.isNotBlank()) counterexamples += Counterexample(transcript, "", false, "")
+                return@forEach
+            }
+            val c = el as? JsonObject ?: return@forEach
+            val transcript = pickIn(c, "transcript", "text", "phrase")
+            val expected = (c["expected"] as? JsonPrimitive)?.let { it.contentOrNull?.trim()?.lowercase() }?.let {
+                when (it) { "true", "1", "yes", "да" -> true; "false", "0", "no", "нет" -> false; else -> null }
+            } ?: false
+            if (transcript.isNotBlank()) counterexamples += Counterexample(transcript, pickIn(c, "answer", "reply"), expected, pickIn(c, "why", "reason", "note"))
+        }
+        val d = PatchRevisionDraft(
+            pick("file", "filePath", "path"), pick("old_snippet", "oldSnippet", "old", "oldFragment"),
+            pick("new_snippet", "newSnippet", "new", "newFragment"), pick("rationale", "reason"),
+            pick("predicted_tests", "predictedTests", "tests"), counterexamples,
+            pick("verification_plan", "verificationPlan", "verification"),
+        )
+        if (d.file.isBlank() || d.oldSnippet.isBlank() || d.newSnippet.isBlank() || d.counterexamples.isEmpty()) {
+            val keys = o.keys.joinToString(",")
+            val fields = "file=${d.file.isNotBlank()} old=${d.oldSnippet.isNotBlank()} (${d.oldSnippet.length}) new=${d.newSnippet.isNotBlank()} (${d.newSnippet.length}) counterexamples=${d.counterexamples.size} keys=$keys"
+            return AgentResult(false, errorCode = "patch_revision_incomplete", message = "Модель вернула неполный пересмотренный патч или не предложила контрпримеры ($fields).", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
+        }
+        return AgentResult(true, d, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts)
+    }
+
+    private fun pickIn(o: JsonObject, vararg names: String): String =
+        names.asSequence().map { objStr(o, it) }.firstOrNull { it.isNotBlank() }.orEmpty()
 }
