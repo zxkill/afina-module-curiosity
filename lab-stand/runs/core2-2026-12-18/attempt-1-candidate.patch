@@ -1,0 +1,11 @@
+--- a/source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt
++++ b/source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt
+@@ -21,6 +21,8 @@
+         "стоп", "stop", "остановись", "останови", "остановите", "остановить",
+         "хватит", "замолчи", "замолчите", "тихо", "прекрати", "прекратите",
+         "отмена", "отмени", "отмените", "довольно",
++        "перестань", "перестаньте", "отстань", "отстаньте", "помолчи", "помолчите",
++        "умолкни", "умолкните",
+     )
+ 
+     fun match(transcript: String, answer: String = "", maxTokens: Int = 6): StopMatch? {

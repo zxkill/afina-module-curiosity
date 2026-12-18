@@ -1,0 +1,21 @@
+{
+  "baseRef": "HEAD",
+  "baseCommit": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "workDir": "C:\\Users\\zxkil\\AppData\\Local\\Temp\\opencode\\afina-core-lab2-20261218-194956",
+  "baselineCore": "C:\\Users\\zxkil\\AppData\\Local\\Temp\\opencode\\afina-core-lab2-20261218-194956\\baseline-inputs\\core",
+  "baselineInputs": "C:\\Users\\zxkil\\AppData\\Local\\Temp\\opencode\\afina-core-lab2-20261218-194956\\baseline-inputs",
+  "baselineBuildDir": "afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\artifacts\\build-baseline",
+  "baselineSnapshotSha256": "f749d00141e57fb48f3e1e6239253ffc2541bf4e888ef17bd44584dfe1906538",
+  "datasetSha256": "c7920246e123e6c26099e8e6e909a963ec4ab2baa2eb44830677abc3208a1aa6",
+  "criteriaSha256": "e1413a1c4a6fcbfb3acb02e2cae7ac01481d9366b2b7b51228e67a25db1663e4",
+  "baselineTests": {
+    "passed": 150,
+    "failed": 0
+  },
+  "baselineBehavior": {
+    "passed": 17,
+    "failed": 7,
+    "falseNegatives": 7,
+    "falsePositives": 0
+  }
+}

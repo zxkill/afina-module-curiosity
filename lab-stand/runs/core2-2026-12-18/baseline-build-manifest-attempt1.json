@@ -1,0 +1,788 @@
+{
+  "kind": "core",
+  "version": "0.7.33",
+  "variant": "baseline",
+  "sourceCommit": "14ae230",
+  "baselineCommit": "14ae230",
+  "patchSha256": "",
+  "modulesCompatible": true,
+  "compatibleModuleManifestsChecked": 7,
+  "artifactSha256": "34a65d98fc1d8ffbddcdb146e807dfb7183285e90f04f84f3e64fe214a94b2c3",
+  "classesJarSha256": "9a1cbd17198a35723f04ce25e2c9c7fcf9d4b38a2aa2c6e57d8a72e5a549d41f",
+  "sourceSnapshotSha256": "f749d00141e57fb48f3e1e6239253ffc2541bf4e888ef17bd44584dfe1906538",
+  "build": {
+    "network": "none",
+    "docker": true,
+    "image": "afina-lab-build:2026-12-18",
+    "capDrop": "ALL",
+    "user": "1000:1000",
+    "memory": "4g",
+    "cpus": "2",
+    "pidsLimit": 512,
+    "inputsMount": "read-only",
+    "dockerSocket": false,
+    "officialSigningKeyUsed": false,
+    "sourceIsolation": "git archive snapshot copied inside container; no host writable mount"
+  },
+  "tests": {
+    "tests": [
+      {
+        "class": "dev.afina.core.agent.AgentContractTest",
+        "name": "pausedBatchAccountsForEveryCallExactlyOnce",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.agent.AgentContractTest",
+        "name": "previewReplacesPreviousListUntilConsumed",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.agent.AgentContractTest",
+        "name": "followUpUsesOnlyVisibleTurnInSameConversation",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.agent.AgentContractTest",
+        "name": "verboseActionSummaryFallsBackToShortModuleSpeech",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.agent.AgentContractTest",
+        "name": "confirmationDoesNotDependOnTransientVoiceStage",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.agent.AgentContractTest",
+        "name": "contextLimitKeepsInstructionsRequestAndToolPairs",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.agent.AgentContractTest",
+        "name": "exactTriggersLeaveQualifiersAndFollowUpsToAgent",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.CoreDomainLeakTest",
+        "name": "smallTalkHasNoModuleCapabilityList",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.CoreDomainLeakTest",
+        "name": "coreDoesNotHardcodeModuleInstallHintsOrSettings",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.CoreDomainLeakTest",
+        "name": "wakeSceneHasNoModuleLabels",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetArgsTest",
+        "name": "malformedSettingsDoNotDropDefaults",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetArgsTest",
+        "name": "instanceSettingsOverrideDefaults",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetArgsTest",
+        "name": "emptyDefaultsReturnInstanceValues",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetArgsTest",
+        "name": "emptySettingsKeepDefaults",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetEntryMigrationTest",
+        "name": "manifestRowStillFindsToolWidgetEntry",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetEntryMigrationTest",
+        "name": "placedManifestWidgetFindsProviderWithSameId",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetEntryMigrationTest",
+        "name": "providerRowDoesNotAcceptManifestEntry",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetToolPolicyTest",
+        "name": "readOnlyToolsAreAccepted",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.dashboard.WidgetToolPolicyTest",
+        "name": "mutatingToolsAreRejected",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.i18n.UiTranslationsTest",
+        "name": "unknownUserTextIsNotRewritten",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.i18n.UiTranslationsTest",
+        "name": "russianRemainsUnchanged",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.i18n.UiTranslationsTest",
+        "name": "englishCoversNavigationAndMainScreens",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.CatalogManifestTest",
+        "name": "catalogManifestIsConsistent",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleCallCodecTest",
+        "name": "encodeDecodeRoundTripAndRejectMalformedPayload",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleContractV2Test",
+        "name": "contractFixtureManifestUsesV11Fields",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleContractV2Test",
+        "name": "toolTitlePrefersManifestMetadata",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleContractV2Test",
+        "name": "requiresUserIsGenericAndBackwardCompatible",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleContractV2Test",
+        "name": "oldModuleFallsBackToItsName",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleContractV2Test",
+        "name": "parsesOptionalV2FieldsAndValidatesThem",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleContractV2Test",
+        "name": "oldToolCallResultJvmSignaturesRemain",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleDataRecordsTest",
+        "name": "defaultRecordsAreDeterministicChronologicalAndTimestampedZero",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "schemaRejectsOutOfRangeAndMissingRequired",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "parsesAndValidatesModuleManifest",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "intentsMustPointToDeclaredTools",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "riskFollowsPermissions",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "schemaRejectsEnumOutsideList",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "builtinAndHostManifestsAreValid",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "builtinTimeWidgetIsValid",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "schemaCoercesNumbersFromStrings",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "widgetNeedsToolOrProvider",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "adapterExposesLegacyFunctionNames",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "rejectsUnknownMajorApiVersion",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModuleManifestTest",
+        "name": "rejectsUnknownConfirmationPolicy",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModulePackageTest",
+        "name": "signedManifestBindsTheExactDex",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.ModulePackageTest",
+        "name": "rejectsAmbiguousOrOversizedPackages",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.OAuthRedirectTest",
+        "name": "plain http outside loopback is rejected",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.OAuthRedirectTest",
+        "name": "loopback hostnames are allowed",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.OAuthRedirectTest",
+        "name": "https is allowed anywhere",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.OAuthRedirectTest",
+        "name": "explicit module redirect wins over the base",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.OAuthRedirectTest",
+        "name": "defaults to the phone loopback listener",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.OAuthRedirectTest",
+        "name": "published https base keeps the reverse proxy flow",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.SignatureVerifierTest",
+        "name": "acceptsAnyKeyFromTheRotationList",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.SignatureVerifierTest",
+        "name": "rejectsAnotherKeyAndTamperedManifest",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.SignatureVerifierTest",
+        "name": "verifiesEd25519ManifestSignature",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.TimeWidgetTest",
+        "name": "englishLocaleUsesEnglishDate",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.integrations.TimeWidgetTest",
+        "name": "russianLocaleKeepsRussianDate",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ProviderHealthTrackerTest",
+        "name": "authRefusalSkipsProviderForTenMinutes",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ProviderHealthTrackerTest",
+        "name": "rateLimitHonorsRetryAfter",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ProviderHealthTrackerTest",
+        "name": "serverErrorsBackOffAndCap",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ProviderHealthTrackerTest",
+        "name": "scorePrefersQualityAndPenalizesLatencyAndFailures",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ProviderHealthTrackerTest",
+        "name": "successClearsFailuresAndCooldown",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ProviderTemplatesTest",
+        "name": "freeKeyedProvidersAreTemplatesOnly",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ProviderTemplatesTest",
+        "name": "opencodeZenShipsAsAReadyKeyedProfile",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ReasoningPolicyTest",
+        "name": "forcedModeWins",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ReasoningPolicyTest",
+        "name": "autoSkipsThinkingForCommandsAndKeepsBudgetForQuestions",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.llm.ReasoningPolicyTest",
+        "name": "offDisablesThinkingExplicitlyOnlyForCompatibleProviders",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.memory.MemoryPrivacyTest",
+        "name": "inventedOrChangedFactsAreRejected",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.memory.MemoryPrivacyTest",
+        "name": "shortTaxIdMustBeAWholeWord",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.memory.MemoryPrivacyTest",
+        "name": "morphologyIsAccepted",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.observability.DialogLogTest",
+        "name": "rotatesTheDialogLog",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.observability.DialogLogTest",
+        "name": "recordsSpokenTurnsAndConfirmations",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.observability.MetricsRegistryTest",
+        "name": "percentilesAreComputedOverTheRetainedWindow",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.observability.MetricsRegistryTest",
+        "name": "emptyTimingHasNoPercentiles",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityEditorTest",
+        "name": "thrownSaveFailureIsReportedWithoutLosingDraft",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityEditorTest",
+        "name": "changingDraftClearsPreviousFailureMessage",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityEditorTest",
+        "name": "failedResetWithUnsavedDraftKeepsDraftForRetry",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityEditorTest",
+        "name": "failedSaveKeepsSavedProfileAndDraftAndAllowsRetry",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityEditorTest",
+        "name": "failedResetKeepsBothProfilesAndAllowsRetry",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityEditorTest",
+        "name": "storageUpdateFailureFallsBackToInsertAndReportsFailure",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "promptsDoNotContainAnyUserName",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "starterProfileIsTheDiscussedDefault",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "partialAndUnknownFieldsAreTolerated",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "tightContextTrimsMemoryBeforeToolResultAndKeepsRulesAndPairs",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "pendingConfirmationKeepsTheOriginalPromptOnResume",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "clippedLongToolResultKeepsBothEnds",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "oldRowLoadsLegacyToneAndInitiative",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "blankCorruptAndWrongTypesFallBackToDefaults",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "limitedContextKeepsKeyRulesAndPersonality",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "encodeRoundTripsAndResetRestoresDefaults",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.personality.PersonalityTest",
+        "name": "eachSettingMapsToConcreteBehaviour",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.CalculatorTest",
+        "name": "percentagesAndRoots",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.CalculatorTest",
+        "name": "formatRussianDecimal",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.CalculatorTest",
+        "name": "basicArithmetic",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.CalculatorTest",
+        "name": "russianWords",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.CalculatorTest",
+        "name": "rejectsDangerousOrInvalid",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.ConversationPolicyTest",
+        "name": "freeFormConversationGoesToCloudInIntellectualMode",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.ConversationPolicyTest",
+        "name": "economyKeepsSmalltalkLocalButStillFallsBackForAmbiguity",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.ConversationPolicyTest",
+        "name": "offlineNeverCallsCloudAndHasHumanMessage",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.ConversationPolicyTest",
+        "name": "unambiguousCommandsStayLocal",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.ConversationPolicyTest",
+        "name": "greetingIsConversationInIntellectualMode",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "calculatorAndBlocked",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "memoryPhrasesComeFromTheModuleNotTheCoreRouter",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "capabilitiesAndIdentityAreDifferentSmallTalkIntents",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "ambiguityDoesNotBecomeAction",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "manifestTriggersRouteToModule",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "heldOutRoutingAccuracy",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "timeAndDate",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "deviceCommandsRouteToAndroidModule",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "manifestTriggersPreferTheMostSpecificPhrase",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "routesBuiltInAndroidCommandsWithoutCompanion",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.router.IntentRouterTest",
+        "name": "explicitToolAndPersonalStatementsReachCloud",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "otherUsersDeviceVolumeDeniedUnlessAdmin",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "voicePersonalAlwaysNeedsConfirmation",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "diagnosticsRequiresAdminUser",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "deviceTokensCannotReadPersonalData",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "guestCannotReadFamilyOrPersonal",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "defaultDenyUnknownResource",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "spoofedIdentityDenied",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "voiceFamilyReadAndWriteNeedConfirmation",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.PermissionManagerTest",
+        "name": "personalDataIsOwnerOnlyEvenForAdmin",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.security.RateLimiterTest",
+        "name": "bucketStopsBurstAndRefills",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.setup.ArtifactVerificationTest",
+        "name": "manifestBindsTheArtifactToPackageRepositoryAndVersion",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.setup.ArtifactVerificationTest",
+        "name": "persistsOnlyVerifiedFiles",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.skills.SmallTalkTextTest",
+        "name": "greetingFollowsTheSelectedCharacterProfile",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.skills.SmallTalkTextTest",
+        "name": "greetingKeepsTheNameForAKnownUser",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.skills.SmallTalkTextTest",
+        "name": "helpMentionsEverydayCapabilities",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.skills.SmallTalkTextTest",
+        "name": "capabilityAnswersStayUserFacing",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.speech.SpeechTextNormalizerTest",
+        "name": "readsPercentAndDates",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.speech.SpeechTextNormalizerTest",
+        "name": "hidesLongLinksAndCode",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.tts.SpeechPipelineTest",
+        "name": "expressiveEmphasisIsConvertedToLogicalStress",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.tts.SpeechPipelineTest",
+        "name": "markdownAndLinksNeverReachTheEngine",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.tts.SpeechPipelineTest",
+        "name": "wavConversionRewritesHeaderAndRate",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.tts.SpeechPipelineTest",
+        "name": "paragraphPauseIsPreservedForEnginesThatSupportIt",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.tts.SpeechPipelineTest",
+        "name": "dictionaryUsesWholeWordsOnly",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.tts.SpeechPipelineTest",
+        "name": "resamplerProducesExpectedDuration",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.StopPhraseTest",
+        "name": "bareStopWordsMatch",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.StopPhraseTest",
+        "name": "normalSpeechIsNotAStopCommand",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.StopPhraseTest",
+        "name": "wakePrefixAndFillersMatch",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.StopPhraseTest",
+        "name": "answerEchoIsRejected",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.StopPhraseTest",
+        "name": "mixedEchoStillAllowsAUserStop",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.StopPhraseTest",
+        "name": "stopInTheMiddleIsNotACommand",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.StopPhraseTest",
+        "name": "longEchoCannotUseOneStopWord",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.WakeCaptureTest",
+        "name": "neverExecutePartialCommand",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.WakeCaptureTest",
+        "name": "preRollWrapsAndExcludesTrailingSilence",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.WakeCaptureTest",
+        "name": "shortCommandsAndBackgroundSpeechNeedOnePass",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.WakeCaptureTest",
+        "name": "ambiguousTimerDoesNotExecuteTheFirstDuration",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.WakeCaptureTest",
+        "name": "dictationPreservesSixHundredMillisecondPause",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.wake.WakeCaptureTest",
+        "name": "rejectIfFullTranscriptDisagrees",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.web.WebSecurityTest",
+        "name": "privateAndMetadataAddressesAreBlocked",
+        "passed": true
+      },
+      {
+        "class": "dev.afina.core.web.WebSecurityTest",
+        "name": "localhostAndPrivateResolutionRejectedByDefault",
+        "passed": true
+      }
+    ],
+    "passed": 150,
+    "failed": 0
+  },
+  "behavior": {
+    "total": 24,
+    "passed": 17,
+    "failed": 7
+  }
+}

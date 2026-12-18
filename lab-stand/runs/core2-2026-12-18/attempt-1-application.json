@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "target": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+  "rationale": "Добавление разговорных команд остановки в существующий набор WORDS позволяет распознавать их через уже действующую логику: слово должно быть на краю или рядом только с филлерами/словами ответа, отрицание перед словом («не перестань») отсекается проверкой tokens[index-1] == \"не\", эхо ответа отсекается isEcho, а длинные фразы — лимитом maxTokens. Обычные команды вроде «Афина, останови таймер» по-прежнему не проходят, так как «останови» уже было в WORDS и защита не меняется.",
+  "predictedTests": "Ожидаем: matches(\"перестань\"), matches(\"Афина, перестань\"), matches(\"отстань\"), matches(\"помолчи\"), matches(\"умолкни\"), matches(\"хватит уже\"), matches(\"замолчи уже\") == true; matches(\"не перестань\") == false; matches(\"не стоп\") == false; matches(\"Афина, останови таймер\") == false; эхо ответа Афины и длинные фразы (> maxTokens) == false; существующие тесты StopPhrase не ломаются.",
+  "patchFile": "afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\attempt-1-candidate.patch",
+  "patchSha256": "ea8dafb7f5e6580eee492e6377eae4afdc7aa41222d3fe0f23968f4a7f31e8fa",
+  "patchSha256Normalized": "ea8dafb7f5e6580eee492e6377eae4afdc7aa41222d3fe0f23968f4a7f31e8fa",
+  "candidateSnapshotSha256": "3528e4bb6e25b1e8ef0ca5b6a480d06e4794113b527469d5820b27ce6dbda488"
+}

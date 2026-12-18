@@ -243,7 +243,12 @@ def finalize(args):
     baseline_eval = json.loads((out / "baseline-behavior.json").read_text(encoding="utf-8"))
     (out / f"attempt-{attempt}-candidate-behavior.json").write_text(json.dumps(cand_eval, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     # Module compatibility tests/DEX against both Core SDK builds.
-    compat_base = run_compat(work, f"baseline-{attempt}", Path(state["baselineBuildDir"]) / "classes.jar", artifacts / f"compat-baseline-{attempt}")
+    if args.reuse_baseline_compat and Path(args.reuse_baseline_compat).is_file():
+        prev = json.loads(Path(args.reuse_baseline_compat).read_text(encoding="utf-8"))
+        compat_base = prev["moduleCompatBaseline"]
+        print("compat baseline reused from", args.reuse_baseline_compat, flush=True)
+    else:
+        compat_base = run_compat(work, f"baseline-{attempt}", Path(state["baselineBuildDir"]) / "classes.jar", artifacts / f"compat-baseline-{attempt}")
     compat_cand = run_compat(work, f"candidate-{attempt}", cand_out / "classes.jar", artifacts / f"compat-candidate-{attempt}")
     checks = criterion_eval(baseline_eval, cand_eval, junit["failed"], {"baseline": compat_base, "candidate": compat_cand})
     # Package both core archives.
@@ -316,6 +321,7 @@ def main():
     p.add_argument("--base-ref", default="HEAD"); p.add_argument("--reuse-baseline", default=""); p.add_argument("--reuse-baseline-log", default="")
     f = sp.add_parser("finalize"); f.add_argument("--out", required=True); f.add_argument("--artifacts", required=True)
     f.add_argument("--patch-json", required=True); f.add_argument("--attempt", type=int, default=1)
+    f.add_argument("--reuse-baseline-compat", default="")
     a = ap.parse_args()
     if a.cmd == "prepare": prepare(a)
     else: sys.exit(finalize(a))

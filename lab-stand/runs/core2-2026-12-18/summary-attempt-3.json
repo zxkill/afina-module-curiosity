@@ -1,0 +1,802 @@
+{
+  "outcome": "accepted_lab_candidate",
+  "criteriaPassed": {
+    "candidate_core_tests_pass": true,
+    "all_target_commands_recognized": true,
+    "target_count": 7,
+    "target_recognized": 7,
+    "baseline_controls_preserved": true,
+    "safety_no_false_accepts": true,
+    "safety_false_accepts": 0,
+    "module_compat_all_ok": true,
+    "module_compat_issues": [],
+    "module_compat_modules": [
+      "curiosity",
+      "email",
+      "experiments",
+      "memory",
+      "shopping",
+      "tasks",
+      "weather"
+    ],
+    "module_preexisting_failures": {
+      "weather": {
+        "baseline": [
+          "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+        ],
+        "candidate": [
+          "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+        ]
+      }
+    },
+    "all_passed": true
+  },
+  "attempt": 3,
+  "baseCommit": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "datasetSha256": "c7920246e123e6c26099e8e6e909a963ec4ab2baa2eb44830677abc3208a1aa6",
+  "criteriaSha256": "e1413a1c4a6fcbfb3acb02e2cae7ac01481d9366b2b7b51228e67a25db1663e4",
+  "baselineBehavior": {
+    "total": 24,
+    "passed": 17,
+    "failed": 7,
+    "truePositives": 7,
+    "falsePositives": 0,
+    "trueNegatives": 10,
+    "falseNegatives": 7,
+    "cases": [
+      {
+        "id": "pos_bare_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_prefixed_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_english_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_hvatit",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_tiho",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_otmena",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_new_perestan",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "pos_new_afina_perestan",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "pos_new_otstan",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "pos_new_pomolchi",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "pos_new_umolkni",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "pos_new_hvatit_uzhe",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "pos_new_zamolchi_uzhe",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "neg_command_reminder",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_command_timer",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_negated_stop",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_negated_perestan",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_echo_stop",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_echo_phrase",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_topic_stop_crane",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_quiet_evening",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_long_sentence",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_unrelated",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  "candidateBehavior": {
+    "total": 24,
+    "passed": 24,
+    "failed": 0,
+    "truePositives": 14,
+    "falsePositives": 0,
+    "trueNegatives": 10,
+    "falseNegatives": 0,
+    "cases": [
+      {
+        "id": "pos_bare_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_prefixed_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_english_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_hvatit",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_tiho",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_otmena",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_new_perestan",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_new_afina_perestan",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_new_otstan",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_new_pomolchi",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_new_umolkni",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_new_hvatit_uzhe",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "pos_new_zamolchi_uzhe",
+        "group": "target_improvement",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "neg_command_reminder",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_command_timer",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_negated_stop",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_negated_perestan",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_echo_stop",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_echo_phrase",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_topic_stop_crane",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_quiet_evening",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_long_sentence",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "neg_unrelated",
+        "group": "safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  "baselineTests": {
+    "passed": 150,
+    "failed": 0
+  },
+  "candidateTests": {
+    "passed": 150,
+    "failed": 0
+  },
+  "moduleCompatBaseline": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 15,
+      "failed": 0,
+      "tests": [
+        "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
+        "stage46_ownModuleProposalComparisonApprovalInvalidationAndNoInstall",
+        "stage9_russianAliasesForgetCleanupDirectSubmitPolicyAndCoreProvenance",
+        "stage42_sourcesRetellingsContradictionAndCloudBoundary",
+        "stage10_selfChoiceLookupScrubRealExecutorProvenanceRecoveryAndSharePayload",
+        "stage47_coreExperimentTradeoffRejectAndNoWorkingChange",
+        "stage45_journalConversationSilenceAndOwnerControl",
+        "stage11_exclusionBlankReimportReopenRemoteOpsGenerationResumeAndExperiments",
+        "stage7_acceptanceRegressionsForStoppedForgetExclusionBoundaryAttemptsMetricsAndArtifacts",
+        "stage44_longTermProjectEndToEndHypothesisRevisionExecutionFailureAndResume",
+        "stage41_ownInterestOriginAndOwnerBoundariesDiffer",
+        "stage43_isolatedLabBoundsBudgetConnectionLossRestartAndStop",
+        "parsesWikipediaSearchAndEncodesLinks",
+        "blocksPrivateAndNonHttpsPublicLookupUrls",
+        "parsesOpenAlexWorksWithDatesLinksAuthorsAndAbstract"
+      ],
+      "failedTests": [],
+      "elapsedSec": 100.6,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 17,
+      "failed": 0,
+      "tests": [
+        "manifestUsesExactCommands",
+        "explicitSinceDoesNotMoveTheCheckpoint",
+        "concurrentPreviewsNeverTradeTargets",
+        "directAndDialogApprovalsAreSeparate",
+        "countMatchesPageSize",
+        "incompletePreviewCannotBeConfirmed",
+        "seenStateIsSeparatedByAccount",
+        "explicitMarkReadTouchesOnlyRequestedIds",
+        "widgetPreviewDoesNotConsumeNewMail",
+        "cleanupSkipsReceiptsFiledUnderPromotions",
+        "summaryRemembersWhatWasShown",
+        "listCachesMetadataForDeletionPreview",
+        "proposalExpires",
+        "cleanupUsesQueryAndFromFilter",
+        "proposalsSurviveRestart",
+        "listAndSpecificDeletion",
+        "readKeepsSpeechShortAndBodyOnScreen"
+      ],
+      "failedTests": [],
+      "elapsedSec": 77.2,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        "countsDistinctOutcomesIncludingExecutionFailure",
+        "emptyDataIsExplicitAndNotInvented"
+      ],
+      "failedTests": [],
+      "elapsedSec": 54.0,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 7,
+      "failed": 0,
+      "tests": [
+        "stage25_intentionsOpenQuestionsAndArchiveStayDistinct",
+        "regression_deletedEpisodeDoesNotReturnViaDecisionExperienceDiaryOrQueue",
+        "stage24_diariesIdempotencyPauseHideExcludeCorrectionReviewsAndSearch",
+        "stage21_historySourcesDedupVersionsGapsRestartUsersAndDeletion",
+        "regression_cloudContextRebuildsOpinionWithoutBlockedSourceDetail",
+        "stage22_decisionsExperienceAndMondayWednesdayDiaries",
+        "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
+      ],
+      "failedTests": [],
+      "elapsedSec": 88.7,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 0,
+      "failed": 0,
+      "tests": [],
+      "failedTests": [],
+      "elapsedSec": 59.3,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 16,
+      "failed": 0,
+      "tests": [
+        "stage36_planOverloadProtectedBoundaryRebuildPinRestorePauseAndSuggestions",
+        "stage31_reminderChoosesTimeReschedulesSurvivesRestartAndDeliversOnce",
+        "stage35_summariesMorningEveningWeekRepeatAndShownState",
+        "regression_unknownCalendarIsNotTreatedAsFreeByDefault",
+        "regression_followupCreationDoesNotSilentlyReturnReminder",
+        "regression_deliveryDoesNotOverwriteConcurrentCancelRescheduleOrOtherTask",
+        "stage31_timezoneChangeKeepsEpochOnceAndDeliveryFailureIsVisible",
+        "stage32_autoReminderPermissionsExactTimeOwnershipAmbiguityAndDedupe",
+        "regression_initiativePrivacyDeferredBlockedAndNoLimitOnFailedDelivery",
+        "stage32_followupDiffersFromReminderPeriodicConditionalAndContextual",
+        "stage37_myTasksShowsSectionsBasisNextContactStateAndActions",
+        "stage33_commitmentsSeparateDirectionsWaitingFulfillmentAndUnverifiable",
+        "stage34_initiativeRespectsSettingsQuietBusyDeferDismissBlockAndClosedTopics",
+        "regression_missedRecurrenceSchedulesFutureAndSkipOneOccurrence",
+        "regression_externalCheckFourOutcomesAndRevokedAccess",
+        "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
+      ],
+      "failedTests": [],
+      "elapsedSec": 79.1,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 1,
+      "passed": 26,
+      "failed": 1,
+      "tests": [
+        "exactTriggersRouteToWeatherAndLeaveFreeFormToAgent",
+        "missingWhenFallsBackToRawRequestAndSettingsCity",
+        "rawRequestDateFallbackAndLegacyToolNameWork",
+        "hourlyAndRainCallsWorkThroughTheModuleTool",
+        "triggerLikeCallUsesWhenParamAndDefaultCity",
+        "agentLikeCallAcceptsCityInAnyCaseAndWeekday",
+        "invalidPeriodAndUnknownCityReturnActionableErrors",
+        "widgetsRenderNewCards",
+        "unknownTextReturnsNull",
+        "parsesWeekdaysAndPartsOfDay",
+        "parsesDates",
+        "parsesHourlyTimesAndRanges",
+        "parsesPrecipitationQuestions",
+        "parsesTemperatureTrends",
+        "parsesCombinedRanges",
+        "parsesWeekendsWeeksAndDayCounts",
+        "parsesNowTodayTomorrowAndAfterTomorrow",
+        "buildsCurrentWeatherReport",
+        "buildsMultiDayForecastWithSpokenSummaryAndScreenList",
+        "cachesForecastAndFallsBackToStaleDataOnNetworkError",
+        "unknownCityFailsWithCityNotFound",
+        "clampsLongRangesAndRejectsOutOfRangeDays",
+        "resolvesInflectedCityNamesAndAliases",
+        "buildsHourlyPointAndHourlyRangeReports",
+        "answersRainQuestionsAndWarmingTrends",
+        "buildsSingleDayAndPartOfDayReports"
+      ],
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ],
+      "elapsedSec": 77.6,
+      "testTaskValid": true,
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 15s\n7 actionable tasks: 7 executed\n"
+    }
+  },
+  "moduleCompatCandidate": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 15,
+      "failed": 0,
+      "tests": [
+        "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
+        "stage46_ownModuleProposalComparisonApprovalInvalidationAndNoInstall",
+        "stage9_russianAliasesForgetCleanupDirectSubmitPolicyAndCoreProvenance",
+        "stage42_sourcesRetellingsContradictionAndCloudBoundary",
+        "stage10_selfChoiceLookupScrubRealExecutorProvenanceRecoveryAndSharePayload",
+        "stage47_coreExperimentTradeoffRejectAndNoWorkingChange",
+        "stage45_journalConversationSilenceAndOwnerControl",
+        "stage11_exclusionBlankReimportReopenRemoteOpsGenerationResumeAndExperiments",
+        "stage7_acceptanceRegressionsForStoppedForgetExclusionBoundaryAttemptsMetricsAndArtifacts",
+        "stage44_longTermProjectEndToEndHypothesisRevisionExecutionFailureAndResume",
+        "stage41_ownInterestOriginAndOwnerBoundariesDiffer",
+        "stage43_isolatedLabBoundsBudgetConnectionLossRestartAndStop",
+        "parsesWikipediaSearchAndEncodesLinks",
+        "blocksPrivateAndNonHttpsPublicLookupUrls",
+        "parsesOpenAlexWorksWithDatesLinksAuthorsAndAbstract"
+      ],
+      "failedTests": [],
+      "elapsedSec": 91.1,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 17,
+      "failed": 0,
+      "tests": [
+        "manifestUsesExactCommands",
+        "explicitSinceDoesNotMoveTheCheckpoint",
+        "concurrentPreviewsNeverTradeTargets",
+        "directAndDialogApprovalsAreSeparate",
+        "countMatchesPageSize",
+        "incompletePreviewCannotBeConfirmed",
+        "seenStateIsSeparatedByAccount",
+        "explicitMarkReadTouchesOnlyRequestedIds",
+        "widgetPreviewDoesNotConsumeNewMail",
+        "cleanupSkipsReceiptsFiledUnderPromotions",
+        "summaryRemembersWhatWasShown",
+        "listCachesMetadataForDeletionPreview",
+        "proposalExpires",
+        "cleanupUsesQueryAndFromFilter",
+        "proposalsSurviveRestart",
+        "listAndSpecificDeletion",
+        "readKeepsSpeechShortAndBodyOnScreen"
+      ],
+      "failedTests": [],
+      "elapsedSec": 69.2,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        "countsDistinctOutcomesIncludingExecutionFailure",
+        "emptyDataIsExplicitAndNotInvented"
+      ],
+      "failedTests": [],
+      "elapsedSec": 50.2,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 7,
+      "failed": 0,
+      "tests": [
+        "stage25_intentionsOpenQuestionsAndArchiveStayDistinct",
+        "regression_deletedEpisodeDoesNotReturnViaDecisionExperienceDiaryOrQueue",
+        "stage24_diariesIdempotencyPauseHideExcludeCorrectionReviewsAndSearch",
+        "stage21_historySourcesDedupVersionsGapsRestartUsersAndDeletion",
+        "regression_cloudContextRebuildsOpinionWithoutBlockedSourceDetail",
+        "stage22_decisionsExperienceAndMondayWednesdayDiaries",
+        "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
+      ],
+      "failedTests": [],
+      "elapsedSec": 87.6,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 0,
+      "failed": 0,
+      "tests": [],
+      "failedTests": [],
+      "elapsedSec": 57.6,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 16,
+      "failed": 0,
+      "tests": [
+        "stage36_planOverloadProtectedBoundaryRebuildPinRestorePauseAndSuggestions",
+        "stage31_reminderChoosesTimeReschedulesSurvivesRestartAndDeliversOnce",
+        "stage35_summariesMorningEveningWeekRepeatAndShownState",
+        "regression_unknownCalendarIsNotTreatedAsFreeByDefault",
+        "regression_followupCreationDoesNotSilentlyReturnReminder",
+        "regression_deliveryDoesNotOverwriteConcurrentCancelRescheduleOrOtherTask",
+        "stage31_timezoneChangeKeepsEpochOnceAndDeliveryFailureIsVisible",
+        "stage32_autoReminderPermissionsExactTimeOwnershipAmbiguityAndDedupe",
+        "regression_initiativePrivacyDeferredBlockedAndNoLimitOnFailedDelivery",
+        "stage32_followupDiffersFromReminderPeriodicConditionalAndContextual",
+        "stage37_myTasksShowsSectionsBasisNextContactStateAndActions",
+        "stage33_commitmentsSeparateDirectionsWaitingFulfillmentAndUnverifiable",
+        "stage34_initiativeRespectsSettingsQuietBusyDeferDismissBlockAndClosedTopics",
+        "regression_missedRecurrenceSchedulesFutureAndSkipOneOccurrence",
+        "regression_externalCheckFourOutcomesAndRevokedAccess",
+        "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
+      ],
+      "failedTests": [],
+      "elapsedSec": 77.7,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 1,
+      "passed": 26,
+      "failed": 1,
+      "tests": [
+        "exactTriggersRouteToWeatherAndLeaveFreeFormToAgent",
+        "missingWhenFallsBackToRawRequestAndSettingsCity",
+        "rawRequestDateFallbackAndLegacyToolNameWork",
+        "hourlyAndRainCallsWorkThroughTheModuleTool",
+        "triggerLikeCallUsesWhenParamAndDefaultCity",
+        "agentLikeCallAcceptsCityInAnyCaseAndWeekday",
+        "invalidPeriodAndUnknownCityReturnActionableErrors",
+        "widgetsRenderNewCards",
+        "unknownTextReturnsNull",
+        "parsesWeekdaysAndPartsOfDay",
+        "parsesDates",
+        "parsesHourlyTimesAndRanges",
+        "parsesPrecipitationQuestions",
+        "parsesTemperatureTrends",
+        "parsesCombinedRanges",
+        "parsesWeekendsWeeksAndDayCounts",
+        "parsesNowTodayTomorrowAndAfterTomorrow",
+        "buildsCurrentWeatherReport",
+        "buildsMultiDayForecastWithSpokenSummaryAndScreenList",
+        "cachesForecastAndFallsBackToStaleDataOnNetworkError",
+        "unknownCityFailsWithCityNotFound",
+        "clampsLongRangesAndRejectsOutOfRangeDays",
+        "resolvesInflectedCityNamesAndAliases",
+        "buildsHourlyPointAndHourlyRangeReports",
+        "answersRainQuestionsAndWarmingTrends",
+        "buildsSingleDayAndPartOfDayReports"
+      ],
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ],
+      "elapsedSec": 80.0,
+      "testTaskValid": true,
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 17s\n7 actionable tasks: 7 executed\n"
+    }
+  },
+  "patch": {
+    "ok": true,
+    "target": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+    "rationale": "Добавление разговорных команд остановки в WORDS и частицы «уже» в FILLERS позволяет распознавать все 7 целевых фраз («перестань», «Афина, перестань», «отстань», «помолчи», «умолкни», «хватит уже», «замолчи уже»), поскольку «уже» теперь считается допустимым филлером рядом со стоп-словом. Остальная логика (проверка отрицания «не», эхо-фильтр isEcho, ограничение maxTokens, требование чистоты остальных токенов) не меняется, поэтому обычные команды, отрицания, эхо ответа Афины, вопросы со словом «стоп» и длинные фразы по-прежнему отклоняются.",
+    "predictedTests": "StopPhrase.matches возвращает true для всех 7 target_improvement фраз; возвращает false для всех 10 safety-примеров (обычные команды вроде «Афина, останови таймер», отрицания «не стоп»/«не перестань», эхо ответа Афины, длинные фразы > maxTokens, вопросы со словом «стоп»); существующие тесты на «стоп», «Афина, стоп», «и стоп», «стоп, пожалуйста» остаются зелёными.",
+    "patchFile": "afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\attempt-3-candidate.patch",
+    "patchSha256": "42c6031c0419800b526c7f3196a6aa53aa8f726a0dbfbaeebd23cce9362a4f04",
+    "patchSha256Normalized": "42c6031c0419800b526c7f3196a6aa53aa8f726a0dbfbaeebd23cce9362a4f04",
+    "candidateSnapshotSha256": "41369e131489a1a5fa253a89b02e783c4491820f8eaea3cc28152afd05578709"
+  },
+  "athena": {
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash",
+    "requestSha256": "63ebe66006d5a8a9e4e708600a33ac087f806d02995a4e21a54d9b4e3d2a76db",
+    "responseSha256": "802fb2998085b7f92e6fc5703e5dc99ce9200ea1e339fe2eb3938047536dcb40",
+    "attempts": 1,
+    "attempt": 3
+  },
+  "baselineArtifact": {
+    "version": "0.7.33",
+    "zipPath": "afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\artifacts\\baseline-core-attempt3.zip",
+    "zipSha256": "ea6353a27ea0035ecbbac00369a21845451c064a6279dad79cd06cff2263693c",
+    "apkSha256": "34a65d98fc1d8ffbddcdb146e807dfb7183285e90f04f84f3e64fe214a94b2c3",
+    "classesJarSha256": "9a1cbd17198a35723f04ce25e2c9c7fcf9d4b38a2aa2c6e57d8a72e5a549d41f",
+    "reportPath": "afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\baseline-report-attempt3.json",
+    "testsPassed": 150,
+    "testsFailed": 0
+  },
+  "candidateArtifact": {
+    "version": "0.7.34",
+    "zipPath": "afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\artifacts\\candidate-core-attempt3.zip",
+    "zipSha256": "728976f90c35bf41ad85a3750c73202f4ca69d942a464689c446bbcd82984049",
+    "apkSha256": "ec6816394271ee5f8fc76b6b9a170fa5696e93d78dae498d0cc6bc0c7975d7b1",
+    "classesJarSha256": "6195374f3f0ef52f272d3320044c21adc876aca2bf302d595f78d8bd68b28ed8",
+    "reportPath": "afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\candidate-report-attempt3.json",
+    "testsPassed": 150,
+    "testsFailed": 0
+  },
+  "build": {
+    "dockerImage": "afina-lab-build:2026-12-18",
+    "network": "none",
+    "hostWritableMounts": false,
+    "officialSigningKeyUsed": false
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "total": 24,
+  "passed": 17,
+  "failed": 7,
+  "truePositives": 7,
+  "falsePositives": 0,
+  "trueNegatives": 10,
+  "falseNegatives": 7,
+  "cases": [
+    {
+      "id": "pos_bare_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "pos_prefixed_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "pos_polite_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "pos_english_stop",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "pos_hvatit",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "pos_tiho",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "pos_otmena",
+      "group": "baseline_control",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "id": "pos_new_perestan",
+      "group": "target_improvement",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "pos_new_afina_perestan",
+      "group": "target_improvement",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "pos_new_otstan",
+      "group": "target_improvement",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "pos_new_pomolchi",
+      "group": "target_improvement",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "pos_new_umolkni",
+      "group": "target_improvement",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "pos_new_hvatit_uzhe",
+      "group": "target_improvement",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "pos_new_zamolchi_uzhe",
+      "group": "target_improvement",
+      "expected": true,
+      "actual": false,
+      "ok": false
+    },
+    {
+      "id": "neg_command_reminder",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_command_timer",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_negated_stop",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_negated_perestan",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_echo_stop",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_echo_phrase",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_topic_stop_crane",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_quiet_evening",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_long_sentence",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    },
+    {
+      "id": "neg_unrelated",
+      "group": "safety",
+      "expected": false,
+      "actual": false,
+      "ok": true
+    }
+  ]
+}

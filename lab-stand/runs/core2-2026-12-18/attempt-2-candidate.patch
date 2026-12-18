@@ -1,0 +1,11 @@
+--- a/source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt
++++ b/source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt
+@@ -15,7 +15,7 @@
+ object StopPhrase {
+     private val PREFIXES = setOf("афина", "эй", "окей", "слушай")
+     private val FILLERS = setOf(
+-        "пожалуйста", "афина", "эй", "окей", "слушай", "ну", "да", "и", "а", "вот",
++        "пожалуйста", "афина", "эй", "окей", "слушай", "ну", "да", "и", "а", "вот", "уже",
+     )
+     private val WORDS = setOf(
+         "стоп", "stop", "остановись", "останови", "остановите", "остановить",

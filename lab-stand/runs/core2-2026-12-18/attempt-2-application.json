@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "target": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+  "rationale": "Частица «уже» добавляется в FILLERS, поэтому она считается допустимым соседним токеном рядом со словом остановки. Это распознаёт «хватит уже» и «замолчи уже», не расширяя допустимый словарь произвольных слов: отрицания по-прежнему отсекаются проверкой токена «не» перед словом остановки, эхо — isEcho, обычные команды и длинные фразы — существующими ограничениями clean/maxTokens.",
+  "predictedTests": "StopPhrase.matches(\"хватит уже\") == true; StopPhrase.matches(\"замолчи уже\") == true; все 7 target_improvement распознаются; safety-набор (обычные команды, «не стоп», «не перестань», эхо ответа, длинная фраза, вопрос со словом «стоп») даёт 0 ложных срабатываний; существующие тесты StopPhrase не ломаются.",
+  "patchFile": "afina-module-curiosity\\lab-stand\\runs\\core2-2026-12-18\\attempt-2-candidate.patch",
+  "patchSha256": "24f1819162da80f065df22642f6c60d4b50f36a8a7425fc20234e6d27529d1c6",
+  "patchSha256Normalized": "24f1819162da80f065df22642f6c60d4b50f36a8a7425fc20234e6d27529d1c6",
+  "candidateSnapshotSha256": "85a6b90335a90ace64742a3a106675610c5485ac78d0e899d294a911b4df6904"
+}
