@@ -1,0 +1,49 @@
+{
+  "passed": 17,
+  "failed": 0,
+  "artifactSha256": "c91be79307c3daef805d91a9ea153e9420c7061523e73d782401ce50c04f61f6",
+  "tests": [
+    "roundingExact",
+    "roundingThird",
+    "nonNumericValue",
+    "millimetersToInches",
+    "nonFiniteValue",
+    "unknownFromUnit",
+    "accessUserRequired",
+    "accessAllowed",
+    "kilometersToMeters",
+    "negativeValue",
+    "blankValue",
+    "zeroValue",
+    "inchesToMillimeters",
+    "metersToCentimeters",
+    "roundingSixDigits",
+    "unknownToUnit",
+    "accessLocalOnly"
+  ],
+  "suite": "length_units",
+  "artifact": {
+    "moduleId": "length_units",
+    "version": "0.1.0",
+    "dexSha256": "61f3aa40e94b7da15ea8d6d868183266d358bee6ed4ba3b902673e6a850bf277",
+    "zipSha256": "c91be79307c3daef805d91a9ea153e9420c7061523e73d782401ce50c04f61f6"
+  },
+  "sdk": {
+    "classesJarSha256": "9a1cbd17198a35723f04ce25e2c9c7fcf9d4b38a2aa2c6e57d8a72e5a549d41f",
+    "coreVersion": "0.7.33"
+  },
+  "build": {
+    "image": "afina-lab-build:2026-12-18",
+    "network": "none",
+    "capDrop": "ALL",
+    "user": "1000:1000",
+    "memory": "2g",
+    "cpus": "2",
+    "pidsLimit": 512,
+    "inputsMount": "read-only",
+    "dockerSocket": false,
+    "secrets": false,
+    "signed": false
+  },
+  "elapsedSec": 38.3
+}

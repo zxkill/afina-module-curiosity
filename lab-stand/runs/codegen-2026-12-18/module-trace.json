@@ -1,0 +1,122 @@
+{
+  "need": "Локальный модуль преобразования единиц длины: миллиметры, сантиметры, метры, километры и дюймы. Одна операция convert принимает аргументы value (число), from и to (единицы mm, cm, m, km, in). Поддерживаются положительные, отрицательные и нулевые конечные числа; результатом является число, округлённое до 6 знаков после запятой. При неизвестной единице вернуть ToolCallResult.failure(\"invalid_unit\", ...), при нечисловом или неконечном value — ToolCallResult.failure(\"invalid_value\", ...). Без сети, файлов, времени и сторонних библиотек: только Kotlin stdlib и SDK Core. Нужны собственные JUnit-тесты на преобразования, округление, отрицательные значения, неизвестную единицу, нечисловое значение и проверку authorize (user_required/local_only).",
+  "startedAt": 1797608260287,
+  "attempts": [
+    {
+      "attempt": 1,
+      "ok": true,
+      "meta": {
+        "id": "length_units",
+        "name": "Конвертер единиц длины",
+        "version": "0.1.0",
+        "description": "Локальный модуль преобразования единиц длины: миллиметры, сантиметры, метры, километры и дюймы. Одна операция convert принимает аргументы value (число), from и to (единицы mm, cm, m, km, in). Поддерживаются положительные, отрицательные и нулевые конечные числа; результатом является число, округлённое до 6 знаков после запятой. При неизвестной единице вернуть ToolCallResult.failure(\"invalid_unit\", ...), при нечисловом или неконечном value — ToolCallResult.failure(\"invalid_value\", ...). Без сети, файлов, времени и сторонних библиотек: только Kotlin stdlib и SDK Core. Нужны собственные JUnit-тесты на преобразования, округление, отрицательные значения, неизвестную единицу, нечисловое значение и проверку authorize (user_required/local_only).",
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "requestSha256": "fe4297069281d52c1fd205cc047e5d7a0249ed3f2a87e2b0afaf70497711f46d",
+        "responseSha256": "9c2981aad5c0fe04f112d0e59b2e6c353e1a9a4a1a97f50702d5d15a561516b6",
+        "attempts": 1,
+        "attempt": 1
+      },
+      "requestSha256": "fe4297069281d52c1fd205cc047e5d7a0249ed3f2a87e2b0afaf70497711f46d",
+      "responseSha256": "9c2981aad5c0fe04f112d0e59b2e6c353e1a9a4a1a97f50702d5d15a561516b6",
+      "files": {
+        "mainPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\codegen-2026-12-18\\module-src\\src\\main\\kotlin\\dev\\afina\\modules\\length\\units\\EntryPoint.kt",
+        "testPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\codegen-2026-12-18\\module-src\\src\\test\\kotlin\\dev\\afina\\modules\\length_units\\LengthUnitsTest.kt",
+        "mainPackage": "dev.afina.modules.length_units",
+        "testPackage": "dev.afina.modules.length_units",
+        "testClass": "LengthUnitsTest",
+        "manifest": {
+          "manifestVersion": 1,
+          "apiVersion": 1,
+          "id": "length_units",
+          "name": "Конвертер единиц длины",
+          "version": "0.1.0",
+          "author": "Афина (лаборатория)",
+          "description": "Локальное преобразование единиц длины: mm, cm, m, km, in с округлением до 6 знаков.",
+          "type": "dex",
+          "category": "lab",
+          "official": false,
+          "sdkVersion": 1,
+          "minServerVersion": "0.7.33",
+          "entryPoint": "dev.afina.modules.length_units.EntryPoint",
+          "defaultEnabled": false,
+          "requiresUser": true,
+          "permissions": [
+            "length_units.read"
+          ],
+          "tools": [
+            {
+              "name": "convert",
+              "title": "Преобразовать длину",
+              "description": "Переводит значение длины между единицами mm, cm, m, km, in и округляет результат до 6 знаков после запятой.",
+              "timeoutMs": 5000,
+              "permissions": [
+                "length_units.read"
+              ],
+              "confirmation": "never",
+              "args": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "description": "Числовое значение длины (конечное число)"
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "Исходная единица: mm, cm, m, km, in"
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "Целевая единица: mm, cm, m, km, in"
+                  }
+                },
+                "required": [
+                  "value",
+                  "from",
+                  "to"
+                ]
+              }
+            }
+          ],
+          "intents": {},
+          "triggers": [],
+          "widgets": []
+        },
+        "mainSha256": "cb82575b80f7c6697bf2a86c293b2c7e8ef34caaffaafbbe1c61452a4de7d571",
+        "testSha256": "d3209ae3037a448400af97476d91c96fd9c40a425bac202e1fb5d2fc2d84ae08"
+      },
+      "build": {
+        "ok": true,
+        "artifact": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\codegen-2026-12-18\\build\\module.zip",
+        "report": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\codegen-2026-12-18\\build\\test-report.json",
+        "passed": 17,
+        "failed": 0,
+        "zipSha256": "c91be79307c3daef805d91a9ea153e9420c7061523e73d782401ce50c04f61f6",
+        "dexSha256": "61f3aa40e94b7da15ea8d6d868183266d358bee6ed4ba3b902673e6a850bf277",
+        "elapsedSec": 38.3,
+        "sdkSha256": "9a1cbd17198a35723f04ce25e2c9c7fcf9d4b38a2aa2c6e57d8a72e5a549d41f"
+      }
+    }
+  ],
+  "ok": true,
+  "moduleDir": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\codegen-2026-12-18\\module-src",
+  "buildDir": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\codegen-2026-12-18\\build",
+  "artifact": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\codegen-2026-12-18\\build\\module.zip",
+  "report": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\codegen-2026-12-18\\build\\test-report.json",
+  "zipSha256": "c91be79307c3daef805d91a9ea153e9420c7061523e73d782401ce50c04f61f6",
+  "dexSha256": "61f3aa40e94b7da15ea8d6d868183266d358bee6ed4ba3b902673e6a850bf277",
+  "passedTests": 17,
+  "meta": {
+    "id": "length_units",
+    "name": "Конвертер единиц длины",
+    "version": "0.1.0",
+    "description": "Локальный модуль преобразования единиц длины: миллиметры, сантиметры, метры, километры и дюймы. Одна операция convert принимает аргументы value (число), from и to (единицы mm, cm, m, km, in). Поддерживаются положительные, отрицательные и нулевые конечные числа; результатом является число, округлённое до 6 знаков после запятой. При неизвестной единице вернуть ToolCallResult.failure(\"invalid_unit\", ...), при нечисловом или неконечном value — ToolCallResult.failure(\"invalid_value\", ...). Без сети, файлов, времени и сторонних библиотек: только Kotlin stdlib и SDK Core. Нужны собственные JUnit-тесты на преобразования, округление, отрицательные значения, неизвестную единицу, нечисловое значение и проверку authorize (user_required/local_only).",
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash",
+    "requestSha256": "fe4297069281d52c1fd205cc047e5d7a0249ed3f2a87e2b0afaf70497711f46d",
+    "responseSha256": "9c2981aad5c0fe04f112d0e59b2e6c353e1a9a4a1a97f50702d5d15a561516b6",
+    "attempts": 1,
+    "attempt": 1
+  },
+  "finishedAt": 1797608319052
+}

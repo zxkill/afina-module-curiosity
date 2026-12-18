@@ -114,7 +114,8 @@ class CuriosityServiceTest {
         val (r1, retell1) = s.addSource("u", tid, "retelling", "Пересказ 1", "https://blog.test/1", originalPublishedAt = day(-10), retrievedAt = now, retellsSourceId = original!!.id, now = now)
         val (r2, retell2) = s.addSource("u", tid, "summary", "Сводка 2", "https://news.test/2", originalPublishedAt = day(-5), retrievedAt = now, retellsSourceId = original.id, now = now)
         val (r3, contra) = s.addSource("u", tid, "contradicting_publication", "Противоречащая публикация", "https://journal.test/other",
-            originalPublishedAt = day(-2), retrievedAt = now, contradictsSourceId = original.id, now = now)
+            originalPublishedAt = day(-2), retrievedAt = now, contradictsSourceId = original.id,
+            relationStatus = "contradicts_verified", relationEvidence = "тестовое сопоставление тезисов", now = now)
         assertTrue(r1.ok && r2.ok && r3.ok)
         val opened = s.openSource("u", retell1!!.id)!!
         assertEquals(original.id, opened["id"])
@@ -773,5 +774,101 @@ class CuriosityServiceTest {
         assertTrue(again.first.ok)
         assertEquals(2, s.project("u", project.id)!!.hypothesisVersion)
         assertEquals(1, s.project("u", project.id)!!.attempts.size)
+    }
+
+    @Test fun stage11_exclusionBlankReimportReopenRemoteOpsGenerationResumeAndExperiments() {
+        val store = MemoryStore(); val s = svc(store)
+        // Blank/absent exclusion reference is rejected before any change and leaves independent topics intact.
+        val (_, t1) = s.selfChooseTopic("u", now)
+        val (_, t2) = s.selfChooseTopic("u", now)
+        assertTrue(t1 != null && t2 != null)
+        assertEquals(0, s.applyMemoryExclusion("u", "", now + 1))
+        assertEquals(0, s.applyMemoryExclusion("u", "   ", now + 1))
+        assertEquals("active", s.topic("u", t1!!.id)!!.status)
+        assertEquals("active", s.topic("u", t2!!.id)!!.status)
+        assertTrue(store.load("u").exclusions.isEmpty())
+
+        // Exclusion of one memory source revokes only dependent topic and blocks re-import across service reopen.
+        val (_, dep) = s.createTopic("u", "Зависимая тема", "conversation", "из беседы", originSourceRef = "conv:secret", now = now)
+        assertTrue(s.applyMemoryExclusion("u", "conv:secret", now + 2) > 0)
+        assertEquals("deleted", s.topic("u", dep!!.id)!!.status)
+        val reopened = svc(store)
+        // Same excluded source under a new title must not create a topic or publication.
+        val (blockedTopic, _) = reopened.createTopic("u", "Новое название", "conversation", "переименовано", originSourceRef = "conv:secret", now = now + 3)
+        assertFalse(blockedTopic.ok); assertEquals("source_excluded", blockedTopic.errorCode)
+        val (okTopic, topic3) = reopened.createTopic("u", "Новая тема", "free_choice", "", now = now + 4)
+        assertTrue(okTopic.ok)
+        val (blockedSource, _) = reopened.addSource("u", topic3!!.id, "publication", "Переименованная публикация",
+            "https://x.test/new", sourceRef = "conv:secret", note = "метка", now = now + 5)
+        assertFalse(blockedSource.ok); assertEquals("source_excluded", blockedSource.errorCode)
+        // Defense in depth: even a legacy row with excluded sourceRef is never in cloud digest.
+        val legacy = store.load("u")
+        legacy.sources += ResearchSource("src_legacy", "u", topic3.id, "publication", "Старый заголовок",
+            url = "https://x.test/old", retrievedAt = now, note = "утечка", sourceRef = "conv:secret")
+        store.save("u", legacy)
+        assertFalse(reopened.cloudDigest("u", topic3.id, now + 6).contains("утечка"))
+        assertFalse(reopened.cloudDigest("u", topic3.id, now + 6).contains("Старый заголовок"))
+
+        // Provider hook: fifth sequential self-choice generates a new question outside the four seeds.
+        val freshStore = MemoryStore(); val gs = svc(freshStore)
+        repeat(4) { assertTrue(gs.selfChooseTopic("u", now + it).first.ok) }
+        val unavailable = gs.selfChooseTopic("u", now + 5)
+        assertFalse(unavailable.first.ok); assertEquals("no_available_interest", unavailable.first.errorCode)
+        gs.questionPlanProvider = {
+            QuestionPlan("Почему городские птицы меняют песню", "Как шум города влияет на песню птиц?",
+                "Собственный вопрос после наблюдения за городскими записями", "Городской шум сдвигает частоту песни и снижает разборчивость.",
+                "Сравнить частоты и долю искажённых песен в двух условиях", "Если данных о частоте недостаточно", "urban birdsong noise frequency",
+                "Вернуться, когда появятся независимые измерения в тихих и шумных районах.", "test-model", "fake-model",
+                "reqsha", "respsha", "{}")
+        }
+        val (genRes, genTopic) = gs.selfChooseTopic("u", now + 6)
+        assertTrue(genRes.ok); assertTrue(genTopic!!.generated)
+        assertEquals("test-model", genTopic.generationProvider)
+        assertEquals("Как шум города влияет на песню птиц?", genTopic.question)
+        val genProject = freshStore.load("u").projects.firstOrNull { it.topicId == genTopic.id }
+        assertNotNull(genProject); assertEquals("Городской шум сдвигает частоту песни и снижает разборчивость.", genProject!!.hypothesis)
+        // Pause with an explicit return condition resumes only when the condition time arrives.
+        assertTrue(gs.pauseProject("u", genProject.id, "мало данных", "появились новые измерения", now + 10, resumeAt = now + 100).ok)
+        assertTrue(gs.processDueResumes("u", now + 50).isEmpty())
+        val resumed = gs.processDueResumes("u", now + 100)
+        assertEquals(1, resumed.size)
+        assertEquals("active", gs.project("u", genProject.id)!!.status)
+        assertTrue(gs.projectJournal("u", genProject.id).any { it.kind == "resumed" && it.text.contains("по условию возврата") })
+
+        // Remote intent durability: stop/cancel/forget queue pending operations and preserve job ids until executor confirms.
+        assertTrue(s.configureLab("u", researchEnabled = true, executorConnected = true, allowedCpu = 1, allowedMemoryMb = 256,
+            allowedTimeoutSec = 30, allowedDiskMb = 32, budgetUnits = 30, now = now).ok)
+        val (_, pA) = s.createProject("u", t1.id, "Независимый проект A", "м", "г", "к", "с", now = now)
+        val (_, pB) = s.createProject("u", t2.id, "Зависимый проект B", "м", "г", "к", "с", now = now)
+        val (_, aA) = s.startAttempt("u", pA!!.id, "шаг A", listOf("synthetic_sequences.json"), 20, "python pause_experiment.py", 1, 256, 20, 32, "kA", now = now)
+        val (_, aB) = s.startAttempt("u", pB!!.id, "шаг B", listOf("synthetic_sequences.json"), 20, "python pause_experiment.py", 1, 256, 20, 32, "kB", now = now)
+        s.startLabJob("u", aA!!.jobId, now); s.startLabJob("u", aB!!.jobId, now)
+        assertTrue(s.stopProject("u", pB.id, now + 1).ok)
+        val jobB = s.labJobs("u").single { it.id == aB.jobId }
+        assertEquals("cancelled", jobB.status); assertEquals("pending", jobB.remoteState); assertEquals("cancel", jobB.remoteAction)
+        assertTrue(s.pendingRemoteOps("u").any { it.jobId == aB.jobId && it.action == "cancel" })
+        assertEquals("running", s.labJobs("u").single { it.id == aA.jobId }.status)
+        // Stop-all queues cancel for the independent active job too and suspends research.
+        assertTrue(s.stopAllResearch("u", now + 2) >= 1)
+        val jobA = s.labJobs("u").single { it.id == aA.jobId }
+        assertEquals("cancelled", jobA.status); assertEquals("pending", jobA.remoteState)
+        val pendingA = s.pendingRemoteOps("u").first { it.jobId == aA.jobId }
+        assertTrue(s.recordRemoteOp("u", pendingA.id, "confirmed", "http_200", now + 3).ok)
+        assertEquals("confirmed", s.labJobs("u").single { it.id == aA.jobId }.remoteState)
+        // Experiment draft/provenance + analysis revision with honest record.
+        val (_, pC) = s.createProject("u", t2.id, "Эксперимент Афины", "м", "гипотеза 1", "критерий", "стоп", now = now)
+        val code = "import json\nprint('ok')\nopen('inputs/experiment_input.json')\n"
+        val input = "{\"n\": 10}"
+        val (er, exp) = s.addExperiment("u", pC!!.id, "sample_exp", "план", "метод", code, input, "prov", "model", 1, "", now = now)
+        assertTrue(er.ok)
+        assertEquals(64, exp!!.scriptSha256.length)
+        assertTrue(exp.code.contains("inputs/${exp.inputName}"))
+        assertFalse(exp.code.contains("inputs/experiment_input.json"))
+        assertTrue(s.markExperimentRegistered("u", exp.id, "", "").ok)
+        assertEquals("registered", s.experiment("u", exp.id)!!.status)
+        assertEquals("experiment_hash_mismatch", s.markExperimentRegistered("u", exp.id, "wronghash", "").errorCode)
+        val (ar, updated) = s.recordAnalysis("u", pC.id, "att_missing", "review", "obs", "revise_hypothesis", "гипотеза 2", "шаг 2", now + 4)
+        assertFalse(ar.ok) // no attempt yet, must not invent one
+        assertEquals("гипотеза 1", s.project("u", pC.id)!!.hypothesis)
     }
 }

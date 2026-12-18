@@ -11,7 +11,7 @@ Cache is keyed by jobId AND request fingerprint (script/input sha256 and limits)
 A failed job stays failed; changed request with same jobId is rejected, never
 returns an old result, and budget is charged at most once per accepted job.
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, threading, time
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, threading, time
 from pathlib import Path
 
 DEFAULT_LIMITS = {"cpu": 1, "memory_mb": 256, "timeout_sec": 20, "disk_mb": 32, "budget_units": 100}
@@ -97,12 +97,13 @@ def run_child(cmd, cwd, env, timeout_sec, cancel_file, stdin_bytes=None, on_kill
     return proc.returncode, out.decode("utf-8", "replace"), err.decode("utf-8", "replace"), cancelled, timed_out
 
 
-def docker_wrapper(script_text, input_text):
+def docker_wrapper(script_text, input_text, input_name="synthetic_sequences.json"):
     # No host mounts: write input and execute experiment source entirely inside container stdin wrapper.
+    safe_name = input_name if re.fullmatch(r"[A-Za-z0-9._-]{1,80}", input_name or "") else "synthetic_sequences.json"
     return (
         "import os, json, sys\n"
         "os.makedirs('inputs', exist_ok=True)\n"
-        "open('inputs/synthetic_sequences.json', 'w', encoding='utf-8').write(" + repr(input_text) + ")\n"
+        "open('inputs/" + safe_name + "', 'w', encoding='utf-8').write(" + repr(input_text) + ")\n"
         "src = " + repr(script_text) + "\n"
         "g = {'__name__': '__main__', '__file__': 'experiment.py'}\n"
         "exec(compile(src, 'experiment.py', 'exec'), g)\n"
@@ -115,10 +116,12 @@ def _container_name(job_id):
     return "afina-lab-" + safe
 
 
-def request_fingerprint(script_name, input_name, cpu, memory_mb, timeout_sec, disk_mb, limit_units, script_dir, input_dir, docker=False):
-    if script_name not in ALLOWED_SCRIPTS:
+def request_fingerprint(script_name, input_name, cpu, memory_mb, timeout_sec, disk_mb, limit_units, script_dir, input_dir, docker=False, allowed_scripts=None, allowed_inputs=None):
+    allowed_scripts = ALLOWED_SCRIPTS if allowed_scripts is None else allowed_scripts
+    allowed_inputs = ALLOWED_INPUTS if allowed_inputs is None else allowed_inputs
+    if script_name not in allowed_scripts:
         return {"ok": False, "error": "script_not_allowed"}
-    if input_name not in ALLOWED_INPUTS or "/" in input_name or "\\" in input_name or ".." in input_name:
+    if input_name not in allowed_inputs or "/" in input_name or "\\" in input_name or ".." in input_name:
         return {"ok": False, "error": "input_path_forbidden"}
     script = Path(script_dir) / script_name
     inp = Path(input_dir) / input_name
@@ -131,22 +134,24 @@ def request_fingerprint(script_name, input_name, cpu, memory_mb, timeout_sec, di
     return {"ok": True, "requestFingerprint": fingerprint, "scriptSha256": script_sha, "inputSha256": input_sha}
 
 
-def run_job(root, job_id, script_name, input_name, cpu, memory_mb, timeout_sec, disk_mb, limit_units, script_dir, input_dir, docker=False, on_started=None):
+def run_job(root, job_id, script_name, input_name, cpu, memory_mb, timeout_sec, disk_mb, limit_units, script_dir, input_dir, docker=False, on_started=None, allowed_scripts=None, allowed_inputs=None):
     root = Path(root)
     init_root(root)
     lock = _job_lock(str(root.resolve()) + "|" + job_id)
     with lock:
-        return _run_job_locked(root, job_id, script_name, input_name, cpu, memory_mb, timeout_sec, disk_mb, limit_units, script_dir, input_dir, docker, on_started)
+        return _run_job_locked(root, job_id, script_name, input_name, cpu, memory_mb, timeout_sec, disk_mb, limit_units, script_dir, input_dir, docker, on_started, allowed_scripts, allowed_inputs)
 
 
-def _run_job_locked(root, job_id, script_name, input_name, cpu, memory_mb, timeout_sec, disk_mb, limit_units, script_dir, input_dir, docker, on_started=None):
+def _run_job_locked(root, job_id, script_name, input_name, cpu, memory_mb, timeout_sec, disk_mb, limit_units, script_dir, input_dir, docker, on_started=None, allowed_scripts=None, allowed_inputs=None):
+    allowed_scripts = ALLOWED_SCRIPTS if allowed_scripts is None else allowed_scripts
+    allowed_inputs = ALLOWED_INPUTS if allowed_inputs is None else allowed_inputs
     cfg = load_json(root / "config.json", {"limits": DEFAULT_LIMITS, "used_units": 0})
     lim = {**DEFAULT_LIMITS, **cfg.get("limits", {})}
     jobs = root / "jobs"
     job_dir = jobs / job_id
-    if script_name not in ALLOWED_SCRIPTS:
+    if script_name not in allowed_scripts:
         return {"ok": False, "error": "script_not_allowed"}
-    if input_name not in ALLOWED_INPUTS or "/" in input_name or "\\" in input_name or ".." in input_name:
+    if input_name not in allowed_inputs or "/" in input_name or "\\" in input_name or ".." in input_name:
         return {"ok": False, "error": "input_path_forbidden"}
     script = Path(script_dir) / script_name
     inp = Path(input_dir) / input_name
@@ -198,7 +203,7 @@ def _run_job_locked(root, job_id, script_name, input_name, cpu, memory_mb, timeo
     (workspace / "inputs").mkdir(parents=True, exist_ok=True)
     input_text = inp.read_text(encoding="utf-8")
     script_text = script.read_text(encoding="utf-8")
-    shutil.copy2(inp, workspace / "inputs" / "synthetic_sequences.json")
+    shutil.copy2(inp, workspace / "inputs" / input_name)
     shutil.copy2(script, workspace / "experiment.py")
     if not docker and sum(p.stat().st_size for p in workspace.rglob("*") if p.is_file()) > disk_mb * 1024 * 1024:
         return {"ok": False, "error": "disk_limit"}
@@ -228,7 +233,7 @@ def _run_job_locked(root, job_id, script_name, input_name, cpu, memory_mb, timeo
                "--cpus", "1", "--memory", "256m", "-w", "/work",
                "python:3.11-slim", "python", "-I", "-"]
         env = {"PATH": os.environ.get("PATH", "")}
-        stdin_bytes = docker_wrapper(script_text, input_text).encode("utf-8")
+        stdin_bytes = docker_wrapper(script_text, input_text, input_name).encode("utf-8")
 
         def kill_container():
             try:
@@ -256,7 +261,8 @@ def _run_job_locked(root, job_id, script_name, input_name, cpu, memory_mb, timeo
         job.update({"status": "cancelled" if cancelled else "failed", "outcome": "execution_failure", "error": error,
                     "finishedAt": int(time.time() * 1000), "elapsedSec": elapsed})
         res = {"ok": False, "error": error, "duplicate": False, "job": job, "requestFingerprint": fingerprint,
-               "isolation": job["isolation"], "elapsedSec": elapsed}
+               "isolation": job["isolation"], "elapsedSec": elapsed,
+               "stdoutTail": stdout[-1200:], "stderrTail": stderr[-2000:]}
         save_json(existing, res)
         save_json(job_dir / "job.json", job)
         return res

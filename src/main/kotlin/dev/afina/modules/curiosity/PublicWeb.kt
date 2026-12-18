@@ -222,6 +222,36 @@ object PublicWeb {
         return fetched to WikiSummary(hit.title, extract, ts, fetched.sha256)
     }
 
+    fun wikiWikitext(hit: WikiHit, lang: String = "ru"): Pair<HttpFetch, String> {
+        val encoded = URLEncoder.encode(hit.title, "UTF-8")
+        val url = "https://$lang.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&titles=$encoded&format=json&formatversion=2&utf8=1"
+        val fetched = get(url, maxBytes = 2_000_000)
+        if (fetched.status != 200) return fetched to ""
+        val root = runCatching { json.parseToJsonElement(fetched.body).jsonObject }.getOrNull() ?: return fetched to ""
+        val pages = root["query"]?.jsonObject?.get("pages") as? JsonArray ?: return fetched to ""
+        val page = pages.firstOrNull()?.jsonObject ?: return fetched to ""
+        val revs = page["revisions"] as? JsonArray ?: return fetched to ""
+        val content = revs.firstOrNull()?.jsonObject?.get("slots")?.jsonObject
+            ?.get("main")?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull.orEmpty()
+        return fetched to content
+    }
+
+    fun openAlexById(idOrUrl: String, timeoutMs: Int = 12_000): Pair<HttpFetch, PublicWork?> {
+        val short = idOrUrl.substringAfterLast('/')
+        val fetched = get("https://api.openalex.org/works/$short", maxBytes = 900_000, timeoutMs = timeoutMs)
+        if (fetched.status != 200) return fetched to null
+        return fetched to parseOpenAlexWorks("""{"results":[${fetched.body}]}""").firstOrNull()
+    }
+
+    /** Citation-graph relation verified by OpenAlex: works citing the original, not guessed by title. */
+    fun openAlexCiting(idOrUrl: String, perPage: Int = 3): Pair<HttpFetch, List<PublicWork>> {
+        val short = idOrUrl.substringAfterLast('/')
+        val url = "https://api.openalex.org/works?filter=cites:$short&per-page=${perPage.coerceIn(1, 5)}"
+        val fetched = get(url, maxBytes = 1_500_000)
+        if (fetched.status != 200) return fetched to emptyList()
+        return fetched to parseOpenAlexWorks(fetched.body)
+    }
+
     fun verifyOtherDoi(url: String): Pair<Int, String> {
         if (!isAllowedPublicUrl(url)) return 0 to ""
         return try {

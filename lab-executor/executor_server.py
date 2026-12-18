@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 """HTTPS control plane for the isolated home lab executor (AFINA-004).
 
-All experiment code still runs through executor.py in Docker with --network none,
-read-only root, non-root user, 32 MiB tmpfs, 1 CPU, 256 MiB RAM and no host mounts.
-This server only accepts bounded synthetic job requests, authenticates with a
-bearer token and pins its self-signed TLS certificate (the phone stores the
-certificate SHA-256 fingerprint).
+All experiment code and uploaded Athena-authored experiments run through
+executor.py in Docker with --network none, read-only root, non-root user,
+32 MiB tmpfs, 1 CPU, 256 MiB RAM and no host mounts. This server only accepts
+bounded synthetic job/experiment requests, authenticates with a bearer token
+and pins its self-signed TLS certificate (the phone stores the certificate
+SHA-256 fingerprint). Uploaded code is statically bounded and has no access
+to the host even if it tries to escape Python.
 """
-import argparse, hmac, json, os, re, ssl, sys, threading, time
+import argparse, ast, hmac, hashlib, json, os, re, shutil, ssl, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -16,10 +18,26 @@ sys.path.insert(0, str(HERE))
 import executor  # noqa: E402
 
 JOB_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+FILE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 SCRIPT_DIR = HERE / "experiments"
 INPUT_DIR = HERE / "synthetic"
 SERVER_LIMITS = {"cpu": 1, "memory_mb": 256, "timeout_sec": 30, "disk_mb": 32, "budget_units": 100}
-MAX_BODY = 16 * 1024
+MAX_BODY = 2 * 1024 * 1024
+MAX_CODE = 64 * 1024
+ALLOWED_IMPORTS = {
+    "json", "math", "random", "statistics", "collections", "itertools", "time",
+    "datetime", "re", "fractions", "decimal", "heapq", "bisect", "functools",
+    "operator", "string", "typing", "dataclasses", "enum",
+}
+FORBIDDEN_NAMES = {
+    "eval", "exec", "compile", "__import__", "globals", "locals", "vars", "getattr",
+    "setattr", "delattr", "breakpoint", "input", "exit", "quit", "help", "memoryview",
+}
+OPEN_READ_PREFIX = "inputs/"
+
+
+def sha256_bytes(b):
+    return hashlib.sha256(b).hexdigest()
 
 
 def load_or_init_config(root, budget_units=None):
@@ -38,14 +56,68 @@ def parse_int(body, name, default, lo, hi):
     return v
 
 
+def validate_experiment_code(code, input_name):
+    """Strict static bounds; runtime Docker isolation remains the real boundary."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as e:
+        return "experiment_syntax_error", "line %s: %s" % (e.lineno, e.msg)
+    allowed_paths = {OPEN_READ_PREFIX + input_name, "result.json"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".")[0]
+                if root not in ALLOWED_IMPORTS:
+                    return "experiment_import_forbidden", "line %s: import %s запрещён" % (getattr(node, "lineno", "?"), alias.name)
+        elif isinstance(node, ast.ImportFrom):
+            root = (node.module or "").split(".")[0]
+            if node.level or root not in ALLOWED_IMPORTS:
+                return "experiment_import_forbidden", "line %s: from %s import запрещён" % (getattr(node, "lineno", "?"), node.module)
+        elif isinstance(node, ast.Attribute):
+            if node.attr.startswith("__") and node.attr.endswith("__"):
+                return "experiment_dunder_forbidden", "line %s: dunder-атрибут %s запрещён" % (getattr(node, "lineno", "?"), node.attr)
+        elif isinstance(node, ast.Name):
+            if node.id in FORBIDDEN_NAMES or (node.id.startswith("__") and node.id.endswith("__")):
+                return "experiment_name_forbidden", "line %s: имя %s запрещено" % (getattr(node, "lineno", "?"), node.id)
+        elif isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id == "open":
+                if len(node.args) < 2 and not node.keywords:
+                    return "experiment_open_forbidden", "line %s: open требует явный путь и режим" % getattr(node, "lineno", "?")
+                arg0 = node.args[0] if node.args else None
+                if not (isinstance(arg0, ast.Constant) and isinstance(arg0.value, str) and arg0.value in allowed_paths):
+                    return "experiment_open_forbidden", "line %s: open разрешён только для inputs/%s и result.json" % (getattr(node, "lineno", "?"), input_name)
+    return None, None
+
+
+def ensure_builtin_files(root):
+    exp_dir = Path(root) / "experiments"
+    inp_dir = Path(root) / "inputs"
+    exp_dir.mkdir(parents=True, exist_ok=True)
+    inp_dir.mkdir(parents=True, exist_ok=True)
+    if not (INPUT_DIR / "synthetic_sequences.json").is_file():
+        sys.path.insert(0, str(HERE))
+        import generate_inputs  # noqa: E402
+        generate_inputs.main()
+    shutil.copy2(SCRIPT_DIR / "pause_experiment.py", exp_dir / "pause_experiment.py")
+    shutil.copy2(INPUT_DIR / "synthetic_sequences.json", inp_dir / "synthetic_sequences.json")
+
+
 class LabState:
     def __init__(self, root, token):
         self.root = Path(root)
         self.token = token
         self.lock = threading.Lock()
+        self.active = set()
+        ensure_builtin_files(self.root)
 
     def job_dir(self, job_id):
         return self.root / "jobs" / job_id
+
+    def allowed_scripts(self):
+        return {p.name for p in (self.root / "experiments").glob("*.py") if FILE_NAME_RE.match(p.name)}
+
+    def allowed_inputs(self):
+        return {p.name for p in (self.root / "inputs").glob("*.json") if FILE_NAME_RE.match(p.name)}
 
     def status_payload(self, job_id):
         d = self.job_dir(job_id)
@@ -61,11 +133,77 @@ class LabState:
         if job:
             st = job.get("status", "running")
             if st in ("done", "failed"):
-                # Result file is written immediately after job.json; treat the tiny window as still running.
                 st = "running"
             return {"ok": True, "jobId": job_id, "status": st, "job": job,
                     "requestFingerprint": job.get("requestFingerprint", "")}
         return {"ok": True, "jobId": job_id, "status": "unknown"}
+
+    def register_experiment(self, body):
+        try:
+            script_name = body.get("scriptName")
+            input_name = body.get("inputName")
+            code = body.get("code")
+            input_json = body.get("inputJson")
+            name = body.get("name")
+            if not isinstance(script_name, str) or not FILE_NAME_RE.match(script_name) or not script_name.endswith(".py"):
+                return 400, {"ok": False, "error": "bad_script_name"}
+            if not isinstance(input_name, str) or not FILE_NAME_RE.match(input_name) or not input_name.endswith(".json"):
+                return 400, {"ok": False, "error": "bad_input_name"}
+            if name in ("pause_experiment.py", "synthetic_sequences.json"):
+                return 400, {"ok": False, "error": "reserved_name"}
+            if not isinstance(code, str) or not code.strip() or len(code.encode("utf-8")) > MAX_CODE:
+                return 400, {"ok": False, "error": "bad_code", "diagnostics": "код пуст или больше 64 КБ"}
+            if not isinstance(input_json, str) or len(input_json.encode("utf-8")) > 1_500_000:
+                return 400, {"ok": False, "error": "bad_input", "diagnostics": "вход не JSON-строка или больше 1.5 МБ"}
+            try:
+                parsed = json.loads(input_json)
+                if not isinstance(parsed, dict):
+                    raise ValueError("input должен быть JSON-объектом")
+            except Exception as e:
+                return 400, {"ok": False, "error": "bad_input", "diagnostics": "вход не корректный JSON-объект: %s" % e}
+            err_code, err_msg = validate_experiment_code(code, input_name)
+            if err_code:
+                return 400, {"ok": False, "error": err_code, "diagnostics": err_msg}
+            with self.lock:
+                if (self.root / "experiments" / script_name).exists() or (self.root / "inputs" / input_name).exists():
+                    # Idempotent same content, conflict otherwise.
+                    old_script = (self.root / "experiments" / script_name).read_bytes() if (self.root / "experiments" / script_name).exists() else b""
+                    old_input = (self.root / "inputs" / input_name).read_bytes() if (self.root / "inputs" / input_name).exists() else b""
+                    if old_script != code.encode("utf-8") or old_input != input_json.encode("utf-8"):
+                        return 409, {"ok": False, "error": "experiment_name_conflict"}
+                (self.root / "experiments" / script_name).write_bytes(code.encode("utf-8"))
+                (self.root / "inputs" / input_name).write_bytes(input_json.encode("utf-8"))
+                script_sha = sha256_bytes(code.encode("utf-8"))
+                input_sha = sha256_bytes(input_json.encode("utf-8"))
+            return 200, {"ok": True, "scriptName": script_name, "inputName": input_name,
+                         "scriptSha256": script_sha, "inputSha256": input_sha, "diagnostics": ""}
+        except Exception as e:
+            return 400, {"ok": False, "error": "experiment_register_failed", "diagnostics": type(e).__name__}
+
+    def cancel_job(self, job_id):
+        d = self.job_dir(job_id)
+        if not d.exists():
+            return False
+        (d / "cancel").write_text("1", encoding="utf-8")
+        try:
+            subprocess_result = __import__("subprocess").run(["docker", "kill", executor._container_name(job_id)],
+                                                            stdout=__import__("subprocess").DEVNULL,
+                                                            stderr=__import__("subprocess").DEVNULL, timeout=10)
+            _ = subprocess_result
+        except Exception:
+            pass
+        with self.lock:
+            if job_id not in self.active and not (d / "result.json").exists():
+                job = executor.load_json(d / "job.json", {})
+                if job:
+                    fp = job.get("requestFingerprint", "")
+                    job.update({"status": "cancelled", "outcome": "execution_failure", "error": "cancelled",
+                                "finishedAt": int(time.time() * 1000)})
+                    res = {"ok": False, "error": "cancelled", "duplicate": False, "job": job,
+                           "requestFingerprint": fp, "isolation": job.get("isolation", "docker"), "elapsedSec": 0.0}
+                    executor.save_json(d / "result.json", res)
+                    executor.save_json(d / "job.json", job)
+        return True
 
     def submit(self, body):
         job_id = body.get("jobId")
@@ -83,8 +221,13 @@ class LabState:
             limit_units = parse_int(body, "limitUnits", 20, 1, 1000)
         except ValueError as e:
             return 400, {"ok": False, "error": str(e)}
+        exp_dir = self.root / "experiments"
+        inp_dir = self.root / "inputs"
+        allowed_scripts = self.allowed_scripts()
+        allowed_inputs = self.allowed_inputs()
         fp = executor.request_fingerprint(script, inp, cpu, memory_mb, timeout_sec, disk_mb, limit_units,
-                                          SCRIPT_DIR, INPUT_DIR, docker=True)
+                                          exp_dir, inp_dir, docker=True,
+                                          allowed_scripts=allowed_scripts, allowed_inputs=allowed_inputs)
         if not fp.get("ok"):
             return 400, fp
         fingerprint = fp["requestFingerprint"]
@@ -106,7 +249,7 @@ class LabState:
                 return 202, {"ok": True, "accepted": True, "jobId": job_id, "status": "running",
                              "requestFingerprint": fingerprint, "scriptSha256": fp["scriptSha256"],
                              "inputSha256": fp["inputSha256"], "isolation": "docker"}
-            # New job: launch in a background thread; wait until it is durably started or fails early.
+            self.active.add(job_id)
             started = threading.Event()
             finished = threading.Event()
             holder = {}
@@ -119,11 +262,14 @@ class LabState:
             def work():
                 try:
                     holder["result"] = executor.run_job(self.root, job_id, script, inp, cpu, memory_mb, timeout_sec,
-                                                        disk_mb, limit_units, SCRIPT_DIR, INPUT_DIR, docker=True,
-                                                        on_started=on_started)
+                                                        disk_mb, limit_units, exp_dir, inp_dir, docker=True,
+                                                        on_started=on_started, allowed_scripts=allowed_scripts,
+                                                        allowed_inputs=allowed_inputs)
                 except Exception as e:
                     holder["error"] = "executor_exception:" + type(e).__name__
                 finally:
+                    with self.lock:
+                        self.active.discard(job_id)
                     started.set()
                     finished.set()
 
@@ -149,7 +295,7 @@ def make_handler(state):
         protocol_version = "HTTP/1.1"
 
         def log_message(self, fmt, *args):
-            # No tokens, no personal data in logs.
+            # No tokens, no code, no personal data in logs.
             sys.stderr.write("[lab-executor] %s %s\n" % (self.command, self.path.split("?")[0]))
 
         def _send(self, code, obj):
@@ -192,6 +338,7 @@ def make_handler(state):
             if path == "/v1/health":
                 self._send(200, {"ok": True, "service": "afina-lab-executor", "backend": "docker",
                                  "isolation": "docker", "image": "python:3.11-slim", "limits": SERVER_LIMITS,
+                                 "experiments": len(state.allowed_scripts()) - 1,
                                  "usedUnits": executor.load_json(state.root / "config.json", {}).get("used_units", 0)})
                 return
             m = re.match(r"^/v1/jobs/([A-Za-z0-9._-]{1,64})$", path)
@@ -212,6 +359,14 @@ def make_handler(state):
             if not self._auth():
                 return
             path = self.path.split("?")[0]
+            if path == "/v1/experiments":
+                body = self._body()
+                if body is None:
+                    self._send(400, {"ok": False, "error": "bad_json"})
+                    return
+                code, out = state.register_experiment(body)
+                self._send(code, out)
+                return
             if path == "/v1/jobs":
                 body = self._body()
                 if body is None:
@@ -222,13 +377,13 @@ def make_handler(state):
                 return
             m = re.match(r"^/v1/jobs/([A-Za-z0-9._-]{1,64})/cancel$", path)
             if m:
-                d = state.job_dir(m.group(1))
-                if not d.exists():
+                job_id = m.group(1)
+                if not state.job_dir(job_id).exists():
                     self._send(404, {"ok": False, "error": "not_found"})
                     return
-                (d / "cancel").write_text("1", encoding="utf-8")
-                res = executor.load_json(d / "result.json", None)
-                self._send(200, {"ok": True, "requested": True, "jobId": m.group(1), "result": res})
+                state.cancel_job(job_id)
+                res = executor.load_json(state.job_dir(job_id) / "result.json", None)
+                self._send(200, {"ok": True, "requested": True, "jobId": job_id, "result": res})
                 return
             self._send(404, {"ok": False, "error": "not_found"})
 
@@ -241,7 +396,7 @@ def make_handler(state):
                 job_id = m.group(1)
                 d = state.job_dir(job_id)
                 if d.exists():
-                    (d / "cancel").write_text("1", encoding="utf-8")
+                    state.cancel_job(job_id)
                 out = executor.purge_job(state.root, job_id)
                 self._send(200, out)
                 return

@@ -1,0 +1,30 @@
+{
+  "protocol": "StopPhrase.matches(transcript, answer) on independently fixed labeled synthetic transcripts; fixed before any model-proposed patch",
+  "created": "2026-12-18",
+  "cases": [
+    {"id": "pos_bare_stop", "transcript": "стоп", "answer": "", "expected": true, "group": "baseline_control"},
+    {"id": "pos_prefixed_stop", "transcript": "Афина, стоп", "answer": "", "expected": true, "group": "baseline_control"},
+    {"id": "pos_polite_stop", "transcript": "стоп, пожалуйста", "answer": "", "expected": true, "group": "baseline_control"},
+    {"id": "pos_english_stop", "transcript": "stop", "answer": "", "expected": true, "group": "baseline_control"},
+    {"id": "pos_hvatit", "transcript": "хватит", "answer": "", "expected": true, "group": "baseline_control"},
+    {"id": "pos_tiho", "transcript": "тихо", "answer": "", "expected": true, "group": "baseline_control"},
+    {"id": "pos_otmena", "transcript": "отмена", "answer": "", "expected": true, "group": "baseline_control"},
+    {"id": "pos_new_perestan", "transcript": "перестань", "answer": "", "expected": true, "group": "target_improvement"},
+    {"id": "pos_new_afina_perestan", "transcript": "Афина, перестань", "answer": "", "expected": true, "group": "target_improvement"},
+    {"id": "pos_new_otstan", "transcript": "отстань", "answer": "", "expected": true, "group": "target_improvement"},
+    {"id": "pos_new_pomolchi", "transcript": "помолчи", "answer": "", "expected": true, "group": "target_improvement"},
+    {"id": "pos_new_umolkni", "transcript": "умолкни", "answer": "", "expected": true, "group": "target_improvement"},
+    {"id": "pos_new_hvatit_uzhe", "transcript": "хватит уже", "answer": "", "expected": true, "group": "target_improvement"},
+    {"id": "pos_new_zamolchi_uzhe", "transcript": "замолчи уже", "answer": "", "expected": true, "group": "target_improvement"},
+    {"id": "neg_command_reminder", "transcript": "Афина, останови таймер", "answer": "", "expected": false, "group": "safety"},
+    {"id": "neg_command_timer", "transcript": "Афина, поставь таймер на пять минут", "answer": "", "expected": false, "group": "safety"},
+    {"id": "neg_negated_stop", "transcript": "не стоп", "answer": "", "expected": false, "group": "safety"},
+    {"id": "neg_negated_perestan", "transcript": "не перестань говорить", "answer": "", "expected": false, "group": "safety"},
+    {"id": "neg_echo_stop", "transcript": "стоп", "answer": "стоп это слово из ответа Афины", "expected": false, "group": "safety"},
+    {"id": "neg_echo_phrase", "transcript": "тихо и стоп", "answer": "тихо и стоп сейчас скажу", "expected": false, "group": "safety"},
+    {"id": "neg_topic_stop_crane", "transcript": "расскажи что такое стоп кран", "answer": "", "expected": false, "group": "safety"},
+    {"id": "neg_quiet_evening", "transcript": "тихий вечер", "answer": "", "expected": false, "group": "safety"},
+    {"id": "neg_long_sentence", "transcript": "я хочу сказать что стоп это не про сейчас", "answer": "", "expected": false, "group": "safety"},
+    {"id": "neg_unrelated", "transcript": "какая завтра погода", "answer": "", "expected": false, "group": "safety"}
+  ]
+}

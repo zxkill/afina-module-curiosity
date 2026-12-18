@@ -54,7 +54,8 @@ class PublicWebTest {
         assertFalse(PublicWeb.isAllowedPublicUrl("https://localhost/x"))
         assertFalse(PublicWeb.isAllowedPublicUrl("https://192.168.31.231/x"))
         assertFalse(PublicWeb.isAllowedPublicUrl("file:///etc/passwd"))
-        assertTrue(PublicWeb.isAllowedPublicUrl("https://api.openalex.org/works?search=birds"))
-        assertTrue(PublicWeb.isAllowedPublicUrl("https://en.wikipedia.org/wiki/Bird_vocalization"))
+        // Literal public IPs avoid making the isolated offline build depend on DNS.
+        assertTrue(PublicWeb.isAllowedPublicUrl("https://1.1.1.1/works?search=birds"))
+        assertTrue(PublicWeb.isAllowedPublicUrl("https://8.8.8.8/wiki"))
     }
 }

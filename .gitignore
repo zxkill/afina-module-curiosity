@@ -5,3 +5,5 @@ local.properties
 lab-executor/runs/
 lab-executor/synthetic/
 lab-executor/__pycache__/
+lab-stand/__pycache__/
+lab-stand/runs/*/artifacts/

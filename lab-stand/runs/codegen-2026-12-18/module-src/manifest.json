@@ -1,0 +1,57 @@
+{
+  "manifestVersion": 1,
+  "apiVersion": 1,
+  "id": "length_units",
+  "name": "Конвертер единиц длины",
+  "version": "0.1.0",
+  "author": "Афина (лаборатория)",
+  "description": "Локальное преобразование единиц длины: mm, cm, m, km, in с округлением до 6 знаков.",
+  "type": "dex",
+  "category": "lab",
+  "official": false,
+  "sdkVersion": 1,
+  "minServerVersion": "0.7.33",
+  "entryPoint": "dev.afina.modules.length_units.EntryPoint",
+  "defaultEnabled": false,
+  "requiresUser": true,
+  "permissions": [
+    "length_units.read"
+  ],
+  "tools": [
+    {
+      "name": "convert",
+      "title": "Преобразовать длину",
+      "description": "Переводит значение длины между единицами mm, cm, m, km, in и округляет результат до 6 знаков после запятой.",
+      "timeoutMs": 5000,
+      "permissions": [
+        "length_units.read"
+      ],
+      "confirmation": "never",
+      "args": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Числовое значение длины (конечное число)"
+          },
+          "from": {
+            "type": "string",
+            "description": "Исходная единица: mm, cm, m, km, in"
+          },
+          "to": {
+            "type": "string",
+            "description": "Целевая единица: mm, cm, m, km, in"
+          }
+        },
+        "required": [
+          "value",
+          "from",
+          "to"
+        ]
+      }
+    }
+  ],
+  "intents": {},
+  "triggers": [],
+  "widgets": []
+}

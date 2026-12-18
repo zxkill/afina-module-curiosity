@@ -24,7 +24,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -47,13 +46,17 @@ private fun jBool(o: JsonObject, name: String): Boolean? = (o[name] as? JsonPrim
 private fun jObj(o: JsonObject, name: String): JsonObject? = o[name] as? JsonObject
 private fun parseJsonObj(raw: String): JsonObject? = runCatching { Json.parseToJsonElement(raw).jsonObject }.getOrNull()
 
+private data class FlushOutcome(val confirmed: Int, val pending: Int, val detail: String)
+
 private data class LookupOutcome(
     val ok: Boolean, val errorCode: String = "", val message: String = "",
     val sourceIds: List<String> = emptyList(), val originalId: String = "", val originalTitle: String = "",
     val originalUrl: String = "", val originalDate: Long = 0L,
     val queryUsed: String = "", val wikiQuery: String = "", val contraQuery: String = "",
-    val summaryCount: Int = 0, val contradictionId: String = "", val contradictionTitle: String = "",
-    val contradictionUrl: String = "", val contradictionDate: Long = 0L, val warning: String = "",
+    val retellingVerified: Int = 0, val retellingUnclear: Int = 0, val citingCount: Int = 0,
+    val contradictionVerifiedId: String = "", val contradictionTitle: String = "",
+    val contradictionUrl: String = "", val contradictionDate: Long = 0L,
+    val relationAgent: String = "", val warning: String = "",
 )
 
 private data class PublishOutcome(
@@ -90,6 +93,11 @@ private class CuriosityModule(
             runCatching { service.recoverStaleRunning(userId, moduleCreatedAt, now()) }
             runCatching { service.syncWorkingCoreVersion(userId, hostVersion, now()) }
         }
+        // Resume reconciliation with the home executor as soon as any durable remote
+        // cancellation/deletion intent is pending (including after a Core restart).
+        if (service.pendingRemoteOps(userId).isNotEmpty()) {
+            runCatching { flushRemoteOps(userId, now()) }
+        }
         return try {
             when (tool.name) {
                 "curiosity_topics" -> topics(context, userId)
@@ -106,13 +114,88 @@ private class CuriosityModule(
         }
     }
 
-    // ------------------------------------------------------------ diary / initiative / revocation bridges
+    // ------------------------------------------------------------ remote executor intent sync
+
+    private suspend fun flushRemoteOps(userId: String, at: Long): FlushOutcome {
+        val cfg = service.labConfig(userId)
+        val pending = service.pendingRemoteOps(userId)
+        if (pending.isEmpty()) return FlushOutcome(0, 0, "")
+        if (cfg.executorUrl.isBlank() || cfg.executorToken.isBlank() || cfg.executorCertSha256.isBlank()) {
+            return FlushOutcome(0, pending.size, "нет сохранённых данных подключения исполнителя")
+        }
+        var confirmed = 0
+        var failedDetail = ""
+        for (op in pending) {
+            val response = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (op.action == "purge") {
+                        LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256,
+                            "DELETE", "/v1/jobs/${op.jobId}", timeoutMs = 5000)
+                    } else {
+                        LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256,
+                            "POST", "/v1/jobs/${op.jobId}/cancel", "{}", timeoutMs = 5000)
+                    }
+                }
+            }
+            val resp = response.getOrNull()
+            if (resp == null) {
+                val err = "network:${response.exceptionOrNull()?.javaClass?.simpleName ?: "error"}"
+                service.recordRemoteOp(userId, op.id, "pending", err, at)
+                failedDetail = err
+                break
+            }
+            when {
+                resp.status == 200 -> {
+                    val body = parseJsonObj(resp.body)
+                    val bodyOk = body?.let { jBool(it, "ok") } != false
+                    if (bodyOk) {
+                        service.recordRemoteOp(userId, op.id, "confirmed", "http_200", at)
+                        confirmed++
+                    } else {
+                        service.recordRemoteOp(userId, op.id, "pending", "http_200_not_ok", at)
+                        failedDetail = "http_200_not_ok"
+                    }
+                }
+                resp.status == 404 -> {
+                    service.recordRemoteOp(userId, op.id, "confirmed", "not_found", at)
+                    confirmed++
+                }
+                else -> {
+                    service.recordRemoteOp(userId, op.id, "pending", "http_${resp.status}", at)
+                    failedDetail = "http_${resp.status}"
+                }
+            }
+        }
+        val remaining = service.pendingRemoteOps(userId).size
+        return FlushOutcome(confirmed, remaining, failedDetail)
+    }
+
+    private fun remoteFlushText(out: FlushOutcome): String = when {
+        out.confirmed == 0 && out.pending == 0 -> ""
+        out.pending > 0 -> " Подтверждено исполнителем: ${out.confirmed}; ожидает ответа исполнителя: ${out.pending}${if (out.detail.isNotBlank()) " (${out.detail})" else ""}."
+        else -> " Исполнитель подтвердил удалённых операций: ${out.confirmed}."
+    }
+
+    private fun remoteLabel(job: LabJob): String = when (job.remoteState) {
+        "pending" -> when (job.remoteAction) {
+            "purge" -> "; удаление на исполнителе ожидает подтверждения"
+            "cancel" -> "; отмена на исполнителе ожидает подтверждения"
+            else -> "; удалённая операция ожидает подтверждения"
+        }
+        "confirmed" -> when (job.remoteAction) {
+            "purge" -> "; удаление исполнителем подтверждено"
+            "cancel" -> "; отмена исполнителем подтверждена"
+            else -> "; подтверждено исполнителем"
+        }
+        else -> ""
+    }
+
+    // ------------------------------------------------------------ diary / initiative bridges
 
     private suspend fun publishFinding(userId: String, projectId: String, at: Long): PublishOutcome {
         val payload = service.sharePayload(userId, projectId, at) ?: return PublishOutcome(false)
         val sourceRef = payload.getValue("sourceRef")
         val diaryId = runCatching {
-            // "result" is one of the memory module's diary-composed assistant kinds.
             host.diary.recordEvent(userId, payload.getValue("diaryTitle"), payload.getValue("diaryContent"),
                 sourceRef, "result", at, payload.getValue("dedupKey"))
         }.getOrNull()
@@ -127,39 +210,17 @@ private class CuriosityModule(
             diaryId.orEmpty(), initiativeId.orEmpty(), sourceRef)
     }
 
-    private suspend fun purgeExecutorJobs(userId: String, jobIds: List<String>) {
-        if (jobIds.isEmpty()) return
-        val cfg = store.load(userId).config
-        if (cfg.executorUrl.isBlank() || cfg.executorToken.isBlank() || cfg.executorCertSha256.isBlank()) return
-        withContext(Dispatchers.IO) {
-            for (id in jobIds.distinct()) {
-                runCatching {
-                    LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256,
-                        "DELETE", "/v1/jobs/$id", timeoutMs = 8000)
-                }
-            }
-        }
-    }
-
     private suspend fun revokeTopicSourceCopies(
-        userId: String, topicIds: Set<String>, retractDiary: Boolean, jobIds: List<String>, at: Long,
+        userId: String, topicIds: Set<String>, retractDiary: Boolean, at: Long,
     ) {
         for (topicId in topicIds) {
             val sourceRef = "curiosity:$topicId"
             runCatching { host.initiatives.closeInitiativesBySource(userId, sourceRef) }
             if (retractDiary) runCatching { host.diary.retractSource(userId, sourceRef) }
         }
-        purgeExecutorJobs(userId, jobIds)
     }
 
-    private fun jobIdsForProjects(userId: String, projectIds: Set<String>): List<String> =
-        if (projectIds.isEmpty()) emptyList()
-        else store.load(userId).jobs.filter { it.projectId in projectIds }.map { it.id }
-
-    private fun projectIdsForTopics(userId: String, topicIds: Set<String>): Set<String> =
-        store.load(userId).projects.filter { it.topicId in topicIds }.map { it.id }.toSet()
-
-    // ------------------------------------------------------------ public sources lookup (separate from sandbox)
+    // ------------------------------------------------------------ public sources lookup and honest relation checks
 
     private suspend fun performPublicLookup(userId: String, topic: InterestTopic, queryOverride: String, at: Long): LookupOutcome {
         val query = service.cloudSearchQuery(userId, topic.id, queryOverride, at)
@@ -168,7 +229,9 @@ private class CuriosityModule(
         if (fetch.status != 200) {
             return LookupOutcome(false, "public_lookup_failed", "Публичный поиск OpenAlex недоступен (HTTP ${fetch.status}); запрос без закрытых деталей: «$query».")
         }
-        val original = works.firstOrNull { it.doi.isNotBlank() && it.publishedAt > 0 } ?: works.firstOrNull()
+        val original = works.firstOrNull { it.doi.isNotBlank() && it.publishedAt > 0 && it.abstractText.isNotBlank() }
+            ?: works.firstOrNull { it.doi.isNotBlank() && it.publishedAt > 0 }
+            ?: works.firstOrNull()
             ?: return LookupOutcome(false, "no_public_sources", "Публичных публикаций по безопасному запросу «$query» не найдено.")
         val doiCheck = withContext(Dispatchers.IO) { PublicWeb.verifyOtherDoi(original.url) }
         val originalEvidence = buildString {
@@ -179,86 +242,193 @@ private class CuriosityModule(
             userId, topic.id, "publication", original.title, original.url, origin = "OpenAlex",
             author = original.authors, originalPublishedAt = original.publishedAt, retrievedAt = at,
             note = original.abstractText.take(600), verified = true, httpStatus = fetch.status,
-            contentSha256 = original.recordSha256, evidence = originalEvidence, queryUsed = query, now = at,
+            contentSha256 = original.recordSha256, evidence = originalEvidence, queryUsed = query,
+            relationStatus = "original", relationEvidence = "Первичная запись OpenAlex HTTPS 200", now = at,
         )
         if (!origRes.ok || originalSource == null) return LookupOutcome(false, origRes.errorCode, origRes.message)
         val sourceIds = mutableListOf(originalSource.id)
+        val warnings = mutableListOf<String>()
+
+        // Wikipedia pages are never assumed to be retellings of the first paper. Fetch
+        // the page wikitext and require an actual DOI/URL reference to the original.
         val safeTitleQuery = service.cloudSearchQuery(userId, topic.id, topic.title, at)
         val wikiQueries = listOf(safeTitleQuery, query).filter { it.isNotBlank() }.distinct()
-        val summaries = mutableListOf<Triple<WikiHit, WikiSummary, String>>()
+        val wikiHits = mutableListOf<Triple<WikiHit, WikiSummary, String>>()
         withContext(Dispatchers.IO) {
             outer@ for (wikiQuery in wikiQueries) {
                 for (lang in listOf("ru", "en")) {
-                    if (summaries.size >= 2) break@outer
-                    val (wf, hits) = runCatching { PublicWeb.wikiSearch(wikiQuery, lang, 4) }.getOrNull() ?: continue
+                    if (wikiHits.size >= 3) break@outer
+                    val (wf, hits) = runCatching { PublicWeb.wikiSearch(wikiQuery, lang, 3) }.getOrNull() ?: continue
                     if (wf.status != 200) continue
                     for (hit in hits) {
-                        if (summaries.size >= 2) break
-                        if (summaries.any { it.first.title.equals(hit.title, ignoreCase = true) }) continue
+                        if (wikiHits.size >= 3) break
+                        if (wikiHits.any { it.first.title.equals(hit.title, ignoreCase = true) }) continue
                         val (sf, sum) = runCatching { PublicWeb.wikiSummary(hit, lang) }.getOrNull() ?: continue
-                        if (sf.status == 200 && sum != null && sum.extract.isNotBlank()) {
-                            summaries += Triple(hit, sum, "$lang|${sf.sha256}")
-                        }
+                        if (sf.status == 200 && sum != null && sum.extract.isNotBlank()) wikiHits += Triple(hit, sum, lang)
                     }
                 }
             }
         }
-        for ((hit, sum, meta) in summaries) {
-            val lang = meta.substringBefore('|')
+        var retellingVerified = 0
+        var retellingUnclear = 0
+        for ((hit, sum, lang) in wikiHits.take(3)) {
+            val (wt, wikitext) = withContext(Dispatchers.IO) { runCatching { PublicWeb.wikiWikitext(hit, lang) }.getOrNull() }
+                ?: (HttpFetch(0, "", "", "") to "")
+            val hay = wikitext.lowercase()
+            val refs = listOfNotNull(
+                original.doi.takeIf { it.isNotBlank() }?.let { "doi:$it" },
+                original.url.takeIf { it.isNotBlank() }?.let { "url:$it" },
+                original.openAlexId.takeIf { it.isNotBlank() }?.let { "openalex:$it" },
+            ).filter { ref ->
+                val key = ref.substringAfter(':').lowercase().removePrefix("https://").removePrefix("http://")
+                key.length >= 8 && hay.contains(key)
+            }
+            val linked = wt.status == 200 && refs.isNotEmpty()
+            val relStatus = if (linked) "retelling_verified" else "secondary_unclear"
+            if (linked) retellingVerified++ else retellingUnclear++
+            val evidence = if (linked) {
+                "В викитексте страницы (${lang}.wikipedia.org, HTTPS ${wt.status}) найдена ссылка на оригинал: ${refs.joinToString(", ")}; SHA страницы ${wt.sha256.take(12)}"
+            } else {
+                "В викитексте страницы (${lang}.wikipedia.org, HTTP ${wt.status}) не найдена ссылка/DOI/URL оригинальной публикации; считать пересказом нельзя; SHA ${wt.sha256.take(12)}"
+            }
             val (sr, src) = service.addSource(
-                userId, topic.id, "summary", "Википедия: ${sum.title}", hit.url, origin = "Wikipedia ($lang)",
-                author = "Wikipedia", originalPublishedAt = sum.timestampMs, retrievedAt = at,
-                retellsSourceId = originalSource.id, note = sum.extract.take(700), verified = true,
-                httpStatus = 200, contentSha256 = sum.contentSha256,
-                evidence = "Wikipedia REST summary HTTPS 200; язык $lang; статья «${hit.title}»",
-                queryUsed = safeTitleQuery.ifBlank { query }, now = at,
+                userId, topic.id, if (linked) "summary" else "secondary", "Википедия: ${sum.title}", hit.url,
+                origin = "Wikipedia ($lang)", author = "Wikipedia", originalPublishedAt = sum.timestampMs,
+                retrievedAt = at, retellsSourceId = if (linked) originalSource.id else null,
+                note = sum.extract.take(700), verified = true, httpStatus = 200, contentSha256 = sum.contentSha256,
+                evidence = "Wikipedia REST summary HTTPS 200; язык $lang", queryUsed = safeTitleQuery.ifBlank { query },
+                relationStatus = relStatus, relationEvidence = evidence, now = at,
             )
             if (sr.ok && src != null) sourceIds += src.id
         }
-        val contraQuery = service.cloudSearchQuery(userId, topic.id,
-            "$query critique OR rebuttal OR \"failure to replicate\" OR contradiction", at)
-        var contraId = ""
-        var contraTitle = ""
-        var contraUrl = ""
-        var contraDate = 0L
-        if (contraQuery.isNotBlank()) {
-            val (cf, cworks) = withContext(Dispatchers.IO) { runCatching { PublicWeb.openAlexSearch(contraQuery, 5) }.getOrNull() }
-                ?: (HttpFetch(0, "", "", "") to emptyList())
-            val contra = if (cf.status == 200) cworks.firstOrNull {
-                it.openAlexId != original.openAlexId &&
-                    !it.title.equals(original.title, ignoreCase = true)
-            } else null
-            if (contra != null) {
+        if (retellingVerified < 2) warnings += "подтверждённых пересказов: $retellingVerified (связь не подтверждена у $retellingUnclear)"
+
+        // Citation-graph links are verified through OpenAlex filter=cites:<id>, not guessed by title.
+        var citingCount = 0
+        withContext(Dispatchers.IO) { /* network only; state mutation below */ }
+        val (citingFetch, citingWorks) = withContext(Dispatchers.IO) { PublicWeb.openAlexCiting(original.openAlexId, 2) }
+        if (citingFetch.status == 200) {
+            for (cw in citingWorks.take(2)) {
                 val (cr, csrc) = service.addSource(
-                    userId, topic.id, "contradicting_publication", contra.title, contra.url,
-                    origin = "OpenAlex", author = contra.authors, originalPublishedAt = contra.publishedAt,
-                    retrievedAt = at, contradictsSourceId = originalSource.id,
-                    note = (contra.abstractText.take(500) + " [найдено поиском по запросу противоречащих публикаций]").trim(),
-                    verified = true, httpStatus = cf.status, contentSha256 = contra.recordSha256,
-                    evidence = "OpenAlex API HTTPS 200; дата ${contra.publishedLabel}; DOI ${contra.doi.ifBlank { "нет" }}",
-                    queryUsed = contraQuery, now = at,
+                    userId, topic.id, "citing_publication", cw.title, cw.url, origin = "OpenAlex citation graph",
+                    author = cw.authors, originalPublishedAt = cw.publishedAt, retrievedAt = at,
+                    note = cw.abstractText.take(450), verified = true, httpStatus = citingFetch.status,
+                    contentSha256 = cw.recordSha256,
+                    evidence = "OpenAlex API HTTPS 200, filter=cites:${original.openAlexId.substringAfterLast('/')}; дата ${cw.publishedLabel}; DOI ${cw.doi.ifBlank { "нет" }}",
+                    queryUsed = "cites:${original.openAlexId.substringAfterLast('/')}",
+                    relationStatus = "cites_original",
+                    relationEvidence = "Граф цитирования OpenAlex связывает работу с оригиналом (filter=cites); это цитирование, не пересказ и не обязательно согласие",
+                    now = at,
                 )
-                if (cr.ok && csrc != null) {
-                    sourceIds += csrc.id; contraId = csrc.id; contraTitle = contra.title
-                    contraUrl = contra.url; contraDate = contra.publishedAt
-                }
+                if (cr.ok && csrc != null) { sourceIds += csrc.id; citingCount++ }
             }
         }
-        val warnings = mutableListOf<String>()
-        val summaryCount = sourceIds.count { id -> store.load(userId).sources.any { it.id == id && it.canonicalSourceId != null } }
-        if (summaryCount < 2) warnings += "найдено пересказов: $summaryCount"
-        if (contraId.isBlank()) warnings += "противоречащая публикация не найдена"
+
+        // Candidate contradiction requires comparing concrete claims and exact quotes.
+        val contraQuery = service.cloudSearchQuery(userId, topic.id,
+            "$query critique OR rebuttal OR \"failure to replicate\" OR contradiction", at)
+        var contraVerifiedId = ""; var contraTitle = ""; var contraUrl = ""; var contraDate = 0L; var relationAgent = ""
+        if (contraQuery.isNotBlank()) {
+            val (cf, cworks) = withContext(Dispatchers.IO) {
+                runCatching { PublicWeb.openAlexSearch(contraQuery, 5) }.getOrNull()
+            } ?: (HttpFetch(0, "", "", "") to emptyList())
+            val candidates = if (cf.status == 200) cworks.filter {
+                it.openAlexId != original.openAlexId && !it.title.equals(original.title, ignoreCase = true) && it.abstractText.isNotBlank()
+            }.take(2) else emptyList()
+            if (candidates.isEmpty()) {
+                warnings += "противоречащая публикация не подтверждена: нет кандидатов с аннотациями"
+            } else if (original.abstractText.isBlank()) {
+                warnings += "противоречащая публикация не подтверждена: нет аннотации оригинала для сопоставления тезисов"
+            } else {
+                val verdicts = AthenaAgent.verifyCandidateRelations(host, userId, original.title, original.abstractText,
+                    candidates.map { Triple(it.openAlexId, it.title, it.abstractText) },
+                    "curiosity-rel-${System.nanoTime()}")
+                val byId = if (verdicts.ok) verdicts.value.orEmpty().associateBy { it.id } else emptyMap()
+                if (verdicts.ok) relationAgent = "${verdicts.provider}/${verdicts.model}"
+                else warnings += "содержательное сравнение недоступно: ${verdicts.message.ifBlank { verdicts.errorCode }}"
+                for (cand in candidates) {
+                    val verdict = byId[cand.openAlexId]
+                    val relation = verdict?.relation ?: "unclear"
+                    val status = when (relation) {
+                        "contradicts" -> "contradicts_verified"
+                        "supports" -> "supports_original"
+                        "unrelated" -> "unrelated_verified"
+                        else -> "relation_unclear"
+                    }
+                    val evidence = verdict?.evidence ?: ("Связь не подтверждена: ${if (!verdicts.ok) "модель недоступна (${verdicts.errorCode})" else "модель не вернула сравнение для этой работы"}; противоречие не установлено")
+                    val note = buildString {
+                        append(cand.abstractText.take(450))
+                        if (status == "contradicts_verified") {
+                            append(" [Сопоставление: тезис оригинала «${verdict?.originalClaim?.take(140)}» против «${verdict?.candidateClaim?.take(140)}»; цитаты подтверждены]")
+                        } else if (status == "relation_unclear") {
+                            append(" [Связь с оригиналом не подтверждена: ${verdict?.reason?.take(160) ?: "нет содержательного сравнения"}]")
+                        }
+                    }
+                    val (cr, csrc) = service.addSource(
+                        userId, topic.id, if (status == "contradicts_verified") "contradicting_publication" else "related_publication",
+                        cand.title, cand.url, origin = "OpenAlex", author = cand.authors,
+                        originalPublishedAt = cand.publishedAt, retrievedAt = at, note = note,
+                        verified = true, httpStatus = cf.status, contentSha256 = cand.recordSha256,
+                        evidence = "OpenAlex API HTTPS 200; дата ${cand.publishedLabel}; DOI ${cand.doi.ifBlank { "нет" }}",
+                        queryUsed = contraQuery, relationStatus = status, relationEvidence = evidence,
+                        claimsComparedJson = verdict?.claimsJson.orEmpty(), now = at,
+                    )
+                    if (cr.ok && csrc != null) {
+                        sourceIds += csrc.id
+                        if (status == "contradicts_verified" && contraVerifiedId.isBlank()) {
+                            contraVerifiedId = csrc.id; contraTitle = cand.title; contraUrl = cand.url; contraDate = cand.publishedAt
+                        }
+                    }
+                }
+                if (contraVerifiedId.isBlank()) warnings += "содержательное противоречие не подтверждено (связь отмечена как неопределённая)"
+            }
+        } else {
+            warnings += "поиск противоречащих публикаций пропущен: пустой безопасный запрос"
+        }
         return LookupOutcome(
             ok = true, sourceIds = sourceIds, originalId = originalSource.id, originalTitle = original.title,
             originalUrl = original.url, originalDate = original.publishedAt,
             queryUsed = query, wikiQuery = safeTitleQuery, contraQuery = contraQuery,
-            summaryCount = summaryCount, contradictionId = contraId, contradictionTitle = contraTitle,
-            contradictionUrl = contraUrl, contradictionDate = contraDate,
+            retellingVerified = retellingVerified, retellingUnclear = retellingUnclear, citingCount = citingCount,
+            contradictionVerifiedId = contraVerifiedId, contradictionTitle = contraTitle,
+            contradictionUrl = contraUrl, contradictionDate = contraDate, relationAgent = relationAgent,
             warning = warnings.joinToString("; "),
         )
     }
 
     // ------------------------------------------------------------ topics
+
+    private suspend fun chooseTopicInternal(userId: String, at: Long): Pair<CuriosityResult, InterestTopic?> {
+        val (seedRes, seedTopic) = service.selfChooseTopic(userId, at)
+        if (seedRes.ok && seedTopic != null) return seedRes to seedTopic
+        if (seedRes.errorCode != "no_available_interest") return seedRes to seedTopic
+        val state = store.load(userId)
+        val existingTitles = state.topics.filter { it.status != "deleted" }.map { it.title } + service.ownSeeds.map { it.title }
+        val existingQuestions = state.topics.map { it.question }.filter { it.isNotBlank() } + state.projects.map { it.question }
+        val observations = runCatching { host.observations.recentObservations(userId, "curiosity_question", 8) }.getOrDefault(emptyList())
+        val journal = service.recentJournal(userId, 8).map { "[${it.kind}] ${it.text}" }
+        val agent = AthenaAgent.generateQuestion(host, userId, existingTitles, existingQuestions, observations, journal,
+            "curiosity-q-${System.nanoTime()}")
+        if (!agent.ok || agent.value == null) {
+            return CuriosityResult(false, "question_generation_failed:${agent.errorCode}",
+                "Не удалось сформировать новый собственный вопрос через модель: ${agent.message.ifBlank { agent.errorCode }}. Старые заготовки исчерпаны; вопрос не выдумываю.") to null
+        }
+        val q = agent.value!!
+        val trace = buildJsonObject {
+            put("provider", agent.provider); put("model", agent.model)
+            put("requestSha256", agent.requestSha256); put("responseSha256", agent.responseSha256)
+            put("attempts", agent.attempts); put("observationsUsed", observations.size)
+        }.toString()
+        val (res, created) = service.createGeneratedTopic(userId, q.title, q.question, q.motivation, q.hypothesis,
+            q.successCriteria, q.stopCondition, q.lookupQuery, q.resumeCondition, agent.provider, agent.model,
+            agent.requestSha256, agent.responseSha256, trace, at)
+        if (res.ok && created != null) {
+            val msg = "Собственный вопрос сформирован Афиной с помощью модели ${agent.provider}/${agent.model}: «${created.title}». " +
+                "Проверяемая гипотеза: ${created.hypothesis}. Условие возврата: ${created.resumeCondition}. " + res.message
+            return CuriosityResult(true, message = msg) to created
+        }
+        return res to created
+    }
 
     private suspend fun topics(context: ToolCallContext, userId: String): ToolCallResult {
         val action = context.args.stringArg("action")?.trim()?.lowercase() ?: "list"
@@ -275,31 +445,43 @@ private class CuriosityModule(
                 })
             }
             "choose" -> {
-                val (res, topic) = service.selfChooseTopic(userId, now())
-                if (!res.ok) ToolCallResult.failure(res.errorCode, res.message)
+                val (res, topic) = chooseTopicInternal(userId, now())
+                if (!res.ok) ToolCallResult.failure(res.errorCode.ifBlank { "failed" }, res.message)
                 else ToolCallResult(true, res.message, buildJsonObject {
                     put("id", topic?.id ?: ""); put("title", topic?.title ?: ""); put("originType", topic?.originType ?: "")
                     put("originExplanation", topic?.let { service.originExplanation(it) } ?: ""); put("status", topic?.status ?: "")
+                    put("generated", topic?.generated ?: false)
+                    put("question", topic?.question ?: ""); put("hypothesis", topic?.hypothesis ?: "")
+                    put("successCriteria", topic?.successCriteria ?: ""); put("stopCondition", topic?.stopCondition ?: "")
+                    put("resumeCondition", topic?.resumeCondition ?: "")
+                    put("provider", topic?.generationProvider ?: ""); put("model", topic?.generationModel ?: "")
+                    put("requestSha256", topic?.generationRequestSha256 ?: ""); put("responseSha256", topic?.generationResponseSha256 ?: "")
                 })
             }
-            "explore" -> {
-                val result = exploreTopic(userId, context.args.stringArg("topicId").orEmpty(),
-                    context.args.stringArg("query") ?: context.args.stringArg("intent").orEmpty(), now())
-                result
-            }
+            "explore" -> exploreTopic(userId, context.args.stringArg("topicId").orEmpty(),
+                context.args.stringArg("query") ?: context.args.stringArg("intent").orEmpty(), now())
             "feedback" -> {
                 val id = context.args.stringArg("topicId") ?: context.args.stringArg("id").orEmpty()
                 val feedback = context.args.stringArg("feedback") ?: "later"
                 val fb = service.canonicalFeedback(feedback)
-                val projects = projectIdsForTopics(userId, setOf(id))
-                val jobIds = jobIdsForProjects(userId, projects)
+                val projects = store.load(userId).projects.filter { it.topicId == id }.map { it.id }.toSet()
                 val res = service.ownerFeedback(userId, id, feedback,
                     deferUntil = epoch(context, "deferUntil") ?: 0L, reason = context.args.stringArg("reason").orEmpty())
+                var extra = ""
                 if (res.ok && fb in setOf("forget", "stop_research", "no_tell")) {
-                    revokeTopicSourceCopies(userId, setOf(id), retractDiary = fb == "forget",
-                        jobIds = if (fb == "forget") jobIds else emptyList(), at = now())
+                    revokeTopicSourceCopies(userId, setOf(id), retractDiary = fb == "forget", at = now())
+                    if (fb != "no_tell") {
+                        val flush = flushRemoteOps(userId, now())
+                        extra = remoteFlushText(flush)
+                    }
                 }
-                curiosityResult(res) {}
+                if (res.ok) ToolCallResult(true, res.message + extra, buildJsonObject {
+                    put("feedback", fb)
+                    put("pendingRemoteOps", service.pendingRemoteOps(userId).size)
+                    if (fb in setOf("forget", "stop_research")) {
+                        put("affectedProjects", projects.size)
+                    }
+                }) else ToolCallResult.failure(res.errorCode, res.message)
             }
             "origin" -> {
                 val id = context.args.stringArg("topicId") ?: context.args.stringArg("id").orEmpty()
@@ -309,7 +491,7 @@ private class CuriosityModule(
             else -> {
                 val list = service.listTopics(userId)
                 val text = if (list.isEmpty()) "Тем исследований пока нет." else list.joinToString("\n") { t ->
-                    "— ${t.id}: «${t.title}» [${t.status}; рассказ: ${t.ownerTell}; происхождение: ${service.originExplanation(t)}]"
+                    "— ${t.id}: «${t.title}» [${t.status}; рассказ: ${t.ownerTell}; происхождение: ${service.originExplanation(t)}${if (t.generated) "; сформирован моделью ${t.generationProvider}/${t.generationModel}" else ""}]"
                 }
                 ToolCallResult(true, text, buildJsonObject { put("count", list.size) })
             }
@@ -317,12 +499,13 @@ private class CuriosityModule(
     }
 
     private suspend fun exploreTopic(userId: String, topicIdArg: String, queryArg: String, at: Long): ToolCallResult {
-        val topic: InterestTopic = if (topicIdArg.isNotBlank()) {
-            service.topic(userId, topicIdArg) ?: return ToolCallResult.failure("not_found", "Тема не найдена.")
+        val topic: InterestTopic
+        if (topicIdArg.isNotBlank()) {
+            topic = service.topic(userId, topicIdArg) ?: return ToolCallResult.failure("not_found", "Тема не найдена.")
         } else {
-            val (_, chosen) = service.selfChooseTopic(userId, at)
-                ?: return ToolCallResult.failure("no_available_interest", "Не удалось выбрать собственную тему.")
-            chosen ?: return ToolCallResult.failure("no_available_interest", "Не удалось выбрать собственную тему.")
+            val chosenPair = chooseTopicInternal(userId, at)
+            val chosen = chosenPair.second ?: return ToolCallResult.failure("question_generation_failed", chosenPair.first.message.ifBlank { "Не удалось выбрать или сформировать собственную тему." })
+            topic = chosen
         }
         if (topic.status == "stopped" || topic.status == "deleted") {
             return ToolCallResult.failure("topic_inactive", "Тема остановлена или удалена; без явного возобновления поиск не запускается.")
@@ -334,38 +517,48 @@ private class CuriosityModule(
             val seed = service.seedFor(topic)
             val (pr, created) = service.createProject(
                 userId, topic.id,
-                seed?.question ?: "Что известно по теме «${topic.title}»?",
-                seed?.motivation ?: "Собственный исследовательский вопрос Афины.",
-                seed?.hypothesis ?: "Публикации по теме содержат проверяемые данные, но требуют сверки оригиналов.",
-                seed?.successCriteria ?: "Найдены и сверены оригиналы и пересказы, отмечены противоречия.",
-                seed?.stopCondition ?: "Если проверяемых публикаций недостаточно.",
+                topic.question.ifBlank { seed?.question ?: "Что известно по теме «${topic.title}»?" },
+                topic.motivation.ifBlank { seed?.motivation ?: "Собственный исследовательский вопрос Афины." },
+                topic.hypothesis.ifBlank { seed?.hypothesis ?: "Публикации по теме содержат проверяемые данные, но требуют сверки оригиналов." },
+                topic.successCriteria.ifBlank { seed?.successCriteria ?: "Найдены и сверены оригиналы и пересказы, отмечены противоречия." },
+                topic.stopCondition.ifBlank { seed?.stopCondition ?: "Если проверяемых публикаций недостаточно." },
                 owner = "afina", now = at,
             )
             if (!pr.ok || created == null) return ToolCallResult.failure(pr.errorCode, pr.message)
             created
         }
-        val date = java.time.Instant.ofEpochMilli(lookup.originalDate).toString().take(10)
+        val origDate = if (lookup.originalDate > 0) java.time.Instant.ofEpochMilli(lookup.originalDate).toString().take(10) else "дата не указана"
         val observation = buildString {
-            append("Литературный обзор: оригинал «${lookup.originalTitle}» (дата $date, ${lookup.originalUrl}); ")
-            append("пересказов Википедии: ${lookup.summaryCount} (не считаются первоисточниками); ")
-            if (lookup.contradictionId.isNotBlank()) {
+            append("Литературный обзор: оригинал «${lookup.originalTitle}» (дата $origDate, ${lookup.originalUrl}); ")
+            append("пересказов с подтверждённой ссылкой на оригинал: ${lookup.retellingVerified} (связь не подтверждена у ${lookup.retellingUnclear} материалов Википедии); ")
+            append("работ, цитирующих оригинал по графу OpenAlex: ${lookup.citingCount}; ")
+            if (lookup.contradictionVerifiedId.isNotBlank()) {
                 val cd = if (lookup.contradictionDate > 0) java.time.Instant.ofEpochMilli(lookup.contradictionDate).toString().take(10) else "дата не указана"
-                append("противоречащая публикация «${lookup.contradictionTitle}» (дата $cd, ${lookup.contradictionUrl}); ")
-            } else append("противоречащая публикация не найдена; ")
-            append("запрос без закрытых деталей: «${lookup.queryUsed}».")
+                append("содержательное противоречие подтверждено сопоставлением тезисов: «${lookup.contradictionTitle}» (дата $cd, ${lookup.contradictionUrl}); ")
+            } else append("содержательное противоречие не подтверждено (связь кандидатов не установлена); ")
+            if (lookup.relationAgent.isNotBlank()) append("сравнение тезисов выполнила модель ${lookup.relationAgent}; ")
+            append("безопасный запрос: «${lookup.queryUsed}».")
+            if (lookup.warning.isNotBlank()) append(" Ограничения: ${lookup.warning}.")
         }
         val (lr, attempt) = service.recordLiteratureReview(userId, project.id,
             "Литературный обзор и сверка публикаций", observation, dataRefs = lookup.sourceIds,
-            nextStep = "Проверить гипотезу изолированным опытом на синтетических данных.", now = at)
+            nextStep = if (lookup.retellingVerified < 2 || lookup.contradictionVerifiedId.isBlank()) "Уточнить свидетельства: проверить связь источников и при нехватке данных отложить с условием возврата." else "Проверить гипотезу изолированным опытом на синтетических данных.", now = at)
         if (!lr.ok) return ToolCallResult.failure(lr.errorCode, lr.message)
         val publish = publishFinding(userId, project.id, at)
-        val text = "Тема «${topic.title}»: ${service.originExplanation(topic)}. Сверено источников: ${lookup.sourceIds.size}; пересказов: ${lookup.summaryCount}; противоречие: ${if (lookup.contradictionId.isNotBlank()) "да" else "нет"}. Литературный шаг записан; гипотеза ждёт проверки."
+        val text = "Тема «${topic.title}»${if (topic.generated) " (вопрос сформирован Афиной)" else ""}: ${service.originExplanation(topic)}. " +
+            "Оригинал с датой: ${lookup.originalUrl} ($origDate). Подтверждённых пересказов: ${lookup.retellingVerified}, связь не подтверждена у ${lookup.retellingUnclear}; цитирований: ${lookup.citingCount}; " +
+            "противоречие: ${if (lookup.contradictionVerifiedId.isNotBlank()) "подтверждено" else "не подтверждено"}. " +
+            "Если данных мало, это отмечено как неопределённость, а не как подтверждение."
         return ToolCallResult(true, text, buildJsonObject {
             put("topicId", topic.id); put("title", topic.title); put("originExplanation", service.originExplanation(topic))
-            put("projectId", project.id); put("attemptId", attempt?.id ?: "")
+            put("generated", topic.generated); put("projectId", project.id); put("attemptId", attempt?.id ?: "")
             put("queryUsed", lookup.queryUsed); put("wikiQuery", lookup.wikiQuery); put("contraQuery", lookup.contraQuery)
             put("originalId", lookup.originalId); put("originalUrl", lookup.originalUrl); put("originalDate", lookup.originalDate)
-            put("summaryCount", lookup.summaryCount); put("contradictionId", lookup.contradictionId)
+            put("retellingVerified", lookup.retellingVerified); put("retellingUnclear", lookup.retellingUnclear)
+            put("citingCount", lookup.citingCount)
+            put("contradictionStatus", if (lookup.contradictionVerifiedId.isNotBlank()) "contradicts_verified" else "not_established")
+            put("contradictionId", lookup.contradictionVerifiedId)
+            put("relationAgent", lookup.relationAgent)
             put("sourceIds", buildJsonArray { lookup.sourceIds.forEach { add(it) } })
             put("diaryEventId", publish.diaryEventId); put("initiativeId", publish.initiativeId)
             put("shared", publish.shared); put("warning", lookup.warning)
@@ -390,9 +583,12 @@ private class CuriosityModule(
                     httpStatus = context.args.intArg("httpStatus") ?: 0,
                     contentSha256 = context.args.stringArg("contentSha256").orEmpty(),
                     evidence = context.args.stringArg("evidence").orEmpty(),
-                    queryUsed = context.args.stringArg("queryUsed").orEmpty())
+                    queryUsed = context.args.stringArg("queryUsed").orEmpty(),
+                    relationStatus = context.args.stringArg("relationStatus").orEmpty(),
+                    relationEvidence = context.args.stringArg("relationEvidence").orEmpty(),
+                    claimsComparedJson = context.args.stringArg("claimsComparedJson").orEmpty())
                 if (!res.ok) ToolCallResult.failure(res.errorCode, res.message)
-                else ToolCallResult(true, res.message, buildJsonObject { put("id", src?.id ?: ""); put("type", src?.type ?: "") })
+                else ToolCallResult(true, res.message, buildJsonObject { put("id", src?.id ?: ""); put("type", src?.type ?: ""); put("relationStatus", src?.relationStatus ?: "") })
             }
             "lookup", "public", "fetch" -> {
                 if (topicId.isBlank()) return ToolCallResult.failure("topic_required", "Укажите тему для публичного поиска.")
@@ -400,10 +596,16 @@ private class CuriosityModule(
                 val lookup = performPublicLookup(userId, topic, context.args.stringArg("query") ?: context.args.stringArg("intent").orEmpty(), now())
                 if (!lookup.ok) ToolCallResult.failure(lookup.errorCode, lookup.message)
                 else {
-                    val text = "Публичные источники сверены: оригинал «${lookup.originalTitle}»${if (lookup.originalDate > 0) ", дата ${java.time.Instant.ofEpochMilli(lookup.originalDate).toString().take(10)}" else ""}; пересказов: ${lookup.summaryCount}; противоречащая публикация: ${if (lookup.contradictionId.isNotBlank()) "«${lookup.contradictionTitle}»" else "не найдена"}; запрос: «${lookup.queryUsed}»${if (lookup.warning.isNotBlank()) " (${lookup.warning})" else ""}."
+                    val text = "Оригинал «${lookup.originalTitle}»${if (lookup.originalDate > 0) ", дата ${java.time.Instant.ofEpochMilli(lookup.originalDate).toString().take(10)}" else ""} (${lookup.originalUrl}); " +
+                        "пересказов с подтверждённой ссылкой: ${lookup.retellingVerified}, без подтверждения: ${lookup.retellingUnclear}; цитирований: ${lookup.citingCount}; " +
+                        "противоречие: ${if (lookup.contradictionVerifiedId.isNotBlank()) "подтверждено «${lookup.contradictionTitle}»" else "не подтверждено"}; запрос «${lookup.queryUsed}»" +
+                        (if (lookup.warning.isNotBlank()) " (${lookup.warning})" else "") + "."
                     ToolCallResult(true, text, buildJsonObject {
                         put("queryUsed", lookup.queryUsed); put("originalId", lookup.originalId); put("originalDate", lookup.originalDate)
-                        put("summaryCount", lookup.summaryCount); put("contradictionId", lookup.contradictionId)
+                        put("retellingVerified", lookup.retellingVerified); put("retellingUnclear", lookup.retellingUnclear)
+                        put("citingCount", lookup.citingCount)
+                        put("contradictionStatus", if (lookup.contradictionVerifiedId.isNotBlank()) "contradicts_verified" else "not_established")
+                        put("contradictionId", lookup.contradictionVerifiedId); put("relationAgent", lookup.relationAgent)
                         put("sourceIds", buildJsonArray { lookup.sourceIds.forEach { add(it) } })
                     })
                 }
@@ -411,8 +613,19 @@ private class CuriosityModule(
             "open" -> {
                 val id = context.args.stringArg("sourceId") ?: context.args.stringArg("id").orEmpty()
                 val opened = service.openSource(userId, id) ?: return ToolCallResult.failure("not_found", "Источник не найден.")
-                ToolCallResult(true, "Оригинал: «${opened["title"]}»${if (opened["url"].toString().isNotBlank()) ", ${opened["url"]}" else ""}; дата публикации ${opened["publishedAt"]}, получено ${opened["retrievedAt"]}. Пересказов: ${(opened["retellings"] as? List<*>)?.size ?: 0}.", buildJsonObject {
+                val relation = opened["relationStatus"].toString()
+                val relationText = when (relation) {
+                    "retelling_verified" -> "Связь с оригиналом подтверждена ссылкой в тексте страницы."
+                    "secondary_unclear" -> "Связь с оригиналом не подтверждена: страница не ссылается на оригинал."
+                    "contradicts_verified" -> "Противоречие подтверждено сопоставлением тезисов и цитат."
+                    "cites_original" -> "Связь цитирования подтверждена графом OpenAlex (не пересказ)."
+                    "original" -> "Первичная публикация."
+                    "relation_unclear", "supports_original", "unrelated_verified" -> "Содержательная связь: $relation (${opened["relationEvidence"]})."
+                    else -> ""
+                }
+                ToolCallResult(true, "Оригинал: «${opened["title"]}»${if (opened["url"].toString().isNotBlank()) ", ${opened["url"]}" else ""}; дата публикации ${opened["publishedAt"]}, получено ${opened["retrievedAt"]}. Подтверждённых пересказов: ${(opened["retellings"] as? List<*>)?.size ?: 0}. $relationText", buildJsonObject {
                     put("id", opened["id"].toString()); put("title", opened["title"].toString()); put("url", opened["url"].toString())
+                    put("relationStatus", relation); put("relationEvidence", opened["relationEvidence"].toString())
                 })
             }
             "boundary" -> {
@@ -423,21 +636,30 @@ private class CuriosityModule(
             "cloud_query" -> ToolCallResult(true, service.cloudSearchQuery(userId, topicId, context.args.stringArg("query") ?: context.args.stringArg("intent").orEmpty()))
             "cloud_digest" -> ToolCallResult(true, service.cloudDigest(userId, topicId))
             "memory_exclusion" -> {
-                val ref = context.args.stringArg("sourceRef").orEmpty()
+                val ref = (context.args.stringArg("sourceRef") ?: "").trim()
+                // Reject blank/absent references BEFORE touching any topic or other module.
+                if (ref.isBlank()) {
+                    return ToolCallResult.failure("source_ref_required", "Пустая ссылка источника отклонена до любых изменений; независимые темы сохранены.")
+                }
                 val stateBefore = store.load(userId)
                 val affectedTopics = stateBefore.topics.filter { it.originSourceRef == ref }.map { it.id }.toSet()
                 val affectedProjects = stateBefore.projects.filter { p ->
                     p.topicId in affectedTopics || p.attempts.any { ref in it.dataRefs }
                 }.map { it.id }.toSet()
-                val jobIds = jobIdsForProjects(userId, affectedProjects)
-                val n = service.applyMemoryExclusion(userId, ref)
-                revokeTopicSourceCopies(userId, affectedTopics, retractDiary = true, jobIds = jobIds, at = now())
-                ToolCallResult(true, "Отозвано зависимых записей: $n; закрытые сведения исключены из будущих запросов, дневника и инициатив.")
+                val jobIds = stateBefore.jobs.filter { it.projectId in affectedProjects }.map { it.id }
+                val n = service.applyMemoryExclusion(userId, ref, now())
+                revokeTopicSourceCopies(userId, affectedTopics, retractDiary = true, at = now())
+                val flush = flushRemoteOps(userId, now())
+                ToolCallResult(true, "Отозвано зависимых записей: $n; закрытые сведения исключены из будущих запросов, дневника и инициатив; повторный импорт с этой ссылкой запрещён. Удалённых копий к очистке: ${jobIds.size}.${remoteFlushText(flush)}",
+                    buildJsonObject {
+                        put("removed", n); put("sourceRef", ref)
+                        put("pendingRemoteOps", flush.pending); put("confirmedRemoteOps", flush.confirmed)
+                    })
             }
             else -> {
                 val all = store.load(userId).sources.filter { topicId.isBlank() || it.topicId == topicId }
                 val text = if (all.isEmpty()) "Источников нет." else all.joinToString("\n") { s ->
-                    "— ${s.id}: [${s.type}] «${s.title}»${if (s.url.isNotBlank()) " ${s.url}" else ""}${if (s.canonicalSourceId != null) " (пересказ ${s.canonicalSourceId}, не отдельный первоисточник)" else ""}${if (s.originalPublishedAt > 0) ", ${java.time.Instant.ofEpochMilli(s.originalPublishedAt)}" else ""}${if (s.verified) ", сверен HTTPS ${s.httpStatus}" else ""}"
+                    "— ${s.id}: [${s.type}] «${s.title}»${if (s.url.isNotBlank()) " ${s.url}" else ""}${if (s.canonicalSourceId != null) " (пересказ ${s.canonicalSourceId}, не отдельный первоисточник)" else ""}${if (s.originalPublishedAt > 0) ", ${java.time.Instant.ofEpochMilli(s.originalPublishedAt)}" else ""}${if (s.verified) ", сверен HTTPS ${s.httpStatus}" else ""}${if (s.relationStatus.isNotBlank()) ", связь: ${s.relationStatus}" else ""}"
                 }
                 ToolCallResult(true, text)
             }
@@ -485,7 +707,10 @@ private class CuriosityModule(
                 return "Отложенные синтетические примеры — ${parts.joinToString("; ")}. $summary Задержка здесь равна порогу синтетического эксперимента, это не измерение отклика Core или телефона. Провенанс: ${job.isolation.ifBlank { jStr(result, "isolation").orEmpty() }}, SHA скрипта ${jStr(result, "scriptSha256").orEmpty().take(12)}, SHA входа ${jStr(result, "inputSha256").orEmpty().take(12)}, SHA результата ${jStr(result, "resultSha256").orEmpty().take(12)}."
             }
         }
-        return jStr(m, "observation").orEmpty().ifBlank { "Результат опыта: ${jStr(m, "outcome").orEmpty()}." }
+        val inner = jObj(m, "metrics")
+        val obs = jStr(m, "observation").orEmpty().ifBlank { "Результат опыта: ${jStr(m, "outcome").orEmpty()}." }
+        val metricsText = if (inner != null) " Метрики: ${inner.toString().take(700)}." else ""
+        return "$obs$metricsText Провенанс: ${job.isolation.ifBlank { jStr(result, "isolation").orEmpty() }}, SHA скрипта ${jStr(result, "scriptSha256").orEmpty().take(12)}, SHA входа ${jStr(result, "inputSha256").orEmpty().take(12)}, SHA результата ${jStr(result, "resultSha256").orEmpty().take(12)}."
     }
 
     private fun defaultHypothesisRevision(project: ResearchProject?, outcome: String): String? {
@@ -505,7 +730,7 @@ private class CuriosityModule(
     private suspend fun recordRealResult(
         userId: String, job: LabJob, projectId: String, result: JsonObject,
         overrideObservation: String?, overrideHypothesis: String?, overrideSuccessCriteria: String?, overrideNextStep: String?,
-        at: Long,
+        at: Long, autoRevise: Boolean = true, publish: Boolean = true,
     ): ToolCallResult {
         val outcome = outcomeFromResult(result)
         val scriptSha = jStr(result, "scriptSha256").orEmpty()
@@ -517,20 +742,21 @@ private class CuriosityModule(
             ?: (result["elapsedSec"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0
         val observation = overrideObservation?.takeIf { it.isNotBlank() } ?: observationFromResult(result, job)
         val project = service.project(userId, projectId)
-        val newHypothesis = overrideHypothesis?.takeIf { it.isNotBlank() } ?: defaultHypothesisRevision(project, outcome)
+        val newHypothesis = overrideHypothesis?.takeIf { it.isNotBlank() }
+            ?: if (autoRevise) defaultHypothesisRevision(project, outcome) else null
         val nextStep = overrideNextStep?.takeIf { it.isNotBlank() } ?: defaultNextStep(outcome)
         val (res, updatedProject) = service.recordExecutorResult(
-            userId, job.id, outcome, observation, result.toString().take(4000),
+            userId, job.id, outcome, observation, result.toString().take(6000),
             scriptSha, inputSha, resultSha, fingerprint, isolation, elapsed,
             newHypothesis, overrideSuccessCriteria, nextStep, at,
         )
         if (!res.ok) return ToolCallResult(false, res.message,
             buildJsonObject { put("jobId", job.id); put("status", "unknown") }, errorCode = res.errorCode.ifBlank { "failed" })
-        val publish = if (outcome in setOf("success", "falsified", "insufficient_data")) {
+        val pub = if (publish && outcome in setOf("success", "falsified", "insufficient_data")) {
             publishFinding(userId, projectId, at)
         } else PublishOutcome(false)
         val hypothesisLine = if (newHypothesis != null) " Гипотеза пересмотрена до версии ${updatedProject?.hypothesisVersion ?: "?"}." else ""
-        val shareLine = if (publish.shared) " Результат записан в дневник и поставлен в инициативы." else if (outcome in setOf("success", "falsified", "insufficient_data")) " Публикация тихая: рассказ владельцу запрещён или новых данных нет." else ""
+        val shareLine = if (pub.shared) " Результат записан в дневник и поставлен в инициативы." else if (publish && outcome in setOf("success", "falsified", "insufficient_data")) " Публикация тихая: рассказ владельцу запрещён или новых данных нет." else ""
         val spoken = when (outcome) {
             "success" -> "Опыт подтверждён."
             "falsified" -> "Опыт показал компромисс; исходная гипотеза опровергнута."
@@ -545,14 +771,154 @@ private class CuriosityModule(
             put("isolation", isolation); put("scriptSha256", scriptSha); put("inputSha256", inputSha)
             put("resultSha256", resultSha); put("requestFingerprint", fingerprint); put("elapsedSec", elapsed)
             put("observation", observation)
-            put("diaryEventId", publish.diaryEventId); put("initiativeId", publish.initiativeId); put("shared", publish.shared)
+            put("diaryEventId", pub.diaryEventId); put("initiativeId", pub.initiativeId); put("shared", pub.shared)
             put("nextStep", nextStep)
         }, displayText = "$spoken $observation$hypothesisLine$shareLine")
     }
 
+    private suspend fun dispatchAndWait(
+        userId: String, projectId: String, job: LabJob, attempt: ResearchAttempt, scriptName: String, inputName: String,
+        limitUnits: Int, at: Long, overrideObservation: String?, overrideHypothesis: String?,
+        overrideSuccessCriteria: String?, overrideNextStep: String?, autoRevise: Boolean, publish: Boolean,
+    ): ToolCallResult {
+        val freshConfig = service.labConfig(userId)
+        val requestBody = buildJsonObject {
+            put("jobId", job.id); put("script", scriptName); put("input", inputName)
+            put("cpu", job.cpu); put("memoryMb", job.memoryMb); put("timeoutSec", job.timeoutSec)
+            put("diskMb", job.diskMb); put("limitUnits", limitUnits)
+        }.toString()
+        val post = withContext(Dispatchers.IO) {
+            runCatching {
+                LabExecutorClient.request(freshConfig.executorUrl, freshConfig.executorToken, freshConfig.executorCertSha256,
+                    "POST", "/v1/jobs", requestBody, timeoutMs = 12_000)
+            }
+        }
+        val response = post.getOrNull()
+        if (response == null) {
+            service.loseExecutorConnection(userId, at)
+            return ToolCallResult(false, "Связь с домашним исполнителем потеряна; результат задания неизвестен. Повторный запуск не выполняется, попытка учтена один раз.",
+                buildJsonObject { put("jobId", job.id); put("attemptId", attempt.id); put("projectId", projectId); put("status", "unknown") }, errorCode = "executor_unreachable_unknown")
+        }
+        val obj = parseJsonObj(response.body) ?: JsonObject(emptyMap())
+        if (response.status !in 200..299) {
+            val err = jStr(obj, "error") ?: "http_${response.status}"
+            val (r, _) = service.recordExecutorResult(userId, job.id, "execution_failure",
+                "Исполнитель отклонил задание: $err (HTTP ${response.status}).", response.body.take(2000),
+                "", "", "", "", "", 0.0, null, null, defaultNextStep("execution_failure"), at)
+            return ToolCallResult(false, "Исполнитель отклонил задание: $err. ${r.message}", buildJsonObject { put("jobId", job.id) }, errorCode = "executor_rejected")
+        }
+        val fingerprint = jStr(obj, "requestFingerprint").orEmpty()
+        val scriptSha = jStr(obj, "scriptSha256").orEmpty()
+        val inputSha = jStr(obj, "inputSha256").orEmpty()
+        val isolation = jStr(obj, "isolation") ?: "docker"
+        if (fingerprint.isNotBlank()) service.recordExecutorAccepted(userId, job.id, fingerprint, scriptSha, inputSha, isolation, at)
+        var resultObj: JsonObject? = jObj(obj, "result")
+        val deadline = System.currentTimeMillis() + minOf((job.timeoutSec + 6) * 1000L, 22_000L)
+        while (resultObj == null && System.currentTimeMillis() < deadline) {
+            delay(250)
+            val get = withContext(Dispatchers.IO) {
+                runCatching {
+                    LabExecutorClient.request(freshConfig.executorUrl, freshConfig.executorToken, freshConfig.executorCertSha256,
+                        "GET", "/v1/jobs/${job.id}", timeoutMs = 8000)
+                }
+            }
+            val gr = get.getOrNull()
+            if (gr == null) {
+                service.loseExecutorConnection(userId, System.currentTimeMillis())
+                return ToolCallResult(false, "Связь с домашним исполнителем потеряна во время опыта; результат неизвестен. Повторный запуск не выполняется, попытка учтена один раз.",
+                    buildJsonObject { put("jobId", job.id); put("attemptId", attempt.id); put("projectId", projectId); put("status", "unknown") }, errorCode = "executor_unreachable_unknown")
+            }
+            val statusObj = parseJsonObj(gr.body) ?: JsonObject(emptyMap())
+            val st = jStr(statusObj, "status").orEmpty()
+            if (st in setOf("done", "failed") && jObj(statusObj, "result") != null) {
+                resultObj = jObj(statusObj, "result"); break
+            }
+            if (st == "purged" || gr.status == 404) {
+                service.markJobUnknown(userId, job.id, "executor_lost_job", System.currentTimeMillis())
+                return ToolCallResult(false, "Исполнитель не сохранил результат задания; результат неизвестен.",
+                    buildJsonObject { put("jobId", job.id); put("status", "unknown") }, errorCode = "result_unknown")
+            }
+        }
+        val result = resultObj ?: run {
+            service.markJobUnknown(userId, job.id, "result_timeout", System.currentTimeMillis())
+            return ToolCallResult(false, "Исполнитель ещё не вернул результат; он остаётся неизвестным до сверки. Повторный запуск не выполняется, бюджет списан один раз.",
+                buildJsonObject { put("jobId", job.id); put("attemptId", attempt.id); put("projectId", projectId); put("status", "unknown") }, errorCode = "result_unknown")
+        }
+        return recordRealResult(userId, job, projectId, result, overrideObservation, overrideHypothesis,
+            overrideSuccessCriteria, overrideNextStep, System.currentTimeMillis(), autoRevise, publish)
+    }
+
+    private suspend fun reconcilePendingAndResults(
+        userId: String, at: Long, overrideObservation: String?, overrideHypothesis: String?,
+        overrideSuccessCriteria: String?, overrideNextStep: String?,
+    ): ToolCallResult {
+        val flush = flushRemoteOps(userId, at)
+        val cfg = service.labConfig(userId)
+        val pendingDesc = if (flush.pending > 0 || flush.confirmed > 0) " Удалённые операции: подтверждено ${flush.confirmed}, ожидает ${flush.pending}${if (flush.detail.isNotBlank()) " (${flush.detail})" else ""}." else ""
+        if (cfg.executorUrl.isBlank() || cfg.executorToken.isBlank() || cfg.executorCertSha256.isBlank()) {
+            return ToolCallResult(false, "Нет сохранённых данных подключения домашнего исполнителя.$pendingDesc",
+                buildJsonObject { put("confirmedRemoteOps", flush.confirmed); put("pendingRemoteOps", flush.pending) }, errorCode = "executor_unavailable")
+        }
+        val health = withContext(Dispatchers.IO) {
+            runCatching { LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256, "GET", "/v1/health", timeoutMs = 8000) }
+        }.getOrNull()
+        if (health == null || health.status != 200) {
+            return ToolCallResult(false, "Домашний исполнитель недоступен; результаты прерванных заданий остаются неизвестными, отмены/удаления ждут подтверждения.$pendingDesc",
+                buildJsonObject { put("confirmedRemoteOps", flush.confirmed); put("pendingRemoteOps", flush.pending) }, errorCode = "executor_unavailable")
+        }
+        service.reconnectExecutor(userId, at)
+        val pending = service.labJobs(userId).filter { job ->
+            if (job.status == "unknown") true
+            else if (job.status in setOf("done", "failed") && job.projectId.isNotBlank()) {
+                val attempt = service.project(userId, job.projectId)?.attempts?.firstOrNull { it.id == job.attemptId }
+                attempt != null && attempt.status in setOf("queued", "planned", "running", "unknown")
+            } else false
+        }
+        var reconciled = 0
+        var keptUnknown = 0
+        val details = mutableListOf<String>()
+        val reconciledJson = mutableListOf<JsonObject>()
+        for (job in pending) {
+            val gr = withContext(Dispatchers.IO) {
+                runCatching { LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256, "GET", "/v1/jobs/${job.id}", timeoutMs = 8000) }.getOrNull()
+            }
+            if (gr == null || gr.status != 200) { keptUnknown++; details += "${job.id}: исполнитель недоступен"; continue }
+            val st = parseJsonObj(gr.body) ?: JsonObject(emptyMap())
+            val res = jObj(st, "result")
+            val status = jStr(st, "status").orEmpty()
+            if (res == null || status !in setOf("done", "failed")) { keptUnknown++; details += "${job.id}: $status"; continue }
+            val fp = jStr(res, "requestFingerprint").orEmpty()
+            if (job.requestFingerprint.isBlank() || fp.isBlank() || fp != job.requestFingerprint) {
+                keptUnknown++; details += "${job.id}: отпечаток не подтверждён"; continue
+            }
+            if (job.projectId.isBlank()) { keptUnknown++; continue }
+            val recorded = recordRealResult(userId, job, job.projectId, res, overrideObservation, overrideHypothesis,
+                overrideSuccessCriteria, overrideNextStep, System.currentTimeMillis(), autoRevise = true, publish = true)
+            if (recorded.ok) {
+                reconciled++
+                val refreshed = service.labJobs(userId).firstOrNull { it.id == job.id }
+                reconciledJson += buildJsonObject {
+                    put("jobId", job.id); put("projectId", job.projectId); put("attemptId", job.attemptId)
+                    put("outcome", refreshed?.outcome.orEmpty()); put("status", refreshed?.status.orEmpty())
+                    put("resultSha256", refreshed?.resultSha256.orEmpty())
+                    put("hypothesisVersion", service.project(userId, job.projectId)?.hypothesisVersion ?: 0)
+                }
+                details += "${job.id}: восстановлен результат ${refreshed?.outcome.orEmpty()}"
+            } else {
+                keptUnknown++; details += "${job.id}: ${recorded.errorCode}"
+            }
+        }
+        val msg = "Сверка с исполнителем: восстановлено $reconciled, остаются неизвестными $keptUnknown.${if (details.isNotEmpty()) " " + details.joinToString("; ") + "." else ""}$pendingDesc"
+        return ToolCallResult(true, msg, buildJsonObject {
+            put("reconciled", reconciled); put("keptUnknown", keptUnknown); put("pendingTotal", pending.size)
+            put("confirmedRemoteOps", flush.confirmed); put("pendingRemoteOps", flush.pending)
+            put("jobs", buildJsonArray { reconciledJson.forEach { add(it) } })
+        })
+    }
+
     private suspend fun runRealExperiment(context: ToolCallContext, userId: String, at: Long): ToolCallResult {
         val command = context.args.stringArg("command") ?: "python pause_experiment.py"
-        val script = experimentScript(command) ?: return ToolCallResult.failure("experiment_not_allowed", "Домашний исполнитель принимает только синтетический эксперимент pause_experiment.py.")
+        val script = experimentScript(command) ?: return ToolCallResult.failure("experiment_not_allowed", "Для нового кода используйте author_experiment и run_experiment; встроенный опыт принимает только pause_experiment.py.")
         val cfg = service.labConfig(userId)
         if (cfg.executorUrl.isBlank() || cfg.executorToken.isBlank() || cfg.executorCertSha256.isBlank()) {
             return ToolCallResult.failure("executor_unavailable", "Домашний исполнитель не подключён; задание не отправлено.")
@@ -584,7 +950,7 @@ private class CuriosityModule(
                 displayText = "Повтор той же попытки: результат уже учтён один раз; повторного запуска и списания нет.")
         }
         if (job.status == "unknown") {
-            val rec = reconcileUnknownJobs(userId, at, null, null, null, null)
+            val rec = reconcilePendingAndResults(userId, at, null, null, null, null)
             val refreshed = service.labJobs(userId).firstOrNull { it.id == job.id }
             if (refreshed?.status in setOf("done", "failed")) {
                 return ToolCallResult(true, "Неизвестный результат восстановлен по исполнителю без повторного запуска и списания.",
@@ -596,146 +962,207 @@ private class CuriosityModule(
         if (job.status == "queued") {
             val started = service.startLabJob(userId, job.id, at)
             if (!started.ok) return ToolCallResult.failure(started.errorCode, started.message)
-        } else if (job.status == "running" && job.requestFingerprint.isNotBlank()) {
-            // Already dispatched by this process earlier; continue to reconcile/poll its result below.
         }
-        val freshConfig = service.labConfig(userId)
-        val requestBody = buildJsonObject {
-            put("jobId", job.id); put("script", script); put("input", inputNames.single())
-            put("cpu", job.cpu); put("memoryMb", job.memoryMb); put("timeoutSec", job.timeoutSec)
-            put("diskMb", job.diskMb); put("limitUnits", attempt.limitUnits)
-        }.toString()
-        val post = withContext(Dispatchers.IO) {
-            runCatching {
-                LabExecutorClient.request(freshConfig.executorUrl, freshConfig.executorToken, freshConfig.executorCertSha256,
-                    "POST", "/v1/jobs", requestBody, timeoutMs = 12_000)
-            }
-        }
-        val response = post.getOrNull()
-        if (response == null) {
-            service.loseExecutorConnection(userId, at)
-            return ToolCallResult(false, "Связь с домашним исполнителем потеряна; результат задания неизвестен. Повторный запуск не выполняется, попытка учтена один раз.",
-                buildJsonObject { put("jobId", job.id); put("attemptId", attempt.id); put("projectId", projectId); put("status", "unknown") }, errorCode = "executor_unreachable_unknown")
-        }
-        val obj = parseJsonObj(response.body) ?: JsonObject(emptyMap())
-        if (response.status !in 200..299) {
-            val err = jStr(obj, "error") ?: "http_${response.status}"
-            val (r, _) = service.recordExecutorResult(userId, job.id, "execution_failure",
-                "Исполнитель отклонил задание: $err (HTTP ${response.status}).", response.body.take(2000),
-                "", "", "", "", "", 0.0, null, null, defaultNextStep("execution_failure"), at)
-            return ToolCallResult.failure("executor_rejected", "Исполнитель отклонил задание: $err. ${r.message}")
-        }
-        val fingerprint = jStr(obj, "requestFingerprint").orEmpty()
-        val scriptSha = jStr(obj, "scriptSha256").orEmpty()
-        val inputSha = jStr(obj, "inputSha256").orEmpty()
-        val isolation = jStr(obj, "isolation") ?: "docker"
-        if (fingerprint.isNotBlank()) {
-            service.recordExecutorAccepted(userId, job.id, fingerprint, scriptSha, inputSha, isolation, at)
-        }
-        var resultObj: JsonObject? = jObj(obj, "result")
-        val deadline = System.currentTimeMillis() + minOf((job.timeoutSec + 6) * 1000L, 22_000L)
-        while (resultObj == null && System.currentTimeMillis() < deadline) {
-            delay(250)
-            val get = withContext(Dispatchers.IO) {
-                runCatching {
-                    LabExecutorClient.request(freshConfig.executorUrl, freshConfig.executorToken, freshConfig.executorCertSha256,
-                        "GET", "/v1/jobs/${job.id}", timeoutMs = 8000)
-                }
-            }
-            val gr = get.getOrNull()
-            if (gr == null) {
-                service.loseExecutorConnection(userId, System.currentTimeMillis())
-                return ToolCallResult(false, "Связь с домашним исполнителем потеряна во время опыта; результат неизвестен. Повторный запуск не выполняется, попытка учтена один раз.",
-                    buildJsonObject { put("jobId", job.id); put("attemptId", attempt.id); put("projectId", projectId); put("status", "unknown") }, errorCode = "executor_unreachable_unknown")
-            }
-            val statusObj = parseJsonObj(gr.body) ?: JsonObject(emptyMap())
-            val st = jStr(statusObj, "status").orEmpty()
-            if (st in setOf("done", "failed") && jObj(statusObj, "result") != null) {
-                resultObj = jObj(statusObj, "result")
-                break
-            }
-            if (st == "purged" || gr.status == 404) {
-                service.markJobUnknown(userId, job.id, "executor_lost_job", System.currentTimeMillis())
-                return ToolCallResult(false, "Исполнитель не сохранил результат задания; результат неизвестен.",
-                    buildJsonObject { put("jobId", job.id); put("status", "unknown") }, errorCode = "result_unknown")
-            }
-        }
-        val result = resultObj
-        if (result == null) {
-            service.markJobUnknown(userId, job.id, "result_timeout", System.currentTimeMillis())
-            return ToolCallResult(false, "Исполнитель ещё не вернул результат; он остаётся неизвестным до сверки. Повторный запуск не выполняется, бюджет списан один раз.",
-                buildJsonObject { put("jobId", job.id); put("attemptId", attempt.id); put("projectId", projectId); put("status", "unknown") }, errorCode = "result_unknown")
-        }
-        return recordRealResult(userId, job, projectId, result,
+        return dispatchAndWait(userId, projectId, job, attempt, script, "synthetic_sequences.json", attempt.limitUnits, at,
             context.args.stringArg("observation"), context.args.stringArg("newHypothesis"),
-            context.args.stringArg("newSuccessCriteria"), context.args.stringArg("nextStep"), System.currentTimeMillis())
+            context.args.stringArg("newSuccessCriteria"), context.args.stringArg("nextStep"), autoRevise = true, publish = true)
     }
 
-    private suspend fun reconcileUnknownJobs(
-        userId: String, at: Long, overrideObservation: String?, overrideHypothesis: String?,
-        overrideSuccessCriteria: String?, overrideNextStep: String?,
-    ): ToolCallResult {
+    private suspend fun authorExperiment(context: ToolCallContext, userId: String, at: Long): ToolCallResult {
+        val projectId = context.args.stringArg("projectId").orEmpty()
+        val project = service.project(userId, projectId) ?: return ToolCallResult.failure("project_not_found", "Проект не найден.")
+        val diagnosticsArg = context.args.stringArg("diagnostics").orEmpty()
+        val attempt = context.args.intArg("attempt") ?: (service.experiments(userId).count { it.projectId == projectId } + 1)
+        val observations = runCatching { host.observations.recentObservations(userId, "experiment", 6) }.getOrDefault(emptyList())
+        val previous = service.experiments(userId).filter { it.projectId == projectId }.takeLast(4).map {
+            "v${it.attempt} ${it.name}: ${it.plan.take(160)}; статус ${it.status}; диагностика ${it.diagnostics.take(120)}"
+        }
+        val priorMetrics = service.labJobs(userId).filter { it.projectId == projectId && it.outcome.isNotBlank() }.takeLast(2).map {
+            "job ${it.id}: outcome=${it.outcome}; observation=${it.output.take(300)}"
+        }
+        val agent = AthenaAgent.authorExperiment(host, userId, project.question, project.hypothesis, project.successCriteria,
+            project.stopCondition, observations, previous + priorMetrics, diagnosticsArg,
+            "curiosity-exp-author-${System.nanoTime()}")
+        if (!agent.ok || agent.value == null) {
+            return ToolCallResult(false, "Модель не подготовила план/код эксперимента: ${agent.message.ifBlank { agent.errorCode }}",
+                buildJsonObject {
+                    put("provider", agent.provider); put("model", agent.model); put("attempts", agent.attempts)
+                    put("finishReason", agent.finishReason)
+                    put("rawTail", agent.rawResponse.takeLast(600))
+                }, errorCode = agent.errorCode.ifBlank { "experiment_author_failed" })
+        }
+        val draft = agent.value!!
+        // The draft input is a JSON object; use its exact compact string for hashing and upload.
+        val canonicalInput = runCatching { Json.parseToJsonElement(draft.inputJson).toString() }.getOrDefault(draft.inputJson)
+        val (addRes, spec) = service.addExperiment(userId, projectId, context.args.stringArg("name")?.takeIf { it.isNotBlank() } ?: ("exp_${attempt}_${System.nanoTime() % 100000}"),
+            draft.plan, draft.method, draft.code, canonicalInput, agent.provider, agent.model, attempt, diagnosticsArg, at)
+        if (!addRes.ok || spec == null) return ToolCallResult.failure(addRes.errorCode, addRes.message)
+        val serverBody = buildJsonObject {
+            put("id", spec.id); put("name", spec.name); put("projectId", projectId)
+            put("scriptName", spec.scriptName); put("inputName", spec.inputName)
+            put("code", spec.code); put("inputJson", spec.inputJson)
+        }.toString()
         val cfg = service.labConfig(userId)
         if (cfg.executorUrl.isBlank() || cfg.executorToken.isBlank() || cfg.executorCertSha256.isBlank()) {
-            return ToolCallResult.failure("executor_unavailable", "Нет сохранённых данных подключения домашнего исполнителя.")
+            return ToolCallResult(false, "Эксперимент сохранён локально (${spec.id}), но исполнитель не подключён для регистрации кода.",
+                buildJsonObject { put("experimentId", spec.id); put("registered", false) }, errorCode = "executor_unavailable")
         }
-        val health = withContext(Dispatchers.IO) {
-            runCatching { LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256, "GET", "/v1/health", timeoutMs = 8000) }
-        }.getOrNull()
-        if (health == null || health.status != 200) {
-            return ToolCallResult.failure("executor_unavailable", "Домашний исполнитель недоступен; результаты прерванных заданий остаются неизвестными.")
+        val reg = withContext(Dispatchers.IO) {
+            runCatching { LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256,
+                "POST", "/v1/experiments", serverBody, timeoutMs = 12000) }
         }
-        service.reconnectExecutor(userId, at)
-        // Reconcile unknown results AND any job whose done/failed record was interrupted
-        // before its attempt/hypothesis/journal update (atomic record now prevents new ones).
-        val pending = service.labJobs(userId).filter { job ->
-            if (job.status == "unknown") true
-            else if (job.status in setOf("done", "failed") && job.projectId.isNotBlank()) {
-                val attempt = service.project(userId, job.projectId)?.attempts?.firstOrNull { it.id == job.attemptId }
-                attempt != null && attempt.status in setOf("queued", "planned", "running", "unknown")
-            } else false
+        val resp = reg.getOrNull()
+        if (resp == null) {
+            val diag = "network:${reg.exceptionOrNull()?.javaClass?.simpleName ?: "error"}"
+            service.markExperimentDiagnostics(userId, spec.id, diag, "registration_unreachable", at)
+            return ToolCallResult(false, "Не удалось зарегистрировать код эксперимента на исполнителе: $diag. Повторите регистрацию/авторизацию с диагностикой.",
+                buildJsonObject { put("experimentId", spec.id); put("diagnostics", diag); put("needsRepair", true) }, errorCode = "executor_unreachable")
         }
-        var reconciled = 0
-        var keptUnknown = 0
-        val details = mutableListOf<String>()
-        val reconciledJson = mutableListOf<JsonObject>()
-        for (job in pending) {
-            val gr = withContext(Dispatchers.IO) {
-                runCatching { LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256, "GET", "/v1/jobs/${job.id}", timeoutMs = 8000) }.getOrNull()
+        val obj = parseJsonObj(resp.body) ?: JsonObject(emptyMap())
+        if (resp.status == 200 && jBool(obj, "ok") == true) {
+            val sSha = jStr(obj, "scriptSha256").orEmpty()
+            val iSha = jStr(obj, "inputSha256").orEmpty()
+            val mark = service.markExperimentRegistered(userId, spec.id, sSha, iSha, at)
+            if (!mark.ok) {
+                service.markExperimentDiagnostics(userId, spec.id, mark.message, "hash_mismatch", at)
+                return ToolCallResult(false, mark.message, buildJsonObject { put("experimentId", spec.id); put("diagnostics", mark.message); put("needsRepair", true) }, errorCode = mark.errorCode)
             }
-            if (gr == null || gr.status != 200) { keptUnknown++; details += "${job.id}: исполнитель недоступен"; continue }
-            val st = parseJsonObj(gr.body) ?: JsonObject(emptyMap())
-            val res = jObj(st, "result")
-            val status = jStr(st, "status").orEmpty()
-            if (res == null || status !in setOf("done", "failed")) { keptUnknown++; details += "${job.id}: $status"; continue }
-            val fp = jStr(res, "requestFingerprint").orEmpty()
-            if (job.requestFingerprint.isBlank() || fp.isBlank() || fp != job.requestFingerprint) {
-                keptUnknown++; details += "${job.id}: отпечаток не подтверждён"
-                continue
-            }
-            if (job.projectId.isBlank()) { keptUnknown++; continue }
-            val recorded = recordRealResult(userId, job, job.projectId, res,
-                overrideObservation, overrideHypothesis, overrideSuccessCriteria, overrideNextStep, System.currentTimeMillis())
-            if (recorded.ok) {
-                reconciled++
-                val refreshed = service.labJobs(userId).firstOrNull { it.id == job.id }
-                val recData = buildJsonObject {
-                    put("jobId", job.id); put("projectId", job.projectId); put("attemptId", job.attemptId)
-                    put("outcome", refreshed?.outcome.orEmpty()); put("status", refreshed?.status.orEmpty())
-                    put("resultSha256", refreshed?.resultSha256.orEmpty())
-                    put("hypothesisVersion", service.project(userId, job.projectId)?.hypothesisVersion ?: 0)
-                }
-                reconciledJson += recData
-                details += "${job.id}: восстановлен результат ${refreshed?.outcome.orEmpty()}"
-            } else {
-                keptUnknown++; details += "${job.id}: ${recorded.errorCode}"
-            }
+            return ToolCallResult(true, "Афина составила план и код эксперимента «${spec.name}» (${agent.provider}/${agent.model}); код принят изолированным исполнителем и зарегистрирован. SHA кода ${sSha.take(12)}, входа ${iSha.take(12)}.", buildJsonObject {
+                put("experimentId", spec.id); put("name", spec.name); put("scriptName", spec.scriptName); put("inputName", spec.inputName)
+                put("plan", spec.plan); put("method", spec.method); put("scriptSha256", sSha); put("inputSha256", iSha)
+                put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
+                put("responseSha256", agent.responseSha256); put("attempts", agent.attempts); put("registered", true)
+            })
         }
-        val msg = "Сверка с исполнителем: восстановлено $reconciled, остаются неизвестными $keptUnknown." +
-            if (details.isNotEmpty()) " " + details.joinToString("; ") + "." else ""
-        return ToolCallResult(true, msg, buildJsonObject {
-            put("reconciled", reconciled); put("keptUnknown", keptUnknown); put("pendingTotal", pending.size)
-            put("jobs", buildJsonArray { reconciledJson.forEach { add(it) } })
+        val diag = jStr(obj, "diagnostics") ?: jStr(obj, "error") ?: resp.body.take(1200)
+        service.markExperimentDiagnostics(userId, spec.id, diag, "rejected", at)
+        return ToolCallResult(false, "Код эксперимента отклонён изолированным исполнителем; нужна доработка по диагностике.",
+            buildJsonObject {
+                put("experimentId", spec.id); put("diagnostics", diag); put("needsRepair", true)
+                put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
+                put("responseSha256", agent.responseSha256); put("attempts", agent.attempts)
+            }, errorCode = "experiment_rejected")
+    }
+
+    private suspend fun runExperimentAction(context: ToolCallContext, userId: String, at: Long): ToolCallResult {
+        val projectId = context.args.stringArg("projectId").orEmpty()
+        val experimentId = context.args.stringArg("experimentId").orEmpty()
+        val spec = service.experiment(userId, experimentId) ?: return ToolCallResult.failure("experiment_not_found", "Эксперимент не найден в состоянии проекта.")
+        if (spec.status !in setOf("registered", "completed")) return ToolCallResult.failure("experiment_not_registered", "Эксперимент не зарегистрирован на исполнителе (статус ${spec.status}).")
+        if (spec.projectId != projectId) return ToolCallResult.failure("project_mismatch", "Эксперимент принадлежит другому проекту.")
+        val cfg = service.labConfig(userId)
+        if (cfg.executorUrl.isBlank() || cfg.executorToken.isBlank() || cfg.executorCertSha256.isBlank()) return ToolCallResult.failure("executor_unavailable", "Исполнитель не подключён.")
+        if (!cfg.researchEnabled) return ToolCallResult.failure("research_disabled", "Исследования выключены владельцем.")
+        if (!cfg.executorConnected) return ToolCallResult.failure("executor_unavailable", "Исполнитель отключён; сначала восстановите связь.")
+        val attemptKey = context.args.stringArg("attemptKey")?.takeIf { it.isNotBlank() } ?: ("exp_${spec.id}_${now()}")
+        val step = context.args.stringArg("step")?.takeIf { it.isNotBlank() } ?: "Эксперимент Афины «${spec.name}»: ${spec.plan.take(160)}"
+        val cpu = context.args.intArg("cpu") ?: 1
+        val memoryMb = context.args.intArg("memoryMb") ?: 256
+        val timeoutSec = context.args.intArg("timeoutSec") ?: 20
+        val diskMb = context.args.intArg("diskMb") ?: 32
+        val limitUnits = context.args.intArg("limitUnits") ?: 20
+        val command = "python ${spec.scriptName}"
+        val inputNames = listOf(spec.inputName)
+        val (startRes, attempt) = service.startAttempt(userId, projectId, step, inputNames, limitUnits, command,
+            cpu, memoryMb, timeoutSec, diskMb, attemptKey, at,
+            experimentId = spec.id, scriptName = spec.scriptName, inputName = spec.inputName)
+        if (!startRes.ok || attempt == null) return ToolCallResult.failure(startRes.errorCode, startRes.message)
+        val job = service.labJobs(userId).firstOrNull { it.id == attempt.jobId } ?: return ToolCallResult.failure("job_missing", "Задание не найдено.")
+        if (job.status in setOf("done", "failed") && job.outcome.isNotBlank()) {
+            return ToolCallResult(true, "Повтор эксперимента уже учтён один раз; повторного запуска и списания нет.",
+                buildJsonObject { put("jobId", job.id); put("experimentId", spec.id); put("attemptId", attempt.id); put("duplicate", true); put("outcome", job.outcome) })
+        }
+        if (job.status == "queued") {
+            val started = service.startLabJob(userId, job.id, at)
+            if (!started.ok) return ToolCallResult.failure(started.errorCode, started.message)
+        }
+        val result = dispatchAndWait(userId, projectId, job, attempt, spec.scriptName, spec.inputName, attempt.limitUnits, at,
+            null, null, null, "Проанализировать реальные метрики и решить следующий шаг (гипотеза будет уточнена после анализа).",
+            autoRevise = false, publish = false)
+        if (result.ok) service.markExperimentStatus(userId, spec.id, "completed", "", System.currentTimeMillis())
+        return result
+    }
+
+    private suspend fun analyzeExperiment(context: ToolCallContext, userId: String, at: Long): ToolCallResult {
+        val projectId = context.args.stringArg("projectId").orEmpty()
+        val project = service.project(userId, projectId) ?: return ToolCallResult.failure("project_not_found", "Проект не найден.")
+        val jobId = context.args.stringArg("jobId").orEmpty()
+        val job = service.labJobs(userId).firstOrNull { it.id == jobId } ?: return ToolCallResult.failure("job_not_found", "Задание не найдено.")
+        if (job.projectId != projectId) return ToolCallResult.failure("project_mismatch", "Задание относится к другому проекту.")
+        val spec = service.experiment(userId, job.experimentId) ?: return ToolCallResult.failure("experiment_not_found", "Эксперимент задания не найден.")
+        if (job.outcome.isBlank() || job.outcome == "unknown") return ToolCallResult.failure("result_unknown", "Результат ещё неизвестен; анализировать нечего.")
+        val agent = AthenaAgent.analyzeExperiment(host, userId, project.question, project.hypothesis, project.successCriteria,
+            spec.plan, spec.method, job.output, "curiosity-exp-analyze-${System.nanoTime()}")
+        if (!agent.ok || agent.value == null) {
+            return ToolCallResult(false, "Анализ метрик недоступен: ${agent.message.ifBlank { agent.errorCode }}",
+                buildJsonObject { put("provider", agent.provider); put("model", agent.model) }, errorCode = agent.errorCode.ifBlank { "analysis_failed" })
+        }
+        val a = agent.value!!
+        val (res, updated) = service.recordAnalysis(userId, projectId, job.attemptId, a.outcomeReview, a.observation,
+            a.decision, a.newHypothesis.takeIf { it.isNotBlank() }, a.nextStep.takeIf { it.isNotBlank() }, at)
+        if (!res.ok) return ToolCallResult.failure(res.errorCode, res.message)
+        val pub = if (job.outcome in setOf("success", "falsified", "insufficient_data") && updated?.status != "paused") {
+            publishFinding(userId, projectId, at)
+        } else PublishOutcome(false)
+        val text = "Анализ Афины (${agent.provider}/${agent.model}): ${a.observation}. Решение: ${a.decision}. " +
+            "Гипотеза v${updated?.hypothesisVersion ?: 0}. Следующий шаг: ${a.nextStep.ifBlank { updated?.nextStep.orEmpty() }}." +
+            (if (pub.shared) " Находка передана в дневник и инициативу." else "")
+        return ToolCallResult(true, text, buildJsonObject {
+            put("projectId", projectId); put("jobId", job.id); put("experimentId", spec.id); put("attemptId", job.attemptId)
+            put("decision", a.decision); put("outcomeReview", a.outcomeReview); put("observation", a.observation)
+            put("newHypothesis", a.newHypothesis); put("nextStep", a.nextStep); put("nextExperimentIdea", a.nextExperimentIdea)
+            put("hypothesisVersion", updated?.hypothesisVersion ?: 0); put("status", updated?.status ?: "")
+            put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
+            put("responseSha256", agent.responseSha256); put("attempts", agent.attempts)
+            put("diaryEventId", pub.diaryEventId); put("initiativeId", pub.initiativeId); put("shared", pub.shared)
+        })
+    }
+
+    private suspend fun authorModuleAction(context: ToolCallContext, userId: String, at: Long): ToolCallResult {
+        val need = context.args.stringArg("need").orEmpty()
+        if (need.isBlank()) return ToolCallResult.failure("need_required", "Опишите новую потребность для модуля.")
+        val diagnostics = context.args.stringArg("diagnostics").orEmpty()
+        val previous = context.args.stringArg("previousJson").orEmpty()
+        val attempt = context.args.intArg("attempt") ?: 1
+        val agent = AthenaAgent.authorModule(host, userId, need, diagnostics, previous, "curiosity-module-${System.nanoTime()}")
+        if (!agent.ok || agent.value == null) {
+            return ToolCallResult(false, "Модель не подготовила модуль: ${agent.message.ifBlank { agent.errorCode }}",
+                buildJsonObject {
+                    put("provider", agent.provider); put("model", agent.model); put("attempt", attempt)
+                    put("finishReason", agent.finishReason); put("rawTail", agent.rawResponse.takeLast(600))
+                }, errorCode = agent.errorCode.ifBlank { "module_author_failed" })
+        }
+        val d = agent.value!!
+        return ToolCallResult(true, "Афина подготовила ТЗ, манифест, код и тесты модуля ${d.id} (${agent.provider}/${agent.model}); требуется сборка в изолированном стенде.", buildJsonObject {
+            put("id", d.id); put("name", d.name); put("version", d.version); put("description", d.description)
+            put("package", d.packageName); put("testClass", d.testClass); put("spec", d.spec)
+            put("manifestJson", d.manifestJson); put("code", d.code); put("tests", d.tests)
+            put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
+            put("responseSha256", agent.responseSha256); put("attempts", agent.attempts); put("attempt", attempt)
+        })
+    }
+
+    private suspend fun authorPatchAction(context: ToolCallContext, userId: String, at: Long): ToolCallResult {
+        val problem = context.args.stringArg("problem").orEmpty()
+        val criteria = context.args.stringArg("criteria").orEmpty()
+        val filePath = context.args.stringArg("filePath").orEmpty()
+        val source = context.args.stringArg("source").orEmpty()
+        val diagnostics = context.args.stringArg("diagnostics").orEmpty()
+        if (problem.isBlank() || filePath.isBlank() || source.isBlank()) return ToolCallResult.failure("args_required", "Нужны проблема, путь файла и исходник.")
+        val agent = AthenaAgent.proposeCorePatch(host, userId, problem, criteria, filePath, source, diagnostics, "curiosity-patch-${System.nanoTime()}")
+        if (!agent.ok || agent.value == null) {
+            return ToolCallResult(false, "Модель не предложила патч: ${agent.message.ifBlank { agent.errorCode }}",
+                buildJsonObject {
+                    put("provider", agent.provider); put("model", agent.model)
+                    put("finishReason", agent.finishReason); put("rawTail", agent.rawResponse.takeLast(600))
+                }, errorCode = agent.errorCode.ifBlank { "patch_author_failed" })
+        }
+        val d = agent.value!!
+        return ToolCallResult(true, "Афина предложила изменение ${d.file}: ${d.rationale.take(200)}", buildJsonObject {
+            put("file", d.file); put("oldSnippet", d.oldSnippet); put("newSnippet", d.newSnippet)
+            put("rationale", d.rationale); put("predictedTests", d.predictedTests)
+            put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
+            put("responseSha256", agent.responseSha256); put("attempts", agent.attempts)
         })
     }
 
@@ -793,6 +1220,11 @@ private class CuriosityModule(
                 else ToolCallResult(true, res.message, buildJsonObject { put("jobId", job?.id ?: ""); put("workspace", job?.workspace ?: "") })
             }
             "run" -> runRealExperiment(context, userId, now())
+            "author_experiment" -> authorExperiment(context, userId, now())
+            "run_experiment" -> runExperimentAction(context, userId, now())
+            "analyze_experiment" -> analyzeExperiment(context, userId, now())
+            "author_module" -> authorModuleAction(context, userId, now())
+            "author_patch" -> authorPatchAction(context, userId, now())
             "start" -> {
                 val id = context.args.stringArg("jobId") ?: context.args.stringArg("id").orEmpty()
                 curiosityResult(service.startLabJob(userId, id)) {}
@@ -803,32 +1235,35 @@ private class CuriosityModule(
             }
             "cancel" -> {
                 val id = context.args.stringArg("jobId") ?: context.args.stringArg("id").orEmpty()
-                val cfg = service.labConfig(userId)
-                if (cfg.executorUrl.isNotBlank() && cfg.executorToken.isNotBlank() && cfg.executorCertSha256.isNotBlank()) {
-                    val targetJob = service.labJobs(userId).firstOrNull { it.id == id }
-                    if (targetJob != null && targetJob.status in setOf("queued", "running")) {
-                        withContext(Dispatchers.IO) {
-                            runCatching { LabExecutorClient.request(cfg.executorUrl, cfg.executorToken, cfg.executorCertSha256, "POST", "/v1/jobs/$id/cancel", "{}", 8000) }
-                        }
-                    }
-                }
-                curiosityResult(service.cancelLabJob(userId, id)) {}
+                val res = service.cancelLabJob(userId, id)
+                val flush = flushRemoteOps(userId, now())
+                if (res.ok) ToolCallResult(true, res.message + remoteFlushText(flush), buildJsonObject {
+                    put("pendingRemoteOps", flush.pending); put("confirmedRemoteOps", flush.confirmed)
+                }) else ToolCallResult.failure(res.errorCode, res.message)
             }
             "lose_connection" -> ToolCallResult(true, "Потеряна связь с исполнителем; прерванных заданий: ${service.loseExecutorConnection(userId)}. Их результат неизвестен.")
             "reconnect" -> {
                 val res = service.reconnectExecutor(userId)
-                ToolCallResult(res.ok, res.message)
+                val flush = flushRemoteOps(userId, now())
+                ToolCallResult(res.ok, res.message + remoteFlushText(flush))
             }
-            "reconcile" -> reconcileUnknownJobs(userId, now(), context.args.stringArg("observation"),
+            "reconcile" -> reconcilePendingAndResults(userId, now(), context.args.stringArg("observation"),
                 context.args.stringArg("newHypothesis"), context.args.stringArg("newSuccessCriteria"), context.args.stringArg("nextStep"))
-            "stop_all" -> ToolCallResult(true, "Остановлена вся исследовательская работа; отменено заданий: ${service.stopAllResearch(userId)}.")
+            "stop_all" -> {
+                val n = service.stopAllResearch(userId)
+                val flush = flushRemoteOps(userId, now())
+                ToolCallResult(true, "Остановлена вся исследовательская работа; локально отменено заданий: $n.${remoteFlushText(flush)}",
+                    buildJsonObject { put("cancelled", n); put("pendingRemoteOps", flush.pending); put("confirmedRemoteOps", flush.confirmed) })
+            }
             else -> {
                 val jobs = service.labJobs(userId)
                 val cfg = service.labConfig(userId)
                 val text = if (jobs.isEmpty()) "Заданий в лаборатории нет." else jobs.joinToString("\n") { j ->
-                    "— ${j.id}: ${j.status}${if (j.outcome.isNotBlank()) " / ${j.outcome}" else ""}, ${j.workspace}, бюджет ${j.reservedUnits} ед.${if (j.isolation.isNotBlank()) ", ${j.isolation}" else ""}${if (j.resultSha256.isNotBlank()) ", результат ${j.resultSha256.take(12)}" else ""}"
+                    "— ${j.id}: ${j.status}${if (j.outcome.isNotBlank()) " / ${j.outcome}" else ""}, ${j.workspace}, бюджет ${j.reservedUnits} ед.${if (j.isolation.isNotBlank()) ", ${j.isolation}" else ""}${if (j.resultSha256.isNotBlank()) ", результат ${j.resultSha256.take(12)}" else ""}${remoteLabel(j)}"
                 }
-                ToolCallResult(true, text + "\nИсполнитель: ${if (cfg.executorConnected) "подключён (${cfg.executorBackend.ifBlank { "docker" }})" else "недоступен"}.\n" + service.activeReport(userId))
+                val pending = service.pendingRemoteOps(userId)
+                val pendingLine = if (pending.isNotEmpty()) "\nОжидают ответа исполнителя: " + pending.joinToString("; ") { "${it.jobId}: ${if (it.action == "purge") "удаление" else "остановка"} (попыток ${it.attempts}${if (it.detail.isNotBlank()) ", ${it.detail}" else ""})" } else ""
+                ToolCallResult(true, text + "\nИсполнитель: ${if (cfg.executorConnected) "подключён (${cfg.executorBackend.ifBlank { "docker" }})" else "недоступен"}." + pendingLine + "\n" + service.activeReport(userId))
             }
         }
     }
@@ -867,20 +1302,34 @@ private class CuriosityModule(
                     context.args.stringArg("newHypothesis"), context.args.stringArg("newSuccessCriteria"))
                 curiosityResult(res) {}
             }
-            "pause" -> curiosityResult(service.pauseProject(userId, context.args.stringArg("projectId").orEmpty(), context.args.stringArg("reason").orEmpty(), context.args.stringArg("resumeCondition").orEmpty())) {}
+            "pause" -> {
+                val res = service.pauseProject(userId, context.args.stringArg("projectId").orEmpty(),
+                    context.args.stringArg("reason").orEmpty(), context.args.stringArg("resumeCondition").orEmpty(),
+                    now(), epoch(context, "resumeAt") ?: 0L)
+                val flush = flushRemoteOps(userId, now())
+                if (res.ok) ToolCallResult(true, res.message + remoteFlushText(flush), buildJsonObject { put("pendingRemoteOps", flush.pending); put("confirmedRemoteOps", flush.confirmed) })
+                else ToolCallResult.failure(res.errorCode, res.message)
+            }
             "resume" -> {
                 val r = service.resumeProject(userId, context.args.stringArg("projectId").orEmpty())
                 if (r.ok) ToolCallResult(true, r.message) else ToolCallResult.failure("resume_failed", r.message)
+            }
+            "tick" -> {
+                val resumed = service.processDueResumes(userId, now())
+                val text = if (resumed.isEmpty()) "Условия возврата пока не наступили; активные проекты без изменений."
+                else resumed.joinToString("\n") { it.message }
+                ToolCallResult(true, text, buildJsonObject {
+                    put("resumed", resumeJson(resumed))
+                })
             }
             "stop" -> {
                 val pid = context.args.stringArg("projectId").orEmpty()
                 val proj = service.project(userId, pid)
                 val res = service.stopProject(userId, pid)
-                if (res.ok && proj != null) {
-                    val topicIds = setOf(proj.topicId)
-                    for (tid in topicIds) runCatching { host.initiatives.closeInitiativesBySource(userId, "curiosity:$tid") }
-                }
-                curiosityResult(res) {}
+                if (res.ok && proj != null) runCatching { host.initiatives.closeInitiativesBySource(userId, "curiosity:${proj.topicId}") }
+                val flush = flushRemoteOps(userId, now())
+                if (res.ok) ToolCallResult(true, res.message + remoteFlushText(flush), buildJsonObject { put("pendingRemoteOps", flush.pending); put("confirmedRemoteOps", flush.confirmed) })
+                else ToolCallResult.failure(res.errorCode, res.message)
             }
             "complete" -> curiosityResult(service.completeProject(userId, context.args.stringArg("projectId").orEmpty(),
                 context.args.stringArg("conclusion").orEmpty(), context.args.stringArg("status") ?: "completed")) {}
@@ -891,6 +1340,7 @@ private class CuriosityModule(
                     put("oldVersion", p["oldVersion"]?.toString() ?: "1"); put("hypothesis", p["currentHypothesis"].toString())
                     put("version", p["version"]?.toString() ?: "1"); put("changedByObservation", p["changedByObservation"].toString())
                     put("nextStep", p["nextStep"].toString()); put("phoneChecksPending", true)
+                    put("status", p["status"]?.toString() ?: "")
                 })
             }
             "share" -> {
@@ -903,8 +1353,18 @@ private class CuriosityModule(
                     put("diaryEventId", out.diaryEventId); put("initiativeId", out.initiativeId); put("sourceRef", out.sourceRef)
                 }, displayText = out.text)
             }
-            else -> ToolCallResult(true, service.activeReport(userId))
+            else -> {
+                val resumed = service.processDueResumes(userId, now())
+                val extra = if (resumed.isNotEmpty()) "\n" + resumed.joinToString("\n") { it.message } else ""
+                ToolCallResult(true, service.activeReport(userId) + extra, buildJsonObject { put("resumed", resumeJson(resumed)) })
+            }
         }
+    }
+
+    private fun resumeJson(resumed: List<ProjectResume>) = buildJsonArray {
+        for (r in resumed) add(buildJsonObject {
+            put("attemptId", r.attemptId); put("message", r.message); put("attemptNumber", r.attemptNumber)
+        })
     }
 
     private fun journal(context: ToolCallContext, userId: String): ToolCallResult {
