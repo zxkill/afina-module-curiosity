@@ -8,9 +8,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class CuriosityServiceTest {
+    @get:Rule val tmp = TemporaryFolder()
     private class MemoryStore : CuriosityStore {
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; explicitNulls = false }
         private val rows = mutableMapOf<String, String>()
@@ -22,6 +28,27 @@ class CuriosityServiceTest {
     private var now = 1_800_000_000_000L
     private fun svc(store: CuriosityStore = MemoryStore()) = CuriosityService(store, clock = { now })
     private fun day(n: Int) = now + n * 24 * 3600_000L
+
+    private fun moduleArtifact(name: String = "artifact.zip"): File {
+        val f = File(tmp.root, name)
+        ZipOutputStream(f.outputStream()).use { z ->
+            z.putNextEntry(ZipEntry("manifest.json")); z.write("""{"id":"experiments","version":"0.1.0"}""".toByteArray()); z.closeEntry()
+            z.putNextEntry(ZipEntry("classes.dex")); z.write("dex\n035\u0000".toByteArray()); z.closeEntry()
+        }
+        return f
+    }
+
+    private fun coreArtifact(name: String = "core.zip"): File {
+        val f = File(tmp.root, name)
+        f.writeBytes("synthetic-core-build-0.7.31".toByteArray())
+        return f
+    }
+
+    private fun report(name: String = "report.json", passed: Int = 3, failed: Int = 0): File {
+        val f = File(tmp.root, name)
+        f.writeText("""{"passed":$passed,"failed":$failed}""")
+        return f
+    }
 
     @Test fun stage41_ownInterestOriginAndOwnerBoundariesDiffer() {
         val store = MemoryStore(); val s = svc(store)
@@ -101,7 +128,10 @@ class CuriosityServiceTest {
         // Memory exclusion removes dependent topic/sources/proposals.
         val (_, memTopic) = s.createTopic("u", "Тема из разговора", "conversation", "секрет", originSourceRef = "conv:secret", now = now)
         s.addSource("u", memTopic!!.id, "publication", "Из разговора", sourceRef = "conv:secret", now = now)
-        s.createProposal("u", "module", "Из разговора", "1.0.0", "0.1.0", "изм", listOf("тест"), rollbackPlan = "план", artifactRef = "art", sourceRef = "conv:secret", now = now)
+        val memArt = moduleArtifact("mem.zip"); val memRep = report("mem.json")
+        s.createProposal("u", "module", "Из разговора", "1.0.0", "0.1.0", "изм", listOf("тест"),
+            rollbackPlan = "план", artifactRef = memArt.absolutePath, sourceRef = "conv:secret",
+            testReportPath = memRep.absolutePath, now = now)
         val removed = s.applyMemoryExclusion("u", "conv:secret", now)
         assertTrue(removed >= 2)
         assertEquals("deleted", s.topic("u", memTopic.id)!!.status)
@@ -274,11 +304,12 @@ class CuriosityServiceTest {
         assertTrue(cmp.tradeoff.contains("компромисс"))
         assertTrue(cmp.phoneChecksPending)
         val before = s.workingVersions("u")
+        val artifact = moduleArtifact(); val reportFile = report()
         val (pr, prop) = s.createProposal("u", "module", "Модуль сравнения результатов опытов", "0.1.0", "0.0.0",
             "Сравнивает исходы опытов и пустые данные", listOf("unit:empty", "unit:counts", "access_denied"),
             improvements = listOf("меньше ручных ошибок"), regressions = listOf("нет"), limitations = listOf("только тестовая сборка"),
-            permissions = listOf("experiments.read"), rollbackPlan = "Не устанавливать/удалить модуль", artifactRef = "lab/module-experiments.zip",
-            comparison = cmp, now = now)
+            permissions = listOf("experiments.read"), rollbackPlan = "Не устанавливать/удалить модуль", artifactRef = artifact.absolutePath,
+            comparison = cmp, testReportPath = reportFile.absolutePath, now = now)
         assertTrue(pr.ok); val p = prop!!
         assertEquals("ready_for_owner", p.status)
         // View does not allow install.
@@ -323,11 +354,13 @@ class CuriosityServiceTest {
         assertTrue(cmp.tradeoff.contains("компромисс"))
         val before = s.workingVersions("u")
         assertEquals("0.7.31", before["core"])
+        val artifact = coreArtifact(); val reportFile = report()
         // Prepare proposal; approved then rejected in test dialog; working version never changes.
         val (pr, prop) = s.createProposal("u", "core", "Адаптивное ожидание конца реплики", "0.7.32-lab", "0.7.31",
             "Изменён порог ожидания в изолированной копии", listOf("regression:baseline_cases", "unit:short_commands", "heldout:latency_check"),
             improvements = cmp.improvements, regressions = cmp.regressions, limitations = List(0) { "" }.filter { it.isNotBlank() } + "Проверено только в лаборатории; на телефоне не проверялось",
-            rollbackPlan = "Вернуть предыдущую сборку и сохранить данные", artifactRef = "lab/core-0.7.32-lab.apk", comparison = cmp, now = now)
+            rollbackPlan = "Вернуть предыдущую сборку и сохранить данные", artifactRef = artifact.absolutePath, comparison = cmp,
+            testReportPath = reportFile.absolutePath, now = now)
         assertTrue(pr.ok); val proposal = prop!!
         assertEquals("ready_for_owner", proposal.status)
         assertTrue(s.ownerDecision("u", proposal.id, "view", now = now).ok)
@@ -344,5 +377,135 @@ class CuriosityServiceTest {
         assertTrue(s.activeReport("u").contains("бюджет"))
         assertTrue(s.listTopics("other").isEmpty())
         assertTrue(s.labJobs("other").isEmpty())
+    }
+
+    @Test fun stage7_acceptanceRegressionsForStoppedForgetExclusionBoundaryAttemptsMetricsAndArtifacts() {
+        val store = MemoryStore(); val s = svc(store)
+        s.configureLab("u", researchEnabled = true, executorConnected = true, allowedCpu = 2, allowedMemoryMb = 512,
+            allowedTimeoutSec = 60, allowedDiskMb = 128, budgetUnits = 100, now = now)
+        // 1. stop_research covers new projects and attempts of the topic until explicit resume.
+        val (_, t1) = s.createTopic("u", "Останавливаемая тема", "free_choice", "", now = now)
+        val (_, p1) = s.createProject("u", t1!!.id, "Вопрос", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        assertTrue(s.ownerFeedback("u", t1.id, "stop_research", now = now).ok)
+        val (newProj, _) = s.createProject("u", t1.id, "Новый вопрос", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        assertFalse(newProj.ok); assertEquals("topic_stopped", newProj.errorCode)
+        val (newAtt, _) = s.startAttempt("u", p1!!.id, "шаг", listOf("data.csv"), 10, "python eval.py", 1, 128, 20, 32, "stopped-key", now = now)
+        assertFalse(newAtt.ok); assertTrue(newAtt.errorCode in setOf("topic_inactive", "project_not_active"))
+        assertTrue(s.ownerFeedback("u", t1.id, "resume", now = now).ok)
+        val (resumedProj, _) = s.createProject("u", t1.id, "После возобновления", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        assertTrue(resumedProj.ok)
+
+        // 2. forget removes dependent data and never cancels another topic's work.
+        val (_, ta) = s.createTopic("u", "Тема А для забывания", "conversation", "разговор", originSourceRef = "conv:a", now = now)
+        val (_, tb) = s.createTopic("u", "Тема Б независимая", "free_choice", "", now = now)
+        s.addSource("u", ta!!.id, "publication", "Материал А", "https://a.test", now = now)
+        val (_, pa) = s.createProject("u", ta.id, "Секретный вопрос А", "мотив", "гипотеза А", "критерий", "стоп", now = now)
+        val (_, pb) = s.createProject("u", tb!!.id, "Вопрос Б", "мотив", "гипотеза Б", "критерий", "стоп", now = now)
+        val (_, attA) = s.startAttempt("u", pa!!.id, "шаг А", listOf("a.csv"), 20, "python a.py", 1, 128, 20, 32, "key-a", now = now)
+        val (_, attB) = s.startAttempt("u", pb!!.id, "шаг Б", listOf("b.csv"), 20, "python b.py", 1, 128, 20, 32, "key-b", now = now)
+        assertTrue(attA != null && attB != null)
+        assertTrue(s.ownerFeedback("u", ta.id, "forget", now = now).ok)
+        val stateAfterForget = store.load("u")
+        assertEquals("queued", stateAfterForget.jobs.single { it.id == attB!!.jobId }.status)
+        assertEquals("cancelled", stateAfterForget.jobs.single { it.id == attA!!.jobId }.status)
+        assertNull(s.project("u", pa.id))
+        assertNotNull(s.project("u", pb.id))
+        assertEquals("active", s.project("u", pb.id)!!.status)
+        val reopened = svc(store)
+        val digestA = reopened.cloudDigest("u", ta.id, now)
+        assertFalse(digestA.contains("Секретный вопрос А"))
+        assertFalse(reopened.activeReport("u").contains("Секретный вопрос А"))
+        assertTrue(reopened.project("u", pb.id) != null)
+        assertTrue(reopened.projectJournal("u", pb.id).isNotEmpty())
+
+        // 3. memory exclusion revokes dependent project/job/journal/proposals but not unrelated work.
+        val (_, tm) = s.createTopic("u", "Тема из памяти", "conversation", "важное", originSourceRef = "conv:m", now = now)
+        s.addSource("u", tm!!.id, "publication", "Из памяти", "https://m.test", sourceRef = "conv:m", now = now)
+        val (_, pm) = s.createProject("u", tm.id, "Вопрос из памяти", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        val (_, attM) = s.startAttempt("u", pm!!.id, "шаг М", listOf("m.csv"), 20, "python m.py", 1, 128, 20, 32, "key-m", now = now)
+        val artM = moduleArtifact("m.zip"); val repM = report("m.json")
+        s.createProposal("u", "module", "Из памяти", "1.0.0", "0.1.0", "изм", listOf("т"), rollbackPlan = "п",
+            artifactRef = artM.absolutePath, testReportPath = repM.absolutePath, sourceRef = "conv:m", now = now)
+        val excluded = s.applyMemoryExclusion("u", "conv:m", now = now)
+        assertTrue(excluded > 0)
+        assertNull(s.project("u", pm.id))
+        assertEquals("cancelled", store.load("u").jobs.single { it.id == attM!!.jobId }.status)
+        assertTrue(store.load("u").jobs.single { it.id == attB!!.jobId }.status in setOf("queued", "running"))
+        assertFalse(s.activeReport("u").contains("Вопрос из памяти"))
+        assertTrue(store.load("u").journal.none { it.topicId == tm.id || it.projectId == pm.id })
+        assertTrue(s.cloudDigest("u", tm.id, now).isEmpty())
+        assertTrue(store.load("u").proposals.none { it.sourceRef == "conv:m" })
+
+        // 4. Closed fragment cannot come back through fallback query, title or empty-dataRefs command.
+        val secret = "ЗАКРЫТАЯ-МЕТКА-77"
+        val (_, tt) = s.createTopic("u", "Тема $secret", "adjacent", "", now = now)
+        s.addPrivateBoundary("u", tt!!.id, secret, now)
+        val fallback = s.cloudSearchQuery("u", tt.id, secret, now)
+        assertFalse(fallback.contains(secret))
+        val q = s.cloudSearchQuery("u", tt.id, "публичный запрос $secret", now)
+        assertFalse(q.contains(secret)); assertTrue(q.contains("публичный"))
+        assertFalse(s.cloudDigest("u", tt.id, now).contains(secret))
+        val (_, pt) = s.createProject("u", tt.id, "Вопрос", "мотив", "гипотеза", "критерий", "стоп", now = now)
+        val (bad, _) = s.startAttempt("u", pt!!.id, "шаг", emptyList(), 20, "python run.py --tag $secret", 1, 128, 20, 32, "secret-key", now = now)
+        assertFalse(bad.ok); assertEquals("private_boundary", bad.errorCode)
+
+        // 5. Duplicate attempt, cross-project rebinding and limitUnits are rejected before charging budget.
+        val usedBefore = s.labConfig("u").usedUnits
+        val (_, okAtt) = s.startAttempt("u", pb.id, "шаг 1", listOf("b.csv"), 20, "python b.py --step 1", 1, 128, 20, 32, "dup-key", now = now)
+        assertTrue(okAtt != null)
+        val usedAfter = s.labConfig("u").usedUnits
+        val (dupRes, dupAtt) = s.startAttempt("u", pb.id, "шаг 1", listOf("b.csv"), 20, "python b.py --step 1", 1, 128, 20, 32, "dup-key", now = now)
+        assertTrue(dupRes.ok); assertEquals(okAtt!!.id, dupAtt!!.id)
+        assertEquals(usedAfter, s.labConfig("u").usedUnits)
+        assertEquals(1, s.project("u", pb.id)!!.attempts.count { it.attemptKey == "dup-key" })
+        val otherProject = s.createProject("u", tt.id, "Другой", "мотив", "гипотеза", "критерий", "стоп", now = now).second!!
+        val (cross, _) = s.startAttempt("u", otherProject.id, "шаг", listOf("b.csv"), 20, "python b.py", 1, 128, 20, 32, "dup-key", now = now)
+        assertFalse(cross.ok); assertEquals("attempt_key_conflict", cross.errorCode)
+        assertTrue(s.project("u", otherProject.id)!!.attempts.isEmpty())
+        val (limitBad, _) = s.startAttempt("u", pb.id, "шаг 2", listOf("b.csv"), 1, "python b.py --step 2", 1, 128, 30, 32, "limit-key", now = now)
+        assertFalse(limitBad.ok); assertEquals("attempt_limit_exceeded", limitBad.errorCode)
+        assertEquals(usedAfter, s.labConfig("u").usedUnits)
+        assertTrue(s.project("u", pb.id)!!.attempts.none { it.attemptKey == "limit-key" })
+
+        // 6. Missing metric is not zero and makes comparison impossible.
+        val cmp = s.compareBuilds("base", "cand", mapOf("latency_ms" to 400.0), emptyMap(), now = now)
+        assertFalse(cmp.comparable)
+        assertTrue(cmp.missingMetrics.contains("latency_ms"))
+        assertTrue(cmp.improvements.isEmpty())
+        assertTrue(cmp.tradeoff.contains("невозможно"))
+        val both = s.compareBuilds("base", "cand", mapOf("latency_ms" to 400.0), mapOf("latency_ms" to 350.0), now = now)
+        assertTrue(both.comparable); assertTrue(both.improvements.isNotEmpty())
+
+        // 7. Proposal requires real files, valid test report, view before consent, and revokes on file replacement.
+        val missing = s.createProposal("u", "module", "Нет файла", "0.1.0", "0.0.0", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = File(tmp.root, "absent.zip").absolutePath,
+            testReportPath = report("r1.json").absolutePath, now = now)
+        assertFalse(missing.first.ok); assertEquals("artifact_missing", missing.first.errorCode)
+        val art = moduleArtifact("p.zip")
+        val badReport = File(tmp.root, "text-report.txt").apply { writeText("все тесты прошли текстом") }
+        val badTests = s.createProposal("u", "module", "Текст вместо тестов", "0.1.0", "0.0.0", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = art.absolutePath, testReportPath = badReport.absolutePath, now = now)
+        assertFalse(badTests.first.ok); assertEquals("test_report_invalid_json", badTests.first.errorCode)
+        val goodReport = report("good.json")
+        val (created, proposal) = s.createProposal("u", "module", "Проверяемое предложение", "0.1.0", "0.0.0", "изм", listOf("unit"),
+            rollbackPlan = "план", artifactRef = art.absolutePath, testReportPath = goodReport.absolutePath, now = now)
+        assertTrue(created.ok); val p = proposal!!
+        assertTrue(p.artifactComposition.contains("manifest.json") && p.artifactComposition.contains("classes.dex"))
+        // Consent without prior view is rejected.
+        val approveWithoutView = s.ownerDecision("u", p.id, "approve", p.contentHash, now)
+        assertFalse(approveWithoutView.ok); assertEquals("not_viewed", approveWithoutView.errorCode)
+        assertEquals("ready_for_owner", s.proposals("u").first { it.id == p.id }.status)
+        assertTrue(s.ownerDecision("u", p.id, "view", now = now).ok)
+        assertTrue(s.ownerDecision("u", p.id, "approve", p.contentHash, now = now).ok)
+        assertEquals("approved_not_installed", s.proposals("u").first { it.id == p.id }.status)
+        // Replacing the file at the same path after view/approval revokes consent.
+        art.writeBytes("replaced-content-different-bytes".toByteArray())
+        val verify = s.verifyProposal("u", p.id, now + 10)
+        assertFalse(verify.ok); assertEquals("artifact_changed", verify.errorCode)
+        val afterReplace = s.proposals("u").first { it.id == p.id }
+        assertEquals("changes_requested", afterReplace.status)
+        assertEquals("", afterReplace.ownerApprovedHash)
+        assertFalse(s.ownerDecision("u", p.id, "approve", p.contentHash, now + 10).ok)
+        assertFalse(s.installByLab("u", p.id).ok)
     }
 }

@@ -286,7 +286,7 @@ private class CuriosityModule(
                     context.args.stringArg("limitations")?.split(';')?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList(),
                     context.args.stringArg("permissions")?.split(',')?.map { it.trim() }?.filter { it.isNotBlank() } ?: emptyList(),
                     context.args.stringArg("rollbackPlan").orEmpty(), context.args.stringArg("artifactRef").orEmpty(),
-                    context.args.stringArg("sourceRef").orEmpty())
+                    context.args.stringArg("sourceRef").orEmpty(), testReportPath = context.args.stringArg("testReportPath").orEmpty())
                 if (!res.ok) ToolCallResult.failure(res.errorCode, res.message)
                 else ToolCallResult(true, res.message, buildJsonObject { put("proposalId", p?.id ?: ""); put("contentHash", p?.contentHash ?: ""); put("status", p?.status ?: "") })
             }
@@ -297,7 +297,11 @@ private class CuriosityModule(
             }
             "modify" -> {
                 val res = service.modifyProposal(userId, context.args.stringArg("proposalId").orEmpty(),
-                    context.args.stringArg("changeSummary"))
+                    context.args.stringArg("changeSummary"), testReportPath = context.args.stringArg("testReportPath"))
+                curiosityResult(res) {}
+            }
+            "verify" -> {
+                val res = service.verifyProposal(userId, context.args.stringArg("proposalId").orEmpty())
                 curiosityResult(res) {}
             }
             "install" -> {

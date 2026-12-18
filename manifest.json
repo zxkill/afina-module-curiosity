@@ -186,7 +186,7 @@
       "args": {
         "type": "object",
         "properties": {
-          "action": {"type": "string", "enum": ["list", "compare", "propose", "decision", "modify", "install"]},
+          "action": {"type": "string", "enum": ["list", "compare", "propose", "decision", "modify", "verify", "install"]},
           "baselineLabel": {"type": "string"},
           "candidateLabel": {"type": "string"},
           "baselineMetrics": {"type": "string"},
@@ -204,6 +204,7 @@
           "permissions": {"type": "string"},
           "rollbackPlan": {"type": "string"},
           "artifactRef": {"type": "string"},
+          "testReportPath": {"type": "string"},
           "sourceRef": {"type": "string"},
           "proposalId": {"type": "string"},
           "decision": {"type": "string", "enum": ["view", "revise", "reject", "approve"]},

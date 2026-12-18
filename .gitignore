@@ -2,3 +2,6 @@ build/
 .gradle/
 *.log
 local.properties
+lab-executor/runs/
+lab-executor/synthetic/
+lab-executor/__pycache__/

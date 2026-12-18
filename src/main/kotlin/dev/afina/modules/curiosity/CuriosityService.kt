@@ -1,10 +1,17 @@
 package dev.afina.modules.curiosity
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 import java.security.MessageDigest
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
+import java.util.zip.ZipFile
 
 @Serializable
 data class InterestTopic(
@@ -172,6 +179,11 @@ data class UpdateProposal(
     val artifactRef: String,
     val sourceRef: String = "",
     val comparisonJson: String = "",
+    val testReportPath: String = "",
+    val testReportSha256: String = "",
+    val artifactSha256: String = "",
+    val artifactComposition: List<String> = emptyList(),
+    val viewedContentHash: String = "",
     val contentHash: String,
     /** ready_for_owner, viewed, changes_requested, rejected, approved_not_installed, cancelled */
     val status: String = "ready_for_owner",
@@ -218,6 +230,8 @@ data class BuildComparison(
     val regressions: List<String>,
     val tradeoff: String,
     val phoneChecksPending: Boolean = true,
+    val missingMetrics: List<String> = emptyList(),
+    val comparable: Boolean = true,
 )
 
 data class ProjectResume(
@@ -293,41 +307,55 @@ class CuriosityService(
         val idx = state.topics.indexOfFirst { it.id == topicId }
         if (idx < 0) return CuriosityResult(false, "not_found", "Тема не найдена.")
         val old = state.topics[idx]
-        val updated = when (feedback.lowercase()) {
+        val fb = feedback.lowercase()
+        val projectIds = state.projects.filter { it.topicId == topicId }.map { it.id }.toSet()
+        val updated = when (fb) {
             "later", "позже" -> old.copy(ownerTellPausedUntil = if (deferUntil > now) deferUntil else now + 2 * 3600_000L, updatedAt = now)
             "not_interested", "неинтересно" -> old.copy(ownerTell = "limited", tellPriority = maxOf(1, old.tellPriority - 2), updatedAt = now)
             "no_tell", "не_рассказывай", "больше_не_рассказывай" -> old.copy(ownerTell = "never_proactive", updatedAt = now)
             "stop_research", "прекрати", "останови" -> old.copy(status = "stopped", updatedAt = now)
-            "forget", "забудь" -> old.copy(status = "deleted", originNote = "", privateTerms = mutableListOf(), originSourceRef = "", updatedAt = now)
+            "forget", "забудь" -> old.copy(status = "deleted", title = "[удалённая тема]", originNote = "", privateTerms = mutableListOf(), originSourceRef = "", updatedAt = now)
             "resume", "reopen", "возобнови" -> old.copy(status = "active", ownerTell = "allowed", ownerTellPausedUntil = 0L, updatedAt = now)
             else -> return CuriosityResult(false, "bad_feedback", "Неизвестное действие владельца.")
         }
         state.topics[idx] = updated
-        if (updated.status == "stopped" || updated.status == "deleted") {
-            val projectIds = state.projects.filter { it.topicId == topicId }.map { it.id }.toSet()
+        if (fb == "stop_research" || fb == "forget") {
             for (p in state.projects.indices) {
-                if (state.projects[p].topicId == topicId && state.projects[p].status == "active") {
-                    state.projects[p] = state.projects[p].copy(status = "stopped", updatedAt = now, conclusion = "Остановлено владельцем")
+                if (state.projects[p].topicId == topicId) {
+                    state.projects[p] = state.projects[p].copy(
+                        status = "stopped", updatedAt = now,
+                        conclusion = if (fb == "forget") "Удалено/забыто владельцем" else "Остановлено владельцем",
+                    )
                 }
             }
+            // Cancel only jobs belonging to this topic's projects; unrelated work keeps running.
             for (j in state.jobs.indices) {
-                if ((state.jobs[j].projectId in projectIds || state.jobs[j].status in setOf("queued", "running")) &&
-                    state.jobs[j].status in setOf("queued", "running") && (feedback.lowercase() == "forget" || state.jobs[j].projectId in projectIds)) {
-                    state.jobs[j] = state.jobs[j].copy(status = "cancelled", error = "owner_stopped_or_forgotten", output = "", updatedAt = now)
+                if (state.jobs[j].projectId.isNotBlank() && state.jobs[j].projectId in projectIds &&
+                    state.jobs[j].status in setOf("queued", "running")) {
+                    state.jobs[j] = state.jobs[j].copy(
+                        status = "cancelled", error = if (fb == "forget") "owner_forgotten" else "owner_stopped",
+                        output = "", command = if (fb == "forget") "[redacted]" else state.jobs[j].command, updatedAt = now,
+                    )
                 }
             }
         }
-        if (feedback.lowercase() == "forget") {
+        if (fb == "forget") {
             state.forgottenTopics += norm(old.title)
-            state.sources.removeAll { it.topicId == topicId || (reason.isNotBlank() && it.sourceRef == reason) }
-            state.proposals.removeAll { it.sourceRef != "" && it.sourceRef == old.originSourceRef && old.originSourceRef.isNotBlank() }
-            addJournal(state, userId, topicId, "", "stopped", "Тема «${old.title}» удалена/забыта; зависимые материалы и отложенные предложения отозваны, на исполнителе помечены к удалению. Оригинал в другом сервисе не удаляется.", topicId, now)
-        } else if (feedback.lowercase() == "stop_research") {
-            addJournal(state, userId, topicId, "", "stopped", "Исследование темы «${old.title}» остановлено владельцем; автозапуск исключён.", topicId, now)
+            // Remove all derived project/question/attempt data and journal lines instead of merely stopping them.
+            state.projects.removeAll { it.topicId == topicId }
+            state.sources.removeAll { it.topicId == topicId || (reason.isNotBlank() && it.sourceRef == reason) || (old.originSourceRef.isNotBlank() && it.sourceRef == old.originSourceRef) }
+            state.journal.removeAll { it.topicId == topicId || it.projectId in projectIds || (reason.isNotBlank() && it.refId == reason) }
+            state.proposals.removeAll {
+                (old.originSourceRef.isNotBlank() && it.sourceRef == old.originSourceRef) ||
+                    (reason.isNotBlank() && it.sourceRef == reason)
+            }
+            addJournal(state, userId, "", "", "stopped", "Удалённая тема и зависимые материалы отозваны; на исполнителе помечены к удалению. Оригинал в другом сервисе не удаляется.", topicId, now)
+        } else if (fb == "stop_research") {
+            addJournal(state, userId, topicId, "", "stopped", "Исследование темы «${old.title}» остановлено владельцем; новые проекты и попытки по ней запрещены до явного возобновления.", topicId, now)
         }
         save(userId, state, now)
         return CuriosityResult(true, message = when (updated.status) {
-            "stopped" -> "Исследование остановлено; запуски отменены, автоматическое возобновление исключено. Возобновить можно только явной просьбой."
+            "stopped" -> "Исследование остановлено; запуски отменены, новые проекты и попытки по теме запрещены. Возобновить можно только явной просьбой."
             "deleted" -> "Тема и зависимые материалы отозваны; повторно без вашей явной просьбы она не появится."
             else -> when (updated.ownerTell) {
                 "never_proactive" -> "Больше не буду сама рассказывать и включать тему в сводки; отвечу, если спросите сами."
@@ -392,33 +420,47 @@ class CuriosityService(
         return CuriosityResult(true, message = "Закрытая деталь исключена из облачных запросов и вывода.")
     }
 
+    private fun scrub(text: String, topic: InterestTopic): String {
+        var out = text
+        for (term in topic.privateTerms) if (term.isNotBlank()) out = out.replace(term, " ", ignoreCase = true)
+        return out.replace(Regex("\\s+"), " ").trim()
+    }
+
     fun cloudSearchQuery(userId: String, topicId: String, intent: String, now: Long = now()): String {
         val state = store.load(userId)
         val topic = state.topics.firstOrNull { it.id == topicId } ?: return ""
-        var q = intent
-        for (t in topic.privateTerms) q = q.replace(t, " ", ignoreCase = true)
-        val clean = q.replace(Regex("\\s+"), " ").trim()
-        return clean.ifBlank { "публичные источники: ${topic.title}" }
+        if (topic.status == "deleted") return ""
+        val cleanIntent = scrub(intent, topic)
+        if (cleanIntent.isNotBlank()) return cleanIntent
+        // Fallback must also be sanitized: a closed fragment may be inside the topic title itself.
+        val safeTitle = scrub(topic.title, topic)
+        return if (safeTitle.isBlank()) "" else "публичные источники: $safeTitle"
     }
 
     fun cloudDigest(userId: String, topicId: String, now: Long = now()): String {
         val state = store.load(userId)
         val topic = state.topics.firstOrNull { it.id == topicId } ?: return ""
+        if (topic.status == "deleted") return ""
         val canonical = state.sources.filter { it.topicId == topicId && it.canonicalSourceId == null }
         val lines = mutableListOf<String>()
         for (s in canonical) {
             val line = buildString {
                 append(s.title)
                 if (s.author.isNotBlank()) append(" — ${s.author}")
-                if (s.originalPublishedAt > 0) append(", дата ${Instant.ofEpochMilli(s.originalPublishedAt).toString().take(10)}")
+                if (s.originalPublishedAt > 0) append(", дата ${Instant.ofEpochMilli(s.originalPublishedAt).toLocalDateSafe()}")
                 if (s.url.isNotBlank()) append(", ${s.url}")
                 if (s.note.isNotBlank()) append(". ${s.note}")
             }
-            if (!textContainsBlocked(topic, line)) lines += line
+            val safe = scrub(line, topic)
+            val changedByScrub = safe != line.replace(Regex("\\s+"), " ").trim()
+            if (!changedByScrub && safe.isNotBlank()) lines += safe
         }
-        val title = if (textContainsBlocked(topic, topic.title)) "Публичные источники" else topic.title
+        val title = scrub(topic.title, topic).ifBlank { "Публичные источники" }
+        if (lines.isEmpty()) return if (title == "Публичные источники") "" else "$title:\n— публичных материалов нет"
         return "$title:\n" + lines.joinToString("\n") { "— $it" }
     }
+
+    private fun Instant.toLocalDateSafe(): String = toString().take(10)
 
     fun openSource(userId: String, sourceId: String): Map<String, Any?>? {
         val state = store.load(userId)
@@ -439,16 +481,30 @@ class CuriosityService(
     fun applyMemoryExclusion(userId: String, sourceRef: String, now: Long = now()): Int {
         val state = store.load(userId)
         var changed = 0
+        val affectedTopics = state.topics.filter { it.originSourceRef == sourceRef }.map { it.id }.toSet()
+        val affectedProjects = state.projects.filter { p -> p.topicId in affectedTopics || p.attempts.any { sourceRef in it.dataRefs } }.map { it.id }.toSet()
         for (i in state.topics.indices) {
             val t = state.topics[i]
-            if (t.originSourceRef == sourceRef) {
-                state.topics[i] = t.copy(status = "deleted", originNote = "", originSourceRef = "", privateTerms = mutableListOf(), updatedAt = now)
+            if (t.id in affectedTopics) {
+                state.topics[i] = t.copy(status = "deleted", title = "[удалённая тема]", originNote = "", originSourceRef = "", privateTerms = mutableListOf(), updatedAt = now)
                 state.forgottenTopics += norm(t.title)
                 changed++
             }
         }
-        val removedSources = state.sources.count { it.sourceRef == sourceRef }
-        state.sources.removeAll { it.sourceRef == sourceRef }
+        // Cancel and remove only dependent work; unrelated jobs remain queued/running.
+        for (j in state.jobs.indices) {
+            if (state.jobs[j].projectId in affectedProjects && state.jobs[j].status in setOf("queued", "running")) {
+                state.jobs[j] = state.jobs[j].copy(status = "cancelled", error = "source_excluded", output = "", command = "[redacted]", updatedAt = now)
+                changed++
+            }
+        }
+        state.projects.removeAll { it.id in affectedProjects }
+        changed += affectedProjects.size
+        val beforeJournal = state.journal.size
+        state.journal.removeAll { it.topicId in affectedTopics || it.projectId in affectedProjects || it.refId == sourceRef }
+        changed += beforeJournal - state.journal.size
+        val removedSources = state.sources.count { it.sourceRef == sourceRef || it.topicId in affectedTopics }
+        state.sources.removeAll { it.sourceRef == sourceRef || it.topicId in affectedTopics }
         changed += removedSources
         val removedProposals = state.proposals.count { it.sourceRef == sourceRef }
         state.proposals.removeAll { it.sourceRef == sourceRef }
@@ -513,7 +569,12 @@ class CuriosityService(
         if (timeoutSec !in 1..c.allowedTimeoutSec) return CuriosityResult(false, "timeout_limit", "Срок больше разрешённого (${c.allowedTimeoutSec} с).") to null
         if (diskMb !in 1..c.allowedDiskMb) return CuriosityResult(false, "disk_limit", "Диск больше лимита (${c.allowedDiskMb} МБ).") to null
         val existing = state.jobs.firstOrNull { it.attemptKey == attemptKey }
-        if (existing != null) return CuriosityResult(true, "Попытка уже учтена один раз; повторный запуск не создаёт дубль.") to existing
+        if (existing != null) {
+            if (existing.projectId != projectId || (projectId.isNotBlank() && existing.attemptId.isNotBlank() && existing.attemptId != attemptId)) {
+                return CuriosityResult(false, "attempt_key_conflict", "Ключ попытки уже принадлежит другому проекту/заданию; перепривязка запрещена.") to null
+            }
+            return CuriosityResult(true, "Попытка уже учтена один раз; повторный запуск не создаёт дубль.") to existing
+        }
         val units = maxOf(1, (timeoutSec + 59) / 60 + cpu * 2)
         if (c.usedUnits + units > c.budgetUnits) {
             return CuriosityResult(false, "budget_exceeded", "Лимит расходов исчерпан: нужно $units ед., доступно ${c.budgetUnits - c.usedUnits}.") to null
@@ -637,6 +698,7 @@ class CuriosityService(
         val state = store.load(userId)
         val topic = state.topics.firstOrNull { it.id == topicId } ?: return CuriosityResult(false, "topic_not_found", "Тема не найдена.") to null
         if (topic.status == "deleted") return CuriosityResult(false, "topic_deleted", "Тема удалена.") to null
+        if (topic.status == "stopped") return CuriosityResult(false, "topic_stopped", "Тема остановлена; новые проекты запрещены до явного возобновления.") to null
         if (question.isBlank() || hypothesis.isBlank() || successCriteria.isBlank()) {
             return CuriosityResult(false, "args_required", "Нужны вопрос, гипотеза и условия успеха.") to null
         }
@@ -664,14 +726,32 @@ class CuriosityService(
         if (pIdx < 0) return CuriosityResult(false, "project_not_found", "Проект не найден.") to null
         val p = state.projects[pIdx]
         if (p.status != "active") return CuriosityResult(false, "project_not_active", "Проект не активен (${p.status}).") to null
-        if (nextStep.isBlank()) return CuriosityResult(false, "step_required", "Не указан следующий шаг.") to null
         val topic = state.topics.firstOrNull { it.id == p.topicId }
-        if (topic != null) {
-            for (ref in dataRefs) for (term in topic.privateTerms) {
-                if (ref.contains(term, true) || command.contains(term, true)) {
-                    return CuriosityResult(false, "private_boundary", "Личная закрытая деталь не передаётся в лабораторию.") to null
-                }
+        if (topic == null || topic.status != "active") {
+            return CuriosityResult(false, "topic_inactive", "Тема проекта не активна (${topic?.status ?: "нет"}); новые попытки запрещены.") to null
+        }
+        if (nextStep.isBlank()) return CuriosityResult(false, "step_required", "Не указан следующий шаг.") to null
+        // Check every input path, not only dataRefs: empty dataRefs previously skipped command validation.
+        val privateInputs = listOf(command, nextStep, attemptKey) + dataRefs
+        if (privateInputs.any { textContainsBlocked(topic, it) }) {
+            return CuriosityResult(false, "private_boundary", "Личная закрытая деталь не передаётся в лабораторию.") to null
+        }
+        val existingAttempt = state.projects.flatMap { proj -> proj.attempts.map { proj to it } }.firstOrNull { it.second.attemptKey == attemptKey }
+        val existingJob = state.jobs.firstOrNull { it.attemptKey == attemptKey }
+        if (existingAttempt != null || existingJob != null) {
+            val ownerProject = existingAttempt?.first?.id ?: existingJob?.projectId
+            if (ownerProject != projectId) {
+                return CuriosityResult(false, "attempt_key_conflict", "Ключ попытки уже принадлежит другому проекту; перепривязка запрещена.") to null
             }
+            return CuriosityResult(true, "Попытка уже запланирована; повтор не создаёт дубль.") to existingAttempt?.second
+        }
+        val units = maxOf(1, (timeoutSec + 59) / 60 + cpu * 2)
+        if (limitUnits <= 0 || units > limitUnits) {
+            return CuriosityResult(false, "attempt_limit_exceeded", "Попытке нужно $units ед., но её лимит $limitUnits ед.; запуск отклонён до списания.") to null
+        }
+        val remainingBudget = state.config.budgetUnits - state.config.usedUnits
+        if (units > remainingBudget) {
+            return CuriosityResult(false, "budget_exceeded", "Общий бюджет не позволяет попытку: нужно $units ед., осталось $remainingBudget.") to null
         }
         val attemptId = id("att")
         val (submitRes, job) = submitLabJob(
@@ -691,7 +771,13 @@ class CuriosityService(
         )
         fresh.projects[fpIdx] = fp.copy(attempts = (fp.attempts + attempt).toMutableList(), nextStep = nextStep.trim(), updatedAt = now)
         val jIdx = fresh.jobs.indexOfFirst { it.id == job.id }
-        if (jIdx >= 0) fresh.jobs[jIdx] = fresh.jobs[jIdx].copy(projectId = projectId, attemptId = attemptId)
+        if (jIdx >= 0) {
+            val savedJob = fresh.jobs[jIdx]
+            if (savedJob.projectId.isNotBlank() && savedJob.projectId != projectId) {
+                return CuriosityResult(false, "attempt_key_conflict", "Задание уже привязано к другому проекту; перепривязка запрещена.") to null
+            }
+            fresh.jobs[jIdx] = savedJob.copy(projectId = projectId, attemptId = attemptId)
+        }
         addJournal(fresh, userId, fp.topicId, projectId, "check", "Попытка: ${attempt.step}. Сравнение и критерий определены до запуска.", attempt.id, now)
         save(userId, fresh, now)
         return CuriosityResult(true, message = "Попытка запланирована; задание ${job.id} в изолированной среде.") to attempt
@@ -907,9 +993,11 @@ class CuriosityService(
 
     private fun proposalHash(kind: String, title: String, targetVersion: String, baselineVersion: String, summary: String,
                              tests: List<String>, permissions: List<String>, rollbackPlan: String, artifactRef: String,
-                             improvements: List<String>, regressions: List<String>, limitations: List<String>, comparison: String): String =
+                             improvements: List<String>, regressions: List<String>, limitations: List<String>, comparison: String,
+                             testReportSha: String, artifactSha: String): String =
         hash(listOf(kind, title, targetVersion, baselineVersion, summary, tests.joinToString("|"), permissions.joinToString("|"),
-            rollbackPlan, artifactRef, improvements.joinToString("|"), regressions.joinToString("|"), limitations.joinToString("|"), comparison).joinToString("::"))
+            rollbackPlan, artifactRef, improvements.joinToString("|"), regressions.joinToString("|"), limitations.joinToString("|"), comparison,
+            testReportSha, artifactSha).joinToString("::"))
 
     fun compareBuilds(
         baselineLabel: String, candidateLabel: String,
@@ -921,9 +1009,15 @@ class CuriosityService(
         val deltas = linkedMapOf<String, Double>()
         val improvements = mutableListOf<String>()
         val regressions = mutableListOf<String>()
+        val missing = mutableListOf<String>()
         for (key in (baselineMetrics.keys + candidateMetrics.keys).sorted()) {
-            val b = baselineMetrics[key] ?: 0.0
-            val c = candidateMetrics[key] ?: 0.0
+            val b = baselineMetrics[key]
+            val c = candidateMetrics[key]
+            if (b == null || c == null) {
+                // Missing measurement is not zero; do not classify it as an improvement/regression.
+                missing += key
+                continue
+            }
             val d = c - b
             deltas[key] = d
             if (kotlin.math.abs(d) < 1e-9) continue
@@ -939,13 +1033,52 @@ class CuriosityService(
             }
             if (good) improvements += "$desc: $b → $c" else regressions += "$desc: $b → $c"
         }
+        val comparable = missing.isEmpty() && baselineMetrics.isNotEmpty() && candidateMetrics.isNotEmpty()
         val tradeoff = when {
+            !comparable -> "Сравнение невозможно: ${if (missing.isNotEmpty()) "отсутствуют метрики ${missing.joinToString(", ")}" else "нет измерений у одной из сборок"}; отсутствующие значения не считаются нулём."
             improvements.isNotEmpty() && regressions.isNotEmpty() -> "Есть компромисс: ${improvements.joinToString("; ")}; но ${regressions.joinToString("; ")}. Оба результата показаны владельцу; проверка на телефоне ещё предстоит."
-            improvements.isNotEmpty() -> "Улучшение: ${improvements.joinToString("; ")}; ограничения: ${if (baselineMetrics.isEmpty()) "нет данных" else "см. отчёт"}. Проверка на телефоне ещё предстоит."
+            improvements.isNotEmpty() -> "Улучшение: ${improvements.joinToString("; ")}; ограничения: см. отчёт. Проверка на телефоне ещё предстоит."
             regressions.isNotEmpty() -> "Ухудшение: ${regressions.joinToString("; ")}."
             else -> "Различий в метриках нет."
         }
-        return BuildComparison(baselineLabel, candidateLabel, deltas, improvements, regressions, tradeoff, phoneChecksPending = true)
+        return BuildComparison(baselineLabel, candidateLabel, deltas, improvements, regressions, tradeoff,
+            phoneChecksPending = true, missingMetrics = missing, comparable = comparable)
+    }
+
+    private fun fileSha256(file: File): String? = try {
+        if (!file.isFile || file.length() <= 0) null
+        else MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+    } catch (_: Throwable) { null }
+
+    private fun validateArtifact(kind: String, file: File): Pair<String?, String> {
+        if (!file.isFile) return null to "artifact_missing"
+        if (file.length() <= 0) return null to "artifact_empty"
+        if (kind == "module") {
+            if (!file.name.endsWith(".zip")) return null to "artifact_not_zip"
+            val ok = try {
+                ZipFile(file).use { zip ->
+                    val manifest = zip.getEntry("manifest.json") ?: return null to "artifact_manifest_missing"
+                    val dex = zip.getEntry("classes.dex") ?: return null to "artifact_dex_missing"
+                    zip.getInputStream(manifest).use { it.readBytes().isNotEmpty() } &&
+                        zip.getInputStream(dex).use { input ->
+                            val head = ByteArray(4); input.read(head); String(head, Charsets.US_ASCII).startsWith("dex")
+                        }
+                }
+            } catch (_: Throwable) { false }
+            if (!ok) return null to "artifact_invalid_module"
+        }
+        val sha = fileSha256(file) ?: return null to "artifact_unreadable"
+        return sha to ""
+    }
+
+    private fun validateTestReport(file: File): Pair<String?, String> {
+        if (!file.isFile) return null to "test_report_missing"
+        val raw = try { file.readText(Charsets.UTF_8) } catch (_: Throwable) { return null to "test_report_unreadable" }
+        val obj = try { Json.parseToJsonElement(raw).jsonObject } catch (_: Throwable) { return null to "test_report_invalid_json" }
+        val passed = obj["passed"]?.jsonPrimitive?.intOrNull
+        val failed = obj["failed"]?.jsonPrimitive?.intOrNull
+        if (passed == null || failed == null || passed <= 0 || failed != 0) return null to "test_results_not_passed"
+        return fileSha256(file) to ""
     }
 
     fun createProposal(
@@ -953,42 +1086,96 @@ class CuriosityService(
         changeSummary: String, tests: List<String>, improvements: List<String> = emptyList(),
         regressions: List<String> = emptyList(), limitations: List<String> = emptyList(),
         permissions: List<String> = emptyList(), rollbackPlan: String, artifactRef: String,
-        sourceRef: String = "", comparison: BuildComparison? = null, now: Long = now(),
+        sourceRef: String = "", comparison: BuildComparison? = null, testReportPath: String = "", now: Long = now(),
     ): Pair<CuriosityResult, UpdateProposal?> {
         if (kind !in setOf("module", "core")) return CuriosityResult(false, "bad_kind", "Тип обновления: module или core.") to null
-        if (title.isBlank() || changeSummary.isBlank() || tests.isEmpty() || rollbackPlan.isBlank() || artifactRef.isBlank()) {
-            return CuriosityResult(false, "args_required", "Нужны описание, тесты, план возврата и ссылка на артефакт.") to null
+        if (title.isBlank() || changeSummary.isBlank() || tests.isEmpty() || rollbackPlan.isBlank() || artifactRef.isBlank() || testReportPath.isBlank()) {
+            return CuriosityResult(false, "args_required", "Нужны описание, тесты, протокол тестов, план возврата и файл артефакта.") to null
         }
+        val artifactFile = File(artifactRef.trim())
+        val (artifactSha, artifactError) = validateArtifact(kind, artifactFile)
+        if (artifactSha == null) return CuriosityResult(false, artifactError, "Файл артефакта отсутствует или не соответствует составу сборки.") to null
+        val reportFile = File(testReportPath.trim())
+        val (reportSha, reportError) = validateTestReport(reportFile)
+        if (reportSha == null) return CuriosityResult(false, reportError, "Нет реального протокола успешных тестов (JSON с passed>0 и failed=0).") to null
+        val composition = if (artifactFile.name.endsWith(".zip")) {
+            runCatching { ZipFile(artifactFile).use { z -> z.entries().toList().map { it.name } } }.getOrDefault(emptyList())
+        } else listOf("file:${artifactFile.name}:${artifactFile.length()}")
         val state = store.load(userId)
-        val comparisonJson = comparison?.let { "${it.baselineLabel} -> ${it.candidateLabel}; ${it.tradeoff}" }.orEmpty()
-        val h = proposalHash(kind, title, targetVersion, baselineVersion, changeSummary, tests, permissions, rollbackPlan, artifactRef, improvements, regressions, limitations, comparisonJson)
+        val comparisonJson = comparison?.let { "${it.baselineLabel} -> ${it.candidateLabel}; ${it.tradeoff}; comparable=${it.comparable}; missing=${it.missingMetrics.joinToString(",")}" }.orEmpty()
+        val h = proposalHash(kind, title.trim(), targetVersion.trim(), baselineVersion.trim(), changeSummary.trim(), tests, permissions,
+            rollbackPlan.trim(), artifactRef.trim(), improvements, regressions, limitations, comparisonJson, reportSha, artifactSha)
         val proposal = UpdateProposal(
             id = id("prp"), userId = userId, kind = kind, title = title.trim(), targetVersion = targetVersion.trim(),
             baselineVersion = baselineVersion.trim(), changeSummary = changeSummary.trim(), tests = tests,
             improvements = improvements, regressions = regressions, limitations = limitations,
             permissions = permissions, rollbackPlan = rollbackPlan.trim(), artifactRef = artifactRef.trim(),
-            sourceRef = sourceRef, comparisonJson = comparisonJson, contentHash = h, status = "ready_for_owner",
-            createdAt = now, updatedAt = now,
+            sourceRef = sourceRef, comparisonJson = comparisonJson, testReportPath = testReportPath.trim(),
+            testReportSha256 = reportSha, artifactSha256 = artifactSha, artifactComposition = composition,
+            contentHash = h, status = "ready_for_owner", createdAt = now, updatedAt = now,
         )
         state.proposals += proposal
         addJournal(state, userId, "", "", "idea", "Подготовлено предложение обновления (${kind}): ${proposal.title}. Только для проверки владельцем; лаборатория не устанавливает.", proposal.id, now)
         save(userId, state, now)
-        return CuriosityResult(true, message = "Предложение готово к решению владельца: ${proposal.title}; установка не выполнялась.") to proposal
+        return CuriosityResult(true, message = "Предложение готово к просмотру владельцем: ${proposal.title}; проверены файл и протокол тестов, установка не выполнялась.") to proposal
     }
 
-    fun proposals(userId: String): List<UpdateProposal> = store.load(userId).proposals
+    private fun liveFilesMatch(p: UpdateProposal): Boolean {
+        val artifactSha = fileSha256(File(p.artifactRef)) ?: return false
+        if (artifactSha != p.artifactSha256) return false
+        val reportSha = fileSha256(File(p.testReportPath)) ?: return false
+        return reportSha == p.testReportSha256
+    }
+
+    private fun revokeIfChanged(state: CuriosityState, idx: Int, now: Long): Boolean {
+        val p = state.proposals[idx]
+        if (p.status in setOf("ready_for_owner", "rejected", "changes_requested")) return false
+        if (liveFilesMatch(p)) return false
+        state.proposals[idx] = p.copy(status = "changes_requested", ownerApprovedHash = "", viewedContentHash = "", revision = p.revision + 1, updatedAt = now)
+        return true
+    }
+
+    fun proposals(userId: String): List<UpdateProposal> {
+        val state = store.load(userId)
+        var changed = false
+        for (i in state.proposals.indices) if (revokeIfChanged(state, i, now())) changed = true
+        if (changed) save(userId, state, now())
+        return state.proposals
+    }
+
+    fun verifyProposal(userId: String, proposalId: String, now: Long = now()): CuriosityResult {
+        val state = store.load(userId)
+        val idx = state.proposals.indexOfFirst { it.id == proposalId }
+        if (idx < 0) return CuriosityResult(false, "not_found", "Предложение не найдено.")
+        val p = state.proposals[idx]
+        if (!liveFilesMatch(p)) {
+            val revoked = revokeIfChanged(state, idx, now)
+            if (revoked) save(userId, state, now)
+            return CuriosityResult(false, "artifact_changed",
+                "Файл артефакта или протокол тестов изменён/отсутствует по прежнему пути; согласие отозвано, требуется новое предложение.")
+        }
+        return CuriosityResult(true, "Артефакт ${p.artifactSha256.take(12)} и протокол тестов ${p.testReportSha256.take(12)} соответствуют сохранённому составу (${p.artifactComposition.joinToString(", ")}).")
+    }
 
     fun ownerDecision(userId: String, proposalId: String, decision: String, expectedContentHash: String = "", now: Long = now()): CuriosityResult {
         val state = store.load(userId)
         val idx = state.proposals.indexOfFirst { it.id == proposalId }
         if (idx < 0) return CuriosityResult(false, "not_found", "Предложение не найдено.")
         val p = state.proposals[idx]
-        if (p.status in setOf("rejected", "changes_requested")) return CuriosityResult(false, "already_closed", "Решение по предложению уже принято; для новой попытки нужно новое предложение.")
+        if (p.status in setOf("rejected", "changes_requested")) return CuriosityResult(false, "already_closed", "Решение по предложению уже принято или требуется новое предложение.")
+        if (!liveFilesMatch(p)) {
+            val revoked = revokeIfChanged(state, idx, now)
+            if (revoked) save(userId, state, now)
+            return CuriosityResult(false, "artifact_changed", "Файл артефакта или протокол тестов изменён/отсутствует по прежнему пути; согласие отозвано.")
+        }
         val updated = when (decision.lowercase()) {
-            "view", "покажи" -> p.copy(status = "viewed", updatedAt = now)
+            "view", "покажи" -> p.copy(status = "viewed", viewedContentHash = p.contentHash, updatedAt = now)
             "revise", "доработай" -> p.copy(status = "changes_requested", updatedAt = now)
             "reject", "отклоняю" -> p.copy(status = "rejected", ownerApprovedHash = "", updatedAt = now)
             "approve", "установить_согласовано" -> {
+                if (p.status != "viewed" || p.viewedContentHash != p.contentHash) {
+                    return CuriosityResult(false, "not_viewed", "Сначала покажите точный состав предложения владельцу; согласие без просмотра не принимается.")
+                }
                 if (expectedContentHash.isBlank() || expectedContentHash != p.contentHash) {
                     return CuriosityResult(false, "hash_mismatch", "Согласие относится только к точной показанной версии; код/состав изменились, покажите заново.")
                 }
@@ -1000,8 +1187,8 @@ class CuriosityService(
         addJournal(state, userId, "", "", "conclusion", "Решение владельца по предложению «${p.title}»: ${updated.status}. Лаборатория не публикует и не устанавливает обновления.", proposalId, now)
         save(userId, state, now)
         val msg = when (updated.status) {
-            "approved_not_installed" -> "Согласие на установку точной версии ${p.targetVersion} (${p.contentHash.take(12)}) записано только для этой версии. Установка выполняется владельцем штатным способом; лаборатория ничего не устанавливает."
-            "viewed" -> "Материалы открыты; просмотр не разрешает установку."
+            "approved_not_installed" -> "Согласие на установку точной версии ${p.targetVersion} (${p.contentHash.take(12)}) записано только для этой версии; артефакт ${p.artifactSha256.take(12)} и тесты ${p.testReportSha256.take(12)} проверены. Установка выполняется владельцем штатным способом; лаборатория ничего не устанавливает."
+            "viewed" -> "Материалы открыты: артефакт ${p.artifactRef} (${p.artifactComposition.joinToString(", ")}), протокол тестов ${p.testReportPath}, права ${p.permissions.ifEmpty { listOf("без дополнительных") }}, план возврата: ${p.rollbackPlan}. Просмотр не разрешает установку."
             "changes_requested" -> "Отправлено на доработку; изменённый вариант нужно показать заново."
             "rejected" -> "Предложение отклонено; рабочая версия не менялась."
             else -> "Решение записано."
@@ -1009,27 +1196,43 @@ class CuriosityService(
         return CuriosityResult(true, message = msg)
     }
 
-    fun modifyProposal(userId: String, proposalId: String, changeSummary: String?, tests: List<String>? = null, artifactRef: String? = null, now: Long = now()): CuriosityResult {
+    fun modifyProposal(
+        userId: String, proposalId: String, changeSummary: String?, tests: List<String>? = null,
+        artifactRef: String? = null, testReportPath: String? = null, now: Long = now(),
+    ): CuriosityResult {
         val state = store.load(userId)
         val idx = state.proposals.indexOfFirst { it.id == proposalId }
         if (idx < 0) return CuriosityResult(false, "not_found", "Предложение не найдено.")
         val old = state.proposals[idx]
-        if (old.status == "approved_not_installed") {
-            // Any change after approval invalidates the owner's consent for the previous exact version.
-        }
         val newSummary = changeSummary?.trim()?.takeIf { it.isNotBlank() } ?: old.changeSummary
         val newTests = tests ?: old.tests
         val newArtifact = artifactRef?.trim()?.takeIf { it.isNotBlank() } ?: old.artifactRef
-        val h = proposalHash(old.kind, old.title, old.targetVersion, old.baselineVersion, newSummary, newTests, old.permissions, old.rollbackPlan, newArtifact, old.improvements, old.regressions, old.limitations, old.comparisonJson)
-        val updated = old.copy(changeSummary = newSummary, tests = newTests, artifactRef = newArtifact, contentHash = h,
-            status = "ready_for_owner", ownerApprovedHash = "", revision = old.revision + 1, updatedAt = now)
+        val newReport = testReportPath?.trim()?.takeIf { it.isNotBlank() } ?: old.testReportPath
+        val artifactFile = File(newArtifact)
+        val (artifactSha, artifactError) = validateArtifact(old.kind, artifactFile)
+        if (artifactSha == null) return CuriosityResult(false, artifactError, "Файл артефакта отсутствует или не соответствует составу сборки.")
+        val reportFile = File(newReport)
+        val (reportSha, reportError) = validateTestReport(reportFile)
+        if (reportSha == null) return CuriosityResult(false, reportError, "Нет реального протокола успешных тестов.")
+        val composition = if (artifactFile.name.endsWith(".zip")) {
+            runCatching { ZipFile(artifactFile).use { z -> z.entries().toList().map { it.name } } }.getOrDefault(emptyList())
+        } else listOf("file:${artifactFile.name}:${artifactFile.length()}")
+        val h = proposalHash(old.kind, old.title, old.targetVersion, old.baselineVersion, newSummary, newTests, old.permissions,
+            old.rollbackPlan, newArtifact, old.improvements, old.regressions, old.limitations, old.comparisonJson, reportSha, artifactSha)
+        val updated = old.copy(
+            changeSummary = newSummary, tests = newTests, artifactRef = newArtifact, testReportPath = newReport,
+            testReportSha256 = reportSha, artifactSha256 = artifactSha, artifactComposition = composition,
+            contentHash = h, status = "ready_for_owner", ownerApprovedHash = "", viewedContentHash = "",
+            revision = old.revision + 1, updatedAt = now,
+        )
         state.proposals[idx] = updated
         save(userId, state, now)
-        return CuriosityResult(true, message = "Предложение изменено (ревизия ${updated.revision}); прежнее согласие сброшено, требуется новое решение владельца.")
+        return CuriosityResult(true, message = "Предложение изменено (ревизия ${updated.revision}); файлы и тесты проверены заново, прежнее согласие и просмотр сброшены, требуется новое решение владельца.")
     }
 
     fun installByLab(userId: String, proposalId: String): CuriosityResult {
         // The laboratory has no installation/publishing path by design.
+        verifyProposal(userId, proposalId)
         return CuriosityResult(false, "owner_manual_install_required", "Лаборатория не публикует и не устанавливает обновления; решение и установка принадлежат владельцу штатным способом.")
     }
 
