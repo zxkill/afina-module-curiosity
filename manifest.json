@@ -1,0 +1,255 @@
+{
+  "manifestVersion": 1,
+  "apiVersion": 1,
+  "id": "curiosity",
+  "name": "Любознательность",
+  "version": "0.1.0",
+  "minServerVersion": "0.7.31",
+  "author": "Afina Core",
+  "description": "Собственные интересы Афины, источники, изолированные исследования, долгосрочные проекты, дневник и предложения обновлений только для решения владельца.",
+  "type": "dex",
+  "category": "curiosity",
+  "official": true,
+  "sdkVersion": 1,
+  "entryPoint": "dev.afina.modules.curiosity.EntryPoint",
+  "defaultEnabled": false,
+  "requiresUser": true,
+  "permissions": [
+    "curiosity.personal.read",
+    "curiosity.personal.write",
+    "curiosity.personal.delete"
+  ],
+  "tools": [
+    {
+      "name": "curiosity_topics",
+      "title": "Интересы и темы",
+      "description": "Создать собственный или связанный вопрос с объяснением происхождения, показать темы и применить реакцию владельца: позже, неинтересно, больше не рассказывать, прекратить исследование, забыть, явно возобновить. Равнодушие, запрет рассказов, остановка и удаление различаются.",
+      "timeoutMs": 8000,
+      "permissions": ["curiosity.personal.write"],
+      "confirmation": "never",
+      "args": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["create", "list", "feedback", "origin"]},
+          "title": {"type": "string"},
+          "content": {"type": "string"},
+          "topicId": {"type": "string"},
+          "id": {"type": "string"},
+          "originType": {"type": "string", "enum": ["free_choice", "adjacent", "owner_open_question", "error", "conversation"]},
+          "originNote": {"type": "string"},
+          "sourceRef": {"type": "string"},
+          "feedback": {"type": "string"},
+          "deferUntil": {"type": "string"},
+          "reason": {"type": "string"},
+          "explicitOwnerRequest": {"type": "boolean"}
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "curiosity_sources",
+      "title": "Источники и облачная граница",
+      "description": "Добавить оригинал, пересказ или противоречащую публикацию с датами и ссылкой; открыть оригинал, не считая пересказы отдельными первоисточниками; задать закрытую деталь, получить безопасный облачный запрос и вывод; отозвать зависимые материалы при исключении памяти.",
+      "timeoutMs": 8000,
+      "permissions": ["curiosity.personal.read", "curiosity.personal.write"],
+      "confirmation": "never",
+      "args": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["add", "list", "open", "boundary", "cloud_query", "cloud_digest", "memory_exclusion"]},
+          "topicId": {"type": "string"},
+          "type": {"type": "string"},
+          "title": {"type": "string"},
+          "content": {"type": "string"},
+          "url": {"type": "string"},
+          "origin": {"type": "string"},
+          "author": {"type": "string"},
+          "publishedAt": {"type": "string"},
+          "retrievedAt": {"type": "string"},
+          "retellsSourceId": {"type": "string"},
+          "contradictsSourceId": {"type": "string"},
+          "note": {"type": "string"},
+          "sourceRef": {"type": "string"},
+          "sourceId": {"type": "string"},
+          "id": {"type": "string"},
+          "term": {"type": "string"},
+          "text": {"type": "string"},
+          "query": {"type": "string"},
+          "intent": {"type": "string"}
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "curiosity_lab",
+      "title": "Изолированная лаборатория",
+      "description": "Настроить выделенные лимиты и подключённого исполнителя, отправить синтетическое задание только в изолированное рабочее место без сети и рабочих каталогов, запускать, завершать, отменять задания, учитывать потерю связи, перезапуск, лимит расходов и полную остановку. Автономный фон не включается; реальные ресурсы не выделяются.",
+      "timeoutMs": 10000,
+      "permissions": ["curiosity.personal.write"],
+      "confirmation": "never",
+      "args": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["configure", "submit", "start", "complete", "cancel", "lose_connection", "reconnect", "stop_all", "status"]},
+          "researchEnabled": {"type": "boolean"},
+          "executorConnected": {"type": "boolean"},
+          "allowedCpu": {"type": "integer"},
+          "allowedMemoryMb": {"type": "integer"},
+          "allowedTimeoutSec": {"type": "integer"},
+          "allowedDiskMb": {"type": "integer"},
+          "budgetUnits": {"type": "integer"},
+          "projectId": {"type": "string"},
+          "attemptId": {"type": "string"},
+          "attemptKey": {"type": "string"},
+          "command": {"type": "string"},
+          "cpu": {"type": "integer"},
+          "memoryMb": {"type": "integer"},
+          "timeoutSec": {"type": "integer"},
+          "diskMb": {"type": "integer"},
+          "inputData": {"type": "string"},
+          "networkAccess": {"type": "boolean"},
+          "hostPathAccess": {"type": "boolean"},
+          "jobId": {"type": "string"},
+          "id": {"type": "string"},
+          "outcome": {"type": "string", "enum": ["success", "falsified", "insufficient_data", "execution_failure"]},
+          "output": {"type": "string"}
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "curiosity_project",
+      "title": "Долгосрочные проекты",
+      "description": "Создать проект с вопросом, мотивом, гипотезой, критериями успеха и остановки; вести попытки в лаборатории, различать успех, опровержение, недостаток данных, сбой и неизвестный результат; пересматривать гипотезу с сохранением прошлых версий, приостанавливать и возобновлять с последней подтверждённой попытки, объяснять смену позиции, предлагать обновление только при новых данных и показывать активные проекты и расход бюджета.",
+      "timeoutMs": 10000,
+      "permissions": ["curiosity.personal.write"],
+      "confirmation": "never",
+      "args": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["create", "list", "start_attempt", "record", "pause", "resume", "stop", "complete", "explain", "share"]},
+          "topicId": {"type": "string"},
+          "projectId": {"type": "string"},
+          "question": {"type": "string"},
+          "motivation": {"type": "string"},
+          "hypothesis": {"type": "string"},
+          "successCriteria": {"type": "string"},
+          "stopCondition": {"type": "string"},
+          "owner": {"type": "string"},
+          "step": {"type": "string"},
+          "nextStep": {"type": "string"},
+          "dataRefs": {"type": "string"},
+          "limitUnits": {"type": "integer"},
+          "command": {"type": "string"},
+          "cpu": {"type": "integer"},
+          "memoryMb": {"type": "integer"},
+          "timeoutSec": {"type": "integer"},
+          "diskMb": {"type": "integer"},
+          "attemptKey": {"type": "string"},
+          "attemptId": {"type": "string"},
+          "outcome": {"type": "string"},
+          "observation": {"type": "string"},
+          "output": {"type": "string"},
+          "newHypothesis": {"type": "string"},
+          "newSuccessCriteria": {"type": "string"},
+          "reason": {"type": "string"},
+          "resumeCondition": {"type": "string"},
+          "conclusion": {"type": "string"},
+          "status": {"type": "string"}
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "curiosity_journal",
+      "title": "Дневник исследований",
+      "description": "Показать значимые записи исследования по теме или проекту: смену гипотезы, проверки, результаты, остановку. Личные темы не попадают в рассказ при запрете рассказывать.",
+      "timeoutMs": 6000,
+      "permissions": ["curiosity.personal.read"],
+      "confirmation": "never",
+      "args": {
+        "type": "object",
+        "properties": {
+          "topicId": {"type": "string"},
+          "projectId": {"type": "string"}
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "curiosity_update",
+      "title": "Сравнение сборок и предложения",
+      "description": "Сравнить исходную и изменённую сборки на одних метриках с явными компромиссами и пометкой о предстоящей проверке на телефоне; подготовить предложение модуля или копии Core с тестами, правами и планом возврата; записать решение владельца только для точной версии, сбрасывать согласие при изменении и никогда не устанавливать и не публиковать обновление из лаборатории.",
+      "timeoutMs": 10000,
+      "permissions": ["curiosity.personal.read", "curiosity.personal.write"],
+      "confirmation": "never",
+      "args": {
+        "type": "object",
+        "properties": {
+          "action": {"type": "string", "enum": ["list", "compare", "propose", "decision", "modify", "install"]},
+          "baselineLabel": {"type": "string"},
+          "candidateLabel": {"type": "string"},
+          "baselineMetrics": {"type": "string"},
+          "candidateMetrics": {"type": "string"},
+          "kind": {"type": "string", "enum": ["module", "core"]},
+          "title": {"type": "string"},
+          "content": {"type": "string"},
+          "targetVersion": {"type": "string"},
+          "baselineVersion": {"type": "string"},
+          "changeSummary": {"type": "string"},
+          "tests": {"type": "string"},
+          "improvements": {"type": "string"},
+          "regressions": {"type": "string"},
+          "limitations": {"type": "string"},
+          "permissions": {"type": "string"},
+          "rollbackPlan": {"type": "string"},
+          "artifactRef": {"type": "string"},
+          "sourceRef": {"type": "string"},
+          "proposalId": {"type": "string"},
+          "decision": {"type": "string", "enum": ["view", "revise", "reject", "approve"]},
+          "expectedContentHash": {"type": "string"}
+        },
+        "required": []
+      }
+    }
+  ],
+  "intents": {
+    "curiosity.now": "curiosity_project",
+    "curiosity.topics": "curiosity_topics",
+    "curiosity.journal": "curiosity_journal",
+    "curiosity.updates": "curiosity_update"
+  },
+  "widgets": [
+    {
+      "id": "curiosity.projects",
+      "name": "Исследования",
+      "description": "Активные проекты, гипотезы и расход бюджета",
+      "sizes": ["small", "medium", "large"],
+      "defaultSize": "medium",
+      "refreshSec": 900,
+      "tool": "curiosity_project"
+    }
+  ],
+  "triggers": [
+    {
+      "intent": "curiosity.now",
+      "phrases": ["чем ты сейчас занимаешься", "что ты исследуешь", "твои исследования"],
+      "params": {"action": "list"}
+    },
+    {
+      "intent": "curiosity.topics",
+      "phrases": ["какие у тебя интересы", "твои темы"],
+      "params": {"action": "list"}
+    },
+    {
+      "intent": "curiosity.journal",
+      "phrases": ["дневник исследований"],
+      "params": {}
+    },
+    {
+      "intent": "curiosity.updates",
+      "phrases": ["предложения обновлений"],
+      "params": {"action": "list"}
+    }
+  ]
+}
