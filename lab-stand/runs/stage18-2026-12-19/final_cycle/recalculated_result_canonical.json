@@ -1,0 +1,98 @@
+{
+  "evidence": {
+    "applicability": "synthetic only",
+    "comparisons": [
+      {
+        "baseline": 0.5347593582887701,
+        "better": "lower",
+        "candidate": 0.5294117647058824,
+        "metric": "fpr"
+      },
+      {
+        "baseline": 20.0,
+        "better": "lower",
+        "candidate": 28.0,
+        "metric": "lat"
+      }
+    ],
+    "counterexamples": [
+      "tp=0 guard"
+    ],
+    "criterion": {
+      "all_of": [
+        {
+          "factor": 0.85,
+          "metric": "fpr_c",
+          "offset": 0,
+          "op": "<=",
+          "other_metric": "fpr_b"
+        },
+        {
+          "factor": 1.2,
+          "metric": "lat_c",
+          "offset": 0,
+          "op": "<=",
+          "other_metric": "lat_b"
+        }
+      ],
+      "failure_outcome": "falsified",
+      "success_outcome": "success"
+    },
+    "hypothesis_check": "FPR drop >=15% and latency rise <=20%",
+    "label_independence": false,
+    "measurement_protocol": {
+      "feature": "reverb flag",
+      "label": "speech end truth",
+      "latency_imputed_on": "fn",
+      "latency_measured_on": "tp",
+      "latency_measured_unit": "ms",
+      "latency_metric_basis": "detected_only",
+      "split": "same synthetic set"
+    },
+    "metric_definitions": {
+      "fpr": "fp/neg fraction",
+      "lat": "mean tp latency ms",
+      "rec": "tp/pos fraction"
+    },
+    "tradeoffs": [
+      "recall may fall"
+    ],
+    "units": {
+      "fpr": "fraction",
+      "lat": "ms",
+      "rec": "fraction"
+    },
+    "variants": {
+      "b": {
+        "fn": 127,
+        "fp": 100,
+        "li": 127,
+        "lm": 86,
+        "neg": 187,
+        "pos": 213,
+        "tn": 87,
+        "tp": 86
+      },
+      "c": {
+        "fn": 123,
+        "fp": 99,
+        "li": 123,
+        "lm": 90,
+        "neg": 187,
+        "pos": 213,
+        "tn": 88,
+        "tp": 90
+      }
+    }
+  },
+  "metrics": {
+    "fpr_b": 0.5347593582887701,
+    "fpr_c": 0.5294117647058824,
+    "lat_b": 20.0,
+    "lat_c": 28.0,
+    "rec_b": 0.40375586854460094,
+    "rec_c": 0.4225352112676056
+  },
+  "observation": "paired dry vs reverb threshold test",
+  "outcome": "falsified"
+}

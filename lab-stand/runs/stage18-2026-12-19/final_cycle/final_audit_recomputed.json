@@ -1,0 +1,87 @@
+{
+  "evidence_present": true,
+  "can_confirm": false,
+  "publishable": true,
+  "recommended_decision": "revise_hypothesis",
+  "tradeoff_detected": true,
+  "criterion_passed": false,
+  "criterion_failures": [
+    "fpr_c <= fpr_b (0.5294117647058824 vs 0.45454545454545453)",
+    "lat_c <= lat_b (28.0 vs 24.0)"
+  ],
+  "worsened_comparisons": [
+    "lat: 20.0 → 28.0 (хуже)"
+  ],
+  "units": {
+    "fpr": "fraction",
+    "lat": "ms",
+    "rec": "fraction"
+  },
+  "blockers": [
+    "criterion_failed:fpr_c <= fpr_b",
+    "criterion_failed:lat_c <= lat_b",
+    "tradeoff_improvement_with_regression",
+    "outcome_not_success:falsified"
+  ],
+  "data_blockers": [],
+  "notes": [
+    "Вариант b: средняя задержка измерена только по 86 обнаруженным tp; 127 пропущенных fn в неё не входят (учтены отдельно).",
+    "Вариант c: средняя задержка измерена только по 90 обнаруженным tp; 123 пропущенных fn в неё не входят (учтены отдельно).",
+    "Одна метрика улучшилась, другая ухудшилась: это компромисс, а не чистое подтверждение."
+  ],
+  "missing_evidence": [],
+  "metrics": {
+    "fpr_b": 0.5347593582887701,
+    "fpr_c": 0.5294117647058824,
+    "lat_b": 20.0,
+    "lat_c": 28.0,
+    "rec_b": 0.40375586854460094,
+    "rec_c": 0.4225352112676056
+  },
+  "verified_metrics": {
+    "fpr_b": 0.5347593582887701,
+    "fpr_c": 0.5294117647058824,
+    "lat_b": 20.0,
+    "lat_c": 28.0,
+    "rec_b": 0.40375586854460094,
+    "rec_c": 0.4225352112676056
+  },
+  "derived": {
+    "recall_b": 0.40375586854460094,
+    "precision_b": 0.46236559139784944,
+    "false_positive_rate_b": 0.5347593582887701,
+    "accuracy_b": 0.4325,
+    "specificity_b": 0.46524064171123,
+    "false_negative_rate_b": 0.596244131455399,
+    "recall_c": 0.4225352112676056,
+    "precision_c": 0.47619047619047616,
+    "false_positive_rate_c": 0.5294117647058824,
+    "accuracy_c": 0.445,
+    "specificity_c": 0.47058823529411764,
+    "false_negative_rate_c": 0.5774647887323944
+  },
+  "missed_events": {
+    "b": 127.0,
+    "c": 123.0
+  },
+  "imputed_latency": {
+    "b": 127.0,
+    "c": 123.0
+  },
+  "metric_checks": {
+    "fpr_b": "variant=b;verified=0.5347593582887701",
+    "fpr_c": "variant=c;verified=0.5294117647058824",
+    "rec_b": "variant=b;verified=0.40375586854460094",
+    "rec_c": "variant=c;verified=0.4225352112676056"
+  },
+  "latency_checks": {
+    "b": "measured_n=86;imputed_n=127;positives=213;tp=86;fn=127;basis=detected_only",
+    "c": "measured_n=90;imputed_n=123;positives=213;tp=90;fn=123;basis=detected_only"
+  },
+  "tradeoffs": [
+    "recall may fall",
+    "fpr улучшилась: 0.5347593582887701 → 0.5294117647058824",
+    "lat ухудшилась: 20.0 → 28.0"
+  ],
+  "label_independent_of_feature": false
+}

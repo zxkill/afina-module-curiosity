@@ -1,0 +1,21 @@
+{
+  "cpu": 1,
+  "diskMb": 32,
+  "elapsedSec": 0.468,
+  "finishedAt": 1797670675839,
+  "input": "exp_input_0b8e26f7fcde401b.json",
+  "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "isolation": "docker",
+  "jobId": "job_cf655ea8c69e46db",
+  "limitUnits": 20,
+  "memoryMb": 256,
+  "outcome": "falsified",
+  "requestFingerprint": "d6420af6203a755613a519f8508eaf86bc49ba444a95fc126b914ae43d8cdb60",
+  "reservedUnits": 3,
+  "script": "exp_0b8e26f7fcde401b.py",
+  "scriptSha256": "b4ad731a59e710c9a70d216d24ba9c3063e34ad2483879f7cff3b799461efcdf",
+  "startedAt": 1797670675358,
+  "status": "done",
+  "timeoutSec": 30,
+  "workspace": "isolated/job_cf655ea8c69e46db"
+}

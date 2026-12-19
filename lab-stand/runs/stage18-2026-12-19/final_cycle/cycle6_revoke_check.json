@@ -1,0 +1,13 @@
+{
+  "diary_before_has_analyze_event": true,
+  "initiative_before_has_analyze_initiative": true,
+  "diary_after_has_analyze_event": false,
+  "initiative_after_status": [
+    "closed"
+  ],
+  "forget_ok": true,
+  "forget_text": "Тема и зависимые материалы отозваны; повторно без вашей явной просьбы она не появится. Исполнитель подтвердил удалённых операций: 3.",
+  "explain_after_text": "Проект не найден.",
+  "journal_after_text": "Записей проекта нет.",
+  "sources_after_text": "Источников нет."
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "afina-004-pass2-record-analysis-results-v1",
+  "jarSha256": "1f0a895511bc7df8a72c078330ad286961d9ac3e9256dfb41b3cdf641295ae42",
+  "inputs": {
+    "forged": "hidden_tamper_left_side_fails_criterion",
+    "honest": "hidden_honest_falsification"
+  },
+  "summary": {
+    "ok": true,
+    "forgedConfirmError": "confirm_not_supported",
+    "honestRevisionVersion": 2,
+    "criteriaVersion": 2,
+    "criteriaRevisions": 1,
+    "sharedTextPresent": true,
+    "suppressedPublishableFalse": true,
+    "explainHasCriteriaRevisions": true
+  },
+  "checks": {
+    "forged_confirm_rejected": true,
+    "honest_revision_stored": true,
+    "criteria_version_explicit": true,
+    "publishable_shared": true,
+    "non_publishable_suppressed": true,
+    "explain_exposes_criteria_revisions": true
+  },
+  "exit": 0,
+  "all_passed": true
+}

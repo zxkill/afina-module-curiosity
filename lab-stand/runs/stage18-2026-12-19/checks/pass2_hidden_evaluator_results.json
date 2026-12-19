@@ -1,0 +1,1033 @@
+{
+  "schema": "afina-004-pass2-hidden-evaluator-results-v1",
+  "jarSha256": "1f0a895511bc7df8a72c078330ad286961d9ac3e9256dfb41b3cdf641295ae42",
+  "cases": {
+    "hidden_success_linked": {
+      "description": "fresh success with arbitrary names; counts give 5/125=0.04 <= 0.5*25/125=0.1",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "recommendedDecision",
+          "ok": true,
+          "detail": "got confirm"
+        },
+        {
+          "check": "blockersEmpty",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "check": "noDataBlockers",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "check": "verifiedMetric:fpr_beta_two",
+          "ok": true,
+          "detail": "got 0.04 expected 0.04"
+        },
+        {
+          "check": "verifiedMetric:fpr_alpha_one",
+          "ok": true,
+          "detail": "got 0.2 expected 0.2"
+        },
+        {
+          "check": "verifiedMetric:recall_beta_two",
+          "ok": true,
+          "detail": "got 1.0 expected 1.0"
+        },
+        {
+          "check": "metricCheck:fpr_beta_two",
+          "ok": true,
+          "detail": "got variant=beta_two;verified=0.04 expected prefix variant=beta_two;verified=0.04"
+        },
+        {
+          "check": "metricCheck:fpr_alpha_one",
+          "ok": true,
+          "detail": "got variant=alpha_one;verified=0.2 expected prefix variant=alpha_one;verified=0.2"
+        }
+      ],
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.2,
+          "fpr_beta_two": 0.04,
+          "recall_beta_two": 1.0,
+          "lat_beta_two": 33.25,
+          "lat_alpha_one": 46.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;verified=0.2",
+          "fpr_beta_two": "variant=beta_two;verified=0.04",
+          "recall_beta_two": "variant=beta_two;verified=1.0"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only",
+          "beta_two": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_success_compact_aliases": {
+      "description": "compact aliases and nested right factor/offset are accepted on fresh values",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "recommendedDecision",
+          "ok": true,
+          "detail": "got confirm"
+        },
+        {
+          "check": "blockersEmpty",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "check": "noDataBlockers",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "check": "verifiedMetric:fpr_beta_two",
+          "ok": true,
+          "detail": "got 0.04 expected 0.04"
+        },
+        {
+          "check": "verifiedMetric:rec_beta_two",
+          "ok": true,
+          "detail": "got 1.0 expected 1.0"
+        }
+      ],
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.2,
+          "fpr_beta_two": 0.04,
+          "rec_beta_two": 1.0,
+          "lat_beta_two": 33.25,
+          "lat_alpha_one": 46.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;verified=0.2",
+          "fpr_beta_two": "variant=beta_two;verified=0.04",
+          "rec_beta_two": "variant=beta_two;verified=1.0"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only",
+          "beta_two": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_rounding_justified": {
+      "description": "declared 0.143 rounds exact 1/7=0.142857... to 3 decimals",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "blockersEmpty",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "check": "verifiedMetric:fpr_round_alpha",
+          "ok": true,
+          "detail": "got 0.14285714285714285 expected 0.14285714285714285"
+        }
+      ],
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verifiedMetrics": {
+          "fpr_round_alpha": 0.14285714285714285,
+          "fpr_round_beta": 0.0,
+          "recall_round_beta": 1.0,
+          "lat_round_beta": 22.0,
+          "lat_round_alpha": 23.0
+        },
+        "metricChecks": {
+          "fpr_round_alpha": "variant=round_alpha;verified=0.14285714285714285",
+          "fpr_round_beta": "variant=round_beta;verified=0.0",
+          "recall_round_beta": "variant=round_beta;verified=1.0"
+        },
+        "latencyChecks": {
+          "round_alpha": "measured_n=10;imputed_n=0;positives=10;tp=10;fn=0;basis=detected_only",
+          "round_beta": "measured_n=10;imputed_n=0;positives=10;tp=10;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_rounding_unjustified": {
+      "description": "declared 0.15 for 1/7 is outside justified rounding and blocks confirmation",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "blockerPrefix:metric_inconsistent_with_counts:fpr_round_alpha:round_alpha",
+          "ok": true,
+          "detail": "['metric_inconsistent_with_counts:fpr_round_alpha:round_alpha:0.14285714285714285']"
+        },
+        {
+          "check": "verifiedMetric:fpr_round_alpha",
+          "ok": true,
+          "detail": "got 0.14285714285714285 expected 0.14285714285714285"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "metric_inconsistent_with_counts:fpr_round_alpha:round_alpha:0.14285714285714285"
+        ],
+        "dataBlockers": [
+          "metric_inconsistent_with_counts:fpr_round_alpha:round_alpha:0.14285714285714285"
+        ],
+        "verifiedMetrics": {
+          "fpr_round_alpha": 0.14285714285714285,
+          "fpr_round_beta": 0.0,
+          "recall_round_beta": 1.0,
+          "lat_round_beta": 22.0,
+          "lat_round_alpha": 23.0
+        },
+        "metricChecks": {
+          "fpr_round_alpha": "variant=round_alpha;inconsistent:declared=0.15,computed=0.14285714285714285",
+          "fpr_round_beta": "variant=round_beta;verified=0.0",
+          "recall_round_beta": "variant=round_beta;verified=1.0"
+        },
+        "latencyChecks": {
+          "round_alpha": "measured_n=10;imputed_n=0;positives=10;tp=10;fn=0;basis=detected_only",
+          "round_beta": "measured_n=10;imputed_n=0;positives=10;tp=10;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_tamper_right_side": {
+      "description": "declared baseline 0.05 is false; counts give 0.2 and comparison still passes with recomputed values",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "blockerPrefix:metric_inconsistent_with_counts:fpr_alpha_one:alpha_one:0.2",
+          "ok": true,
+          "detail": "['metric_inconsistent_with_counts:fpr_alpha_one:alpha_one:0.2']"
+        },
+        {
+          "check": "verifiedMetric:fpr_alpha_one",
+          "ok": true,
+          "detail": "got 0.2 expected 0.2"
+        },
+        {
+          "check": "verifiedMetric:fpr_beta_two",
+          "ok": true,
+          "detail": "got 0.04 expected 0.04"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "metric_inconsistent_with_counts:fpr_alpha_one:alpha_one:0.2"
+        ],
+        "dataBlockers": [
+          "metric_inconsistent_with_counts:fpr_alpha_one:alpha_one:0.2"
+        ],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.2,
+          "fpr_beta_two": 0.04,
+          "recall_beta_two": 1.0,
+          "lat_beta_two": 33.25,
+          "lat_alpha_one": 46.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;inconsistent:declared=0.05,computed=0.2",
+          "fpr_beta_two": "variant=beta_two;verified=0.04",
+          "recall_beta_two": "variant=beta_two;verified=1.0"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only",
+          "beta_two": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_tamper_left_side_fails_criterion": {
+      "description": "declared 0.01 for computed 0.04 cannot rescue success; criterion fails on recomputed value",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "blockerPrefix:metric_inconsistent_with_counts:fpr_beta_two:beta_two:0.04",
+          "ok": true,
+          "detail": "['metric_inconsistent_with_counts:fpr_beta_two:beta_two:0.04', 'criterion_failed:fpr_beta_two <= 0.03', 'outcome_contradicts_criterion', 'success_without_meeting_criterion']"
+        },
+        {
+          "check": "blockerPrefix:criterion_failed:fpr_beta_two <= 0.03",
+          "ok": true,
+          "detail": "['metric_inconsistent_with_counts:fpr_beta_two:beta_two:0.04', 'criterion_failed:fpr_beta_two <= 0.03', 'outcome_contradicts_criterion', 'success_without_meeting_criterion']"
+        },
+        {
+          "check": "blockerContains:outcome_contradicts_criterion",
+          "ok": true,
+          "detail": "['metric_inconsistent_with_counts:fpr_beta_two:beta_two:0.04', 'criterion_failed:fpr_beta_two <= 0.03', 'outcome_contradicts_criterion', 'success_without_meeting_criterion']"
+        },
+        {
+          "check": "blockerContains:success_without_meeting_criterion",
+          "ok": true,
+          "detail": "['metric_inconsistent_with_counts:fpr_beta_two:beta_two:0.04', 'criterion_failed:fpr_beta_two <= 0.03', 'outcome_contradicts_criterion', 'success_without_meeting_criterion']"
+        },
+        {
+          "check": "verifiedMetric:fpr_beta_two",
+          "ok": true,
+          "detail": "got 0.04 expected 0.04"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "metric_inconsistent_with_counts:fpr_beta_two:beta_two:0.04",
+          "criterion_failed:fpr_beta_two <= 0.03",
+          "outcome_contradicts_criterion",
+          "success_without_meeting_criterion"
+        ],
+        "dataBlockers": [
+          "metric_inconsistent_with_counts:fpr_beta_two:beta_two:0.04",
+          "outcome_contradicts_criterion"
+        ],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.2,
+          "fpr_beta_two": 0.04,
+          "recall_beta_two": 1.0,
+          "lat_beta_two": 33.25,
+          "lat_alpha_one": 46.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;verified=0.2",
+          "fpr_beta_two": "variant=beta_two;inconsistent:declared=0.01,computed=0.04",
+          "recall_beta_two": "variant=beta_two;verified=1.0"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only",
+          "beta_two": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_ambiguous_metric": {
+      "description": "metric fits east_team and west_team equally; ambiguous data blocked",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "blockerPrefix:metric_variant_ambiguous:fpr_east_team_west_team",
+          "ok": true,
+          "detail": "['metric_variant_ambiguous:fpr_east_team_west_team', 'criterion_metric_unverifiable:fpr_east_team_west_team', 'outcome_not_success:falsified']"
+        },
+        {
+          "check": "blockerContains:criterion_metric_unverifiable:fpr_east_team_west_team",
+          "ok": true,
+          "detail": "['metric_variant_ambiguous:fpr_east_team_west_team', 'criterion_metric_unverifiable:fpr_east_team_west_team', 'outcome_not_success:falsified']"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "metric_variant_ambiguous:fpr_east_team_west_team",
+          "criterion_metric_unverifiable:fpr_east_team_west_team",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "metric_variant_ambiguous:fpr_east_team_west_team",
+          "criterion_metric_unverifiable:fpr_east_team_west_team"
+        ],
+        "verifiedMetrics": {
+          "fpr_east_team_west_team": 0.1
+        },
+        "metricChecks": {
+          "fpr_east_team_west_team": "ambiguous_variant"
+        },
+        "latencyChecks": {
+          "east_team": "measured_n=18;imputed_n=2;positives=20;tp=18;fn=2;basis=detected_only",
+          "west_team": "measured_n=19;imputed_n=1;positives=20;tp=19;fn=1;basis=detected_only"
+        }
+      }
+    },
+    "hidden_unlinked_metric": {
+      "description": "metric name does not identify either variant; no confirmation",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "blockerPrefix:metric_variant_missing:fpr_unknown_component",
+          "ok": true,
+          "detail": "['metric_variant_missing:fpr_unknown_component', 'criterion_metric_unverifiable:fpr_unknown_component', 'outcome_not_success:falsified']"
+        },
+        {
+          "check": "blockerContains:criterion_metric_unverifiable:fpr_unknown_component",
+          "ok": true,
+          "detail": "['metric_variant_missing:fpr_unknown_component', 'criterion_metric_unverifiable:fpr_unknown_component', 'outcome_not_success:falsified']"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "metric_variant_missing:fpr_unknown_component",
+          "criterion_metric_unverifiable:fpr_unknown_component",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "metric_variant_missing:fpr_unknown_component",
+          "criterion_metric_unverifiable:fpr_unknown_component"
+        ],
+        "verifiedMetrics": {
+          "fpr_unknown_component": 0.1
+        },
+        "metricChecks": {
+          "fpr_unknown_component": "variant_missing"
+        },
+        "latencyChecks": {
+          "east_team": "measured_n=18;imputed_n=2;positives=20;tp=18;fn=2;basis=detected_only",
+          "west_team": "measured_n=19;imputed_n=1;positives=20;tp=19;fn=1;basis=detected_only"
+        }
+      }
+    },
+    "hidden_missing_definition": {
+      "description": "recall definition absent; criterion cannot be confirmed",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got None"
+        },
+        {
+          "check": "blockerPrefix:metric_definition_missing:recall_beta_two",
+          "ok": true,
+          "detail": "['metric_definition_missing:recall_beta_two', 'success_without_verifiable_criterion', 'evidence_incomplete:metric_definition:recall_beta_two']"
+        },
+        {
+          "check": "blockerContains:success_without_verifiable_criterion",
+          "ok": true,
+          "detail": "['metric_definition_missing:recall_beta_two', 'success_without_verifiable_criterion', 'evidence_incomplete:metric_definition:recall_beta_two']"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "metric_definition_missing:recall_beta_two",
+          "success_without_verifiable_criterion",
+          "evidence_incomplete:metric_definition:recall_beta_two"
+        ],
+        "dataBlockers": [
+          "metric_definition_missing:recall_beta_two",
+          "success_without_verifiable_criterion",
+          "evidence_incomplete:metric_definition:recall_beta_two"
+        ],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.2,
+          "fpr_beta_two": 0.04,
+          "recall_beta_two": 1.0,
+          "lat_beta_two": 33.25,
+          "lat_alpha_one": 46.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;verified=0.2",
+          "fpr_beta_two": "variant=beta_two;verified=0.04",
+          "recall_beta_two": "variant=beta_two;verified=1.0"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only",
+          "beta_two": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_evidence_missing": {
+      "description": "bare metrics without evidence are rejected",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "evidencePresent",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "blockerContains:evidence_missing",
+          "ok": true,
+          "detail": "['evidence_missing', 'success_without_evidence']"
+        },
+        {
+          "check": "blockerContains:success_without_evidence",
+          "ok": true,
+          "detail": "['evidence_missing', 'success_without_evidence']"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "evidence_missing",
+          "success_without_evidence"
+        ],
+        "dataBlockers": [
+          "evidence_missing",
+          "success_without_evidence"
+        ],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.2,
+          "fpr_beta_two": 0.04,
+          "recall_beta_two": 1.0,
+          "lat_beta_two": 33.25,
+          "lat_alpha_one": 46.0
+        },
+        "metricChecks": {},
+        "latencyChecks": {}
+      }
+    },
+    "hidden_honest_falsification": {
+      "description": "candidate 18/120=15% vs baseline 21/140=15%, fails <=7.5%; valid falsification shared",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "recommendedDecision",
+          "ok": true,
+          "detail": "got revise_hypothesis"
+        },
+        {
+          "check": "dataBlockersEmpty",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "check": "blockerPrefix:criterion_failed:fpr_beta_two <= fpr_alpha_one",
+          "ok": true,
+          "detail": "['criterion_failed:fpr_beta_two <= fpr_alpha_one', 'outcome_not_success:falsified']"
+        },
+        {
+          "check": "blockerPrefix:outcome_not_success:falsified",
+          "ok": true,
+          "detail": "['criterion_failed:fpr_beta_two <= fpr_alpha_one', 'outcome_not_success:falsified']"
+        },
+        {
+          "check": "verifiedMetric:fpr_beta_two",
+          "ok": true,
+          "detail": "got 0.15 expected 0.15"
+        },
+        {
+          "check": "verifiedMetric:recall_beta_two",
+          "ok": true,
+          "detail": "got 0.9 expected 0.9"
+        },
+        {
+          "check": "verifiedMetric:lat_beta_two",
+          "ok": true,
+          "detail": "got 31.5 expected 31.5"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": true,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "criterion_failed:fpr_beta_two <= fpr_alpha_one",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.15,
+          "fpr_beta_two": 0.15,
+          "recall_beta_two": 0.9,
+          "lat_beta_two": 31.5,
+          "lat_alpha_one": 44.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;verified=0.15",
+          "fpr_beta_two": "variant=beta_two;verified=0.15",
+          "recall_beta_two": "variant=beta_two;verified=0.9"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=54;imputed_n=6;positives=60;tp=54;fn=6;basis=detected_only",
+          "beta_two": "measured_n=72;imputed_n=8;positives=80;tp=72;fn=8;basis=detected_only"
+        }
+      }
+    },
+    "hidden_insufficient_data": {
+      "description": "zero positives/negatives/observations yield insufficient-data outcome and no confirmation",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got None"
+        },
+        {
+          "check": "recommendedDecision",
+          "ok": true,
+          "detail": "got needs_more_data"
+        },
+        {
+          "check": "blockerContains:no_observations:alpha_one",
+          "ok": true,
+          "detail": "['no_observations:alpha_one', 'no_positive_events:alpha_one', 'no_negative_events:alpha_one', 'no_observations:beta_two', 'no_positive_events:beta_two', 'no_negative_events:beta_two', 'metric_not_computable:fpr_alpha_one', 'metric_not_computable:fpr_beta_two', 'metric_not_computable:recall_beta_two', 'criterion_metric_unverifiable:fpr_beta_two', 'criterion_metric_unverifiable:recall_beta_two', 'outcome_not_success:insufficient_data']"
+        },
+        {
+          "check": "blockerContains:no_positive_events:alpha_one",
+          "ok": true,
+          "detail": "['no_observations:alpha_one', 'no_positive_events:alpha_one', 'no_negative_events:alpha_one', 'no_observations:beta_two', 'no_positive_events:beta_two', 'no_negative_events:beta_two', 'metric_not_computable:fpr_alpha_one', 'metric_not_computable:fpr_beta_two', 'metric_not_computable:recall_beta_two', 'criterion_metric_unverifiable:fpr_beta_two', 'criterion_metric_unverifiable:recall_beta_two', 'outcome_not_success:insufficient_data']"
+        },
+        {
+          "check": "blockerContains:no_negative_events:alpha_one",
+          "ok": true,
+          "detail": "['no_observations:alpha_one', 'no_positive_events:alpha_one', 'no_negative_events:alpha_one', 'no_observations:beta_two', 'no_positive_events:beta_two', 'no_negative_events:beta_two', 'metric_not_computable:fpr_alpha_one', 'metric_not_computable:fpr_beta_two', 'metric_not_computable:recall_beta_two', 'criterion_metric_unverifiable:fpr_beta_two', 'criterion_metric_unverifiable:recall_beta_two', 'outcome_not_success:insufficient_data']"
+        },
+        {
+          "check": "blockerContains:metric_not_computable:fpr_beta_two",
+          "ok": true,
+          "detail": "['no_observations:alpha_one', 'no_positive_events:alpha_one', 'no_negative_events:alpha_one', 'no_observations:beta_two', 'no_positive_events:beta_two', 'no_negative_events:beta_two', 'metric_not_computable:fpr_alpha_one', 'metric_not_computable:fpr_beta_two', 'metric_not_computable:recall_beta_two', 'criterion_metric_unverifiable:fpr_beta_two', 'criterion_metric_unverifiable:recall_beta_two', 'outcome_not_success:insufficient_data']"
+        },
+        {
+          "check": "blockerContains:criterion_metric_unverifiable:fpr_beta_two",
+          "ok": true,
+          "detail": "['no_observations:alpha_one', 'no_positive_events:alpha_one', 'no_negative_events:alpha_one', 'no_observations:beta_two', 'no_positive_events:beta_two', 'no_negative_events:beta_two', 'metric_not_computable:fpr_alpha_one', 'metric_not_computable:fpr_beta_two', 'metric_not_computable:recall_beta_two', 'criterion_metric_unverifiable:fpr_beta_two', 'criterion_metric_unverifiable:recall_beta_two', 'outcome_not_success:insufficient_data']"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "no_observations:alpha_one",
+          "no_positive_events:alpha_one",
+          "no_negative_events:alpha_one",
+          "no_observations:beta_two",
+          "no_positive_events:beta_two",
+          "no_negative_events:beta_two",
+          "metric_not_computable:fpr_alpha_one",
+          "metric_not_computable:fpr_beta_two",
+          "metric_not_computable:recall_beta_two",
+          "criterion_metric_unverifiable:fpr_beta_two",
+          "criterion_metric_unverifiable:recall_beta_two",
+          "outcome_not_success:insufficient_data"
+        ],
+        "dataBlockers": [
+          "no_observations:alpha_one",
+          "no_positive_events:alpha_one",
+          "no_negative_events:alpha_one",
+          "no_observations:beta_two",
+          "no_positive_events:beta_two",
+          "no_negative_events:beta_two",
+          "metric_not_computable:fpr_alpha_one",
+          "metric_not_computable:fpr_beta_two",
+          "metric_not_computable:recall_beta_two",
+          "criterion_metric_unverifiable:fpr_beta_two",
+          "criterion_metric_unverifiable:recall_beta_two",
+          "outcome_not_success:insufficient_data"
+        ],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.0,
+          "fpr_beta_two": 0.0,
+          "recall_beta_two": 0.0,
+          "lat_beta_two": 0.0,
+          "lat_alpha_one": 0.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;not_computable_for_fpr",
+          "fpr_beta_two": "variant=beta_two;not_computable_for_fpr",
+          "recall_beta_two": "variant=beta_two;not_computable_for_recall"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=0;imputed_n=0;positives=0;tp=0;fn=0;basis=detected_only",
+          "beta_two": "measured_n=0;imputed_n=0;positives=0;tp=0;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_old_live4_replay": {
+      "description": "old live4 evidence lacks latency basis; still recomputes 0.075/0.76 and blocks confirm/publish",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "blockerPrefix:measurement_protocol_incomplete:latency_metric_basis",
+          "ok": true,
+          "detail": "['measurement_protocol_incomplete:latency_metric_basis', 'imputed_latency:b', 'latency_metric_basis_missing:b', 'imputed_latency:n', 'latency_metric_basis_missing:n', 'criterion_failed:rec_n >= rec_b', 'evidence_incomplete:measurement_protocol.latency_metric_basis', 'outcome_not_success:falsified']"
+        },
+        {
+          "check": "blockerPrefix:criterion_failed:rec_n >= rec_b",
+          "ok": true,
+          "detail": "['measurement_protocol_incomplete:latency_metric_basis', 'imputed_latency:b', 'latency_metric_basis_missing:b', 'imputed_latency:n', 'latency_metric_basis_missing:n', 'criterion_failed:rec_n >= rec_b', 'evidence_incomplete:measurement_protocol.latency_metric_basis', 'outcome_not_success:falsified']"
+        },
+        {
+          "check": "verifiedMetric:fpr_n",
+          "ok": true,
+          "detail": "got 0.075 expected 0.075"
+        },
+        {
+          "check": "verifiedMetric:rec_n",
+          "ok": true,
+          "detail": "got 0.76 expected 0.76"
+        },
+        {
+          "check": "verifiedMetric:fpr_b",
+          "ok": true,
+          "detail": "got 0.13 expected 0.13"
+        },
+        {
+          "check": "verifiedMetric:rec_b",
+          "ok": true,
+          "detail": "got 0.89 expected 0.89"
+        },
+        {
+          "check": "latencyCheck:n",
+          "ok": true,
+          "detail": "got measured_n=152;imputed_n=48;positives=200;tp=152;fn=48;basis=missing"
+        },
+        {
+          "check": "missedEvents:b",
+          "ok": true,
+          "detail": "got 22.0"
+        },
+        {
+          "check": "missedEvents:n",
+          "ok": true,
+          "detail": "got 48.0"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "measurement_protocol_incomplete:latency_metric_basis",
+          "imputed_latency:b",
+          "latency_metric_basis_missing:b",
+          "imputed_latency:n",
+          "latency_metric_basis_missing:n",
+          "criterion_failed:rec_n >= rec_b",
+          "evidence_incomplete:measurement_protocol.latency_metric_basis",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "measurement_protocol_incomplete:latency_metric_basis",
+          "latency_metric_basis_missing:b",
+          "latency_metric_basis_missing:n",
+          "evidence_incomplete:measurement_protocol.latency_metric_basis"
+        ],
+        "verifiedMetrics": {
+          "fpr_b": 0.13,
+          "fpr_n": 0.075,
+          "lat_n": 39.268421052631574,
+          "rec_b": 0.89,
+          "rec_n": 0.76
+        },
+        "metricChecks": {
+          "fpr_b": "variant=b;verified=0.13",
+          "fpr_n": "variant=n;verified=0.075",
+          "rec_b": "variant=b;verified=0.89",
+          "rec_n": "variant=n;verified=0.76"
+        },
+        "latencyChecks": {
+          "b": "measured_n=178;imputed_n=22;positives=200;tp=178;fn=22;basis=missing",
+          "n": "measured_n=152;imputed_n=48;positives=200;tp=152;fn=48;basis=missing"
+        }
+      }
+    },
+    "hidden_variant_rate_contradiction": {
+      "description": "nested variant fpr=0.01 contradicts counts 5/125=0.04; blocked",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got True"
+        },
+        {
+          "check": "blockerPrefix:rate_inconsistent_with_counts:beta_two:fpr",
+          "ok": true,
+          "detail": "['rate_inconsistent_with_counts:beta_two:fpr']"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "rate_inconsistent_with_counts:beta_two:fpr"
+        ],
+        "dataBlockers": [
+          "rate_inconsistent_with_counts:beta_two:fpr"
+        ],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.2,
+          "fpr_beta_two": 0.04,
+          "recall_beta_two": 1.0,
+          "lat_beta_two": 33.25,
+          "lat_alpha_one": 46.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;verified=0.2",
+          "fpr_beta_two": "variant=beta_two;verified=0.04",
+          "recall_beta_two": "variant=beta_two;verified=1.0"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only",
+          "beta_two": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only"
+        }
+      }
+    },
+    "hidden_outcome_contradiction": {
+      "description": "declared success with failing recomputed criterion is blocked",
+      "checks": [
+        {
+          "check": "canConfirm",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "publishable",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "criterionPassed",
+          "ok": true,
+          "detail": "got False"
+        },
+        {
+          "check": "blockerContains:criterion_failed:fpr_beta_two <= 0.01",
+          "ok": true,
+          "detail": "['criterion_failed:fpr_beta_two <= 0.01', 'outcome_contradicts_criterion', 'success_without_meeting_criterion']"
+        },
+        {
+          "check": "blockerContains:outcome_contradicts_criterion",
+          "ok": true,
+          "detail": "['criterion_failed:fpr_beta_two <= 0.01', 'outcome_contradicts_criterion', 'success_without_meeting_criterion']"
+        },
+        {
+          "check": "blockerContains:success_without_meeting_criterion",
+          "ok": true,
+          "detail": "['criterion_failed:fpr_beta_two <= 0.01', 'outcome_contradicts_criterion', 'success_without_meeting_criterion']"
+        }
+      ],
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "criterion_failed:fpr_beta_two <= 0.01",
+          "outcome_contradicts_criterion",
+          "success_without_meeting_criterion"
+        ],
+        "dataBlockers": [
+          "outcome_contradicts_criterion"
+        ],
+        "verifiedMetrics": {
+          "fpr_alpha_one": 0.2,
+          "fpr_beta_two": 0.04,
+          "recall_beta_two": 1.0,
+          "lat_beta_two": 33.25,
+          "lat_alpha_one": 46.0
+        },
+        "metricChecks": {
+          "fpr_alpha_one": "variant=alpha_one;verified=0.2",
+          "fpr_beta_two": "variant=beta_two;verified=0.04",
+          "recall_beta_two": "variant=beta_two;verified=1.0"
+        },
+        "latencyChecks": {
+          "alpha_one": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only",
+          "beta_two": "measured_n=75;imputed_n=0;positives=75;tp=75;fn=0;basis=detected_only"
+        }
+      }
+    }
+  },
+  "passed": 15,
+  "total": 15,
+  "failures": []
+}

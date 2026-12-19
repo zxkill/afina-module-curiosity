@@ -1,0 +1,293 @@
+{
+  "schema": "afina-004-final-live-cycle-recalc-v1",
+  "topicId": "top_a8369401fdf44108",
+  "projectId": "prj_4966d11efbde4cd3",
+  "experimentId": "exp_0b8e26f7fcde401b",
+  "jobId": "job_cf655ea8c69e46db",
+  "attempts": 4,
+  "selfChosenQuestion": "Можно ли на синтетическом потоке с двумя одновременно говорящими и искусственной реверберацией подобрать порог детектора конца реплики, который снижает ложные завершения при умеренном росте задержки по сравнению с сухим потоком?",
+  "selfChosenHypothesisV1": "При RT60 0,4 с и двух говорящих порог, подобранный на сухом потоке, даёт больше ложных завершений, чем порог, подобранный на реверберированном потоке, при росте задержки не более 20%.",
+  "selfChosenCriteriaV1": "На реверберированном потоке ложные завершения ниже на ≥15% при росте средней задержки ≤20% относительно сухого потока.",
+  "selfChosenStopV1": "Остановить после одного синтетического прогона с двумя вариантами порога (сухой и RT60 0,4 с); при неоднозначном результате не расширять сетку.",
+  "sources": {
+    "originalUrl": "https://doi.org/10.7554/elife.107041.2",
+    "originalId": "src_5520c741fa3f4a29",
+    "originalDate": 1756771200000,
+    "retellingVerified": 0,
+    "retellingUnclear": 0,
+    "contradictionStatus": "not_established",
+    "diaryEventId": "evt_0599bf6db2984182",
+    "initiativeId": "ini_60281aa90d544e78"
+  },
+  "model": {
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash",
+    "authorRequestSha256": "2ec2c05dcf6bfa00bdf43b0ba84a8ae126bb580019bdbfc186b0c466fb638257",
+    "authorResponseSha256": "62c2e3b9056f06805942786908728ab9de5409972d586b4dd789ff8e4d80024f",
+    "analyzeRequestSha256": "e1f8fffe5083c5caa35c2cd7b063ad9f715b163bd26140b3a3b67a2f6848bd49",
+    "analyzeResponseSha256": "9a52ed3db56d9f13a980b87bcb2631a5649b3d3b4ad050f0658beaceabb21eb2"
+  },
+  "hashes": {
+    "scriptSha256": "b4ad731a59e710c9a70d216d24ba9c3063e34ad2483879f7cff3b799461efcdf",
+    "resultSha256": "3ba2649d3df446d68b6ad0ef7cacb7319c86d860dfb355836c634cb6a5711597",
+    "workspaceResultFileSha256": "3ba2649d3df446d68b6ad0ef7cacb7319c86d860dfb355836c634cb6a5711597",
+    "chooseFileSha256": "a9a328a02af765262c4db2306746da984eac42b07e7e4c9fb897bc597f090121",
+    "exploreFileSha256": "077ed2c9c1b1bc5c8e3c01b887e1bfe943e98ae5d547aa6f91f7a8a2a7228d7e",
+    "authorFileSha256": "31a6b1f344dd52e3522a8bff5f30ca5b7673fff73be623995d665d5327114375",
+    "runFileSha256": "29b4992b1a8c82f09af1b4ca7f57c84afb8f453627c5df53a0a188bfdb56eaab",
+    "analyzeFileSha256": "de5f7bca69efff0b25a401f394bee78b8564fe4e235864024abd1ba173038211",
+    "revokeFileSha256": "7bac006a24d2a6a3418d47770554c42752386e832d6779be6ff2868c7073c5e0"
+  },
+  "independentArithmetic": {
+    "variants": {
+      "b": {
+        "positives": 213,
+        "negatives": 187,
+        "tp": 86,
+        "fn": 127,
+        "fp": 100,
+        "tn": 87,
+        "pos_sum_ok": true,
+        "neg_sum_ok": true,
+        "total": 400,
+        "fpr": 0.5347593582887701,
+        "recall": 0.40375586854460094,
+        "precision": 0.46236559139784944,
+        "accuracy": 0.4325,
+        "specificity": 0.46524064171123,
+        "fnr": 0.596244131455399,
+        "latency_measured_n": 86,
+        "latency_imputed_n": 127,
+        "measured_n_equals_tp": true,
+        "imputed_n_equals_fn": true,
+        "measured_n_plus_imputed_n_equals_pos": true,
+        "mean_latency_ms_measured_only": 20.0,
+        "latency_rule": "script accumulates lm=[20+8*rev] only for detected true positives; FN excluded from mean",
+        "imputed_ms_not_in_mean": "if each of 127/123 FN were imputed at 100 ms and averaged over all positives, values would be 67.699531 ms; this is not what the declared metric is"
+      },
+      "c": {
+        "positives": 213,
+        "negatives": 187,
+        "tp": 90,
+        "fn": 123,
+        "fp": 99,
+        "tn": 88,
+        "pos_sum_ok": true,
+        "neg_sum_ok": true,
+        "total": 400,
+        "fpr": 0.5294117647058824,
+        "recall": 0.4225352112676056,
+        "precision": 0.47619047619047616,
+        "accuracy": 0.445,
+        "specificity": 0.47058823529411764,
+        "fnr": 0.5774647887323944,
+        "latency_measured_n": 90,
+        "latency_imputed_n": 123,
+        "measured_n_equals_tp": true,
+        "imputed_n_equals_fn": true,
+        "measured_n_plus_imputed_n_equals_pos": true,
+        "mean_latency_ms_measured_only": 28.0,
+        "latency_rule": "script accumulates lm=[20+8*rev] only for detected true positives; FN excluded from mean",
+        "imputed_ms_not_in_mean": "if each of 127/123 FN were imputed at 100 ms and averaged over all positives, values would be 69.577465 ms; this is not what the declared metric is"
+      }
+    },
+    "declaredMetrics": {
+      "fpr_b": 0.5347593582887701,
+      "fpr_c": 0.5294117647058824,
+      "lat_b": 20.0,
+      "lat_c": 28.0,
+      "rec_b": 0.40375586854460094,
+      "rec_c": 0.4225352112676056
+    },
+    "latencyMeansMeasuredOnlyMs": {
+      "b": 20.0,
+      "c": 28.0
+    },
+    "fprRelativeChange": -0.010000000000000009,
+    "latencyRelativeChange": 0.3999999999999999,
+    "criterionConditions": [
+      {
+        "condition": "fpr_c <= 0.85*fpr_b + 0",
+        "left": 0.5294117647058824,
+        "right": 0.45454545454545453,
+        "passed": false
+      },
+      {
+        "condition": "lat_c <= 1.2*lat_b + 0",
+        "left": 28.0,
+        "right": 24.0,
+        "passed": false
+      }
+    ],
+    "criterionPassed": false,
+    "outcomeDeclared": "falsified",
+    "outcomeFromCriterion": "falsified",
+    "analysisObservationText": "FPR 0.535→0.529 (−1%), задержка tp 20→28 мс (+40%); recall 0.404→0.423; критерий ≥15% и ≤20% не выполнен",
+    "analysisDecision": "revise_hypothesis",
+    "hypothesisVerdict": "tradeoff",
+    "analysisNewHypothesis": "Порог на реверберации даёт компромисс FPR/задержка, не снижение FPR",
+    "analysisNextStep": "пересчитать задержку с учётом FN",
+    "analysisLimitations": [
+      "FPR снижение 1% вместо ≥15%",
+      "задержка +40% вместо ≤20%",
+      "задержка только по tp, fn вменены"
+    ],
+    "analysisLatencyAccounting": "среднее по tp: b n=86, c n=90; fn 127/123 вменены отдельно",
+    "analysisMissedEvents": "FN b=127, c=123; recall 0.404/0.423"
+  },
+  "auditRecomputed": {
+    "evidence_present": true,
+    "can_confirm": false,
+    "publishable": true,
+    "recommended_decision": "revise_hypothesis",
+    "tradeoff_detected": true,
+    "criterion_passed": false,
+    "criterion_failures": [
+      "fpr_c <= fpr_b (0.5294117647058824 vs 0.45454545454545453)",
+      "lat_c <= lat_b (28.0 vs 24.0)"
+    ],
+    "worsened_comparisons": [
+      "lat: 20.0 → 28.0 (хуже)"
+    ],
+    "units": {
+      "fpr": "fraction",
+      "lat": "ms",
+      "rec": "fraction"
+    },
+    "blockers": [
+      "criterion_failed:fpr_c <= fpr_b",
+      "criterion_failed:lat_c <= lat_b",
+      "tradeoff_improvement_with_regression",
+      "outcome_not_success:falsified"
+    ],
+    "data_blockers": [],
+    "notes": [
+      "Вариант b: средняя задержка измерена только по 86 обнаруженным tp; 127 пропущенных fn в неё не входят (учтены отдельно).",
+      "Вариант c: средняя задержка измерена только по 90 обнаруженным tp; 123 пропущенных fn в неё не входят (учтены отдельно).",
+      "Одна метрика улучшилась, другая ухудшилась: это компромисс, а не чистое подтверждение."
+    ],
+    "missing_evidence": [],
+    "metrics": {
+      "fpr_b": 0.5347593582887701,
+      "fpr_c": 0.5294117647058824,
+      "lat_b": 20.0,
+      "lat_c": 28.0,
+      "rec_b": 0.40375586854460094,
+      "rec_c": 0.4225352112676056
+    },
+    "verified_metrics": {
+      "fpr_b": 0.5347593582887701,
+      "fpr_c": 0.5294117647058824,
+      "lat_b": 20.0,
+      "lat_c": 28.0,
+      "rec_b": 0.40375586854460094,
+      "rec_c": 0.4225352112676056
+    },
+    "derived": {
+      "recall_b": 0.40375586854460094,
+      "precision_b": 0.46236559139784944,
+      "false_positive_rate_b": 0.5347593582887701,
+      "accuracy_b": 0.4325,
+      "specificity_b": 0.46524064171123,
+      "false_negative_rate_b": 0.596244131455399,
+      "recall_c": 0.4225352112676056,
+      "precision_c": 0.47619047619047616,
+      "false_positive_rate_c": 0.5294117647058824,
+      "accuracy_c": 0.445,
+      "specificity_c": 0.47058823529411764,
+      "false_negative_rate_c": 0.5774647887323944
+    },
+    "missed_events": {
+      "b": 127.0,
+      "c": 123.0
+    },
+    "imputed_latency": {
+      "b": 127.0,
+      "c": 123.0
+    },
+    "metric_checks": {
+      "fpr_b": "variant=b;verified=0.5347593582887701",
+      "fpr_c": "variant=c;verified=0.5294117647058824",
+      "rec_b": "variant=b;verified=0.40375586854460094",
+      "rec_c": "variant=c;verified=0.4225352112676056"
+    },
+    "latency_checks": {
+      "b": "measured_n=86;imputed_n=127;positives=213;tp=86;fn=127;basis=detected_only",
+      "c": "measured_n=90;imputed_n=123;positives=213;tp=90;fn=123;basis=detected_only"
+    },
+    "tradeoffs": [
+      "recall may fall",
+      "fpr улучшилась: 0.5347593582887701 → 0.5294117647058824",
+      "lat ухудшилась: 20.0 → 28.0"
+    ],
+    "label_independent_of_feature": false
+  },
+  "auditEqualsStored": true,
+  "retraction": {
+    "diary_event_id": "evt_85ce740c905a41ed",
+    "initiative_id": "ini_ad594d8144024b78",
+    "forget_text": "Тема и зависимые материалы отозваны; повторно без вашей явной просьбы она не появится. Исполнитель подтвердил удалённых операций: 3.",
+    "diary_before_contains_event": true,
+    "diary_after_contains_event": false,
+    "initiative_before_present": true,
+    "initiative_after_status": [
+      "closed"
+    ],
+    "explain_after_text": "Проект не найден.",
+    "journal_after_text": "Записей проекта нет.",
+    "sources_after_text": "Источников нет."
+  },
+  "package": {
+    "moduleVersionManifest": "0.3.3",
+    "zipSha256": "326926facb6ee1146aae7d149dc54774eddeb13e5084ba96c3fe257d9baf61d2",
+    "dexSha256": "39727de871328e8a853ebbe9d3fc3547efffbd32abd38cc2320fc60684b052c9",
+    "manifestSha256": "c0e40489f37b28d28c55e0729a27387b3128615c7bc786187cf433d6c54d21e0",
+    "jarSha256": "1f0a895511bc7df8a72c078330ad286961d9ac3e9256dfb41b3cdf641295ae42",
+    "installFinal": {
+      "installHttp": 200,
+      "install": {
+        "installed": true,
+        "message": "Модуль «Любознательность» установлен.",
+        "moduleId": "curiosity",
+        "signatureOk": true
+      },
+      "integrationsHttp": 200,
+      "module": [
+        {
+          "id": "curiosity",
+          "version": "0.3.3",
+          "status": "connected",
+          "enabled": true
+        }
+      ],
+      "moduleZipSha256": "326926facb6ee1146aae7d149dc54774eddeb13e5084ba96c3fe257d9baf61d2",
+      "dexSha256": "39727de871328e8a853ebbe9d3fc3547efffbd32abd38cc2320fc60684b052c9",
+      "manifestSha256": "c0e40489f37b28d28c55e0729a27387b3128615c7bc786187cf433d6c54d21e0"
+    }
+  },
+  "checks": {
+    "author_request_sha_matches": true,
+    "author_response_sha_matches": true,
+    "analyze_request_sha_matches": true,
+    "analyze_response_sha_matches": true,
+    "script_sha_matches_job": true,
+    "input_sha_matches_job": true,
+    "recalc_result_equals_saved": true,
+    "recalc_result_sha_exact": true,
+    "recalc_metrics_match_primary_counts": true,
+    "recalc_outcome_matches_criterion": true,
+    "criteria_match_original_project_criteria": true,
+    "eval_rerun_equals_stored_audit": true,
+    "final_audit_not_confirmable": true,
+    "final_audit_publishable_true": true,
+    "final_audit_criterion_failed": true,
+    "final_analysis_decision_revise": true,
+    "final_analysis_hypothesis_version_4": true,
+    "final_analysis_shared": true,
+    "retraction_diary_removed": true,
+    "retraction_initiative_closed": true,
+    "retraction_explain_journal_sources_cleared": true,
+    "package_hashes_match_install": true
+  },
+  "allChecksPassed": true
+}

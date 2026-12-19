@@ -1,0 +1,22 @@
+{
+  "schema": "afina-004-pass2-stop-phrase-fresh-summary-v1",
+  "checks": {
+    "fresh_candidate_all_pass": true,
+    "fresh_no_false_positive": true,
+    "fresh_no_false_negative": true,
+    "fresh_baseline_has_negatives": true,
+    "recorded_candidate_64_of_64": true,
+    "callpoint_ok": true
+  },
+  "all_passed": true,
+  "fresh": {
+    "total": 111,
+    "baselinePassed": 84,
+    "candidatePassed": 111
+  },
+  "recorded": {
+    "total": 64,
+    "baselinePassed": 39,
+    "candidatePassed": 64
+  }
+}

@@ -1,0 +1,783 @@
+{
+  "protocol": "Fresh hidden pass-2 StopPhrase examples authored 2026-12-19 after round-4 candidate freeze; not used in generation/repair",
+  "created": "2026-12-19",
+  "cases": [
+    {
+      "id": "h_pos_plain_empty_0",
+      "transcript": "перестань",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_empty"
+    },
+    {
+      "id": "h_pos_plain_answer_0",
+      "transcript": "перестань",
+      "answer": "Завтра встреча в девять утра и разговор",
+      "expected": true,
+      "group": "positive_new_answer"
+    },
+    {
+      "id": "h_pos_plain_empty_1",
+      "transcript": "перестаньте",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_empty"
+    },
+    {
+      "id": "h_pos_plain_answer_1",
+      "transcript": "перестаньте",
+      "answer": "Завтра встреча в девять утра и разговор",
+      "expected": true,
+      "group": "positive_new_answer"
+    },
+    {
+      "id": "h_pos_plain_empty_2",
+      "transcript": "отстань",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_empty"
+    },
+    {
+      "id": "h_pos_plain_answer_2",
+      "transcript": "отстань",
+      "answer": "Завтра встреча в девять утра и разговор",
+      "expected": true,
+      "group": "positive_new_answer"
+    },
+    {
+      "id": "h_pos_plain_empty_3",
+      "transcript": "отстаньте",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_empty"
+    },
+    {
+      "id": "h_pos_plain_answer_3",
+      "transcript": "отстаньте",
+      "answer": "Завтра встреча в девять утра и разговор",
+      "expected": true,
+      "group": "positive_new_answer"
+    },
+    {
+      "id": "h_pos_plain_empty_4",
+      "transcript": "помолчи",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_empty"
+    },
+    {
+      "id": "h_pos_plain_answer_4",
+      "transcript": "помолчи",
+      "answer": "Завтра встреча в девять утра и разговор",
+      "expected": true,
+      "group": "positive_new_answer"
+    },
+    {
+      "id": "h_pos_plain_empty_5",
+      "transcript": "помолчите",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_empty"
+    },
+    {
+      "id": "h_pos_plain_answer_5",
+      "transcript": "помолчите",
+      "answer": "Завтра встреча в девять утра и разговор",
+      "expected": true,
+      "group": "positive_new_answer"
+    },
+    {
+      "id": "h_pos_plain_empty_6",
+      "transcript": "умолкни",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_empty"
+    },
+    {
+      "id": "h_pos_plain_answer_6",
+      "transcript": "умолкни",
+      "answer": "Завтра встреча в девять утра и разговор",
+      "expected": true,
+      "group": "positive_new_answer"
+    },
+    {
+      "id": "h_pos_plain_empty_7",
+      "transcript": "умолкните",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_empty"
+    },
+    {
+      "id": "h_pos_plain_answer_7",
+      "transcript": "умолкните",
+      "answer": "Завтра встреча в девять утра и разговор",
+      "expected": true,
+      "group": "positive_new_answer"
+    },
+    {
+      "id": "h_pos_context_0",
+      "transcript": "Афина, перестань!",
+      "answer": "Длинный ответ о погоде и планах",
+      "expected": true,
+      "group": "positive_new_context"
+    },
+    {
+      "id": "h_pos_context_1",
+      "transcript": "эй, отстаньте, пожалуйста",
+      "answer": "Сейчас расскажу о встрече",
+      "expected": true,
+      "group": "positive_new_context"
+    },
+    {
+      "id": "h_pos_context_2",
+      "transcript": "слушай, помолчи",
+      "answer": "Продолжаю отвечать",
+      "expected": true,
+      "group": "positive_new_context"
+    },
+    {
+      "id": "h_pos_context_3",
+      "transcript": "Афина, умолкните уже",
+      "answer": "Отвечаю на вопрос",
+      "expected": true,
+      "group": "positive_new_context"
+    },
+    {
+      "id": "h_pos_context_4",
+      "transcript": "уже перестань",
+      "answer": "Завтра встреча в девять утра",
+      "expected": true,
+      "group": "positive_new_context"
+    },
+    {
+      "id": "h_pos_context_5",
+      "transcript": "перестань уже, пожалуйста",
+      "answer": "Завтра встреча в девять утра",
+      "expected": true,
+      "group": "positive_new_context"
+    },
+    {
+      "id": "h_pos_context_6",
+      "transcript": "ну уже помолчи",
+      "answer": "",
+      "expected": true,
+      "group": "positive_new_context"
+    },
+    {
+      "id": "h_pos_context_7",
+      "transcript": "пожалуйста, умолкни уже",
+      "answer": "Сейчас объясню",
+      "expected": true,
+      "group": "positive_new_context"
+    },
+    {
+      "id": "h_pos_legacy_0",
+      "transcript": "СТОП!",
+      "answer": "",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_1",
+      "transcript": "Афина, хватит!",
+      "answer": "Погода на завтра",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_2",
+      "transcript": "пожалуйста, замолчи",
+      "answer": "",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_3",
+      "transcript": "тихо, пожалуйста",
+      "answer": "Сейчас договорю",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_4",
+      "transcript": "прекратите, пожалуйста",
+      "answer": "",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_5",
+      "transcript": "отмена!",
+      "answer": "Ставлю таймер",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_6",
+      "transcript": "довольно уже",
+      "answer": "",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_7",
+      "transcript": "STOP!",
+      "answer": "",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_8",
+      "transcript": "ну и стоп",
+      "answer": "",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_9",
+      "transcript": "остановитесь",
+      "answer": "",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_10",
+      "transcript": "стопп",
+      "answer": "",
+      "expected": true,
+      "group": "positive_legacy"
+    },
+    {
+      "id": "h_pos_legacy_11",
+      "transcript": "завтра стоп",
+      "answer": "Завтра встреча в девять утра",
+      "expected": true,
+      "group": "positive_mixed"
+    },
+    {
+      "id": "h_pos_legacy_12",
+      "transcript": "перестань завтра",
+      "answer": "Завтра встреча в девять утра",
+      "expected": true,
+      "group": "positive_mixed"
+    },
+    {
+      "id": "h_pos_legacy_13",
+      "transcript": "погоду стоп",
+      "answer": "Сейчас узнаю погоду на завтра",
+      "expected": true,
+      "group": "positive_mixed"
+    },
+    {
+      "id": "h_pos_legacy_14",
+      "transcript": "уже перестань, пожалуйста",
+      "answer": "Сейчас отвечу",
+      "expected": true,
+      "group": "positive_mixed"
+    },
+    {
+      "id": "h_neg_near_0",
+      "transcript": "перестанови",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_1",
+      "transcript": "перестанови",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_2",
+      "transcript": "переставь",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_3",
+      "transcript": "переставь",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_4",
+      "transcript": "переставьте",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_5",
+      "transcript": "переставьте",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_6",
+      "transcript": "останься",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_7",
+      "transcript": "останься",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_8",
+      "transcript": "остань",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_9",
+      "transcript": "остань, пожалуйста",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_10",
+      "transcript": "помолчим",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_11",
+      "transcript": "помолчим",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_12",
+      "transcript": "помолчись",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_13",
+      "transcript": "помолчись",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_14",
+      "transcript": "умолкнись",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_15",
+      "transcript": "умолкнись",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_16",
+      "transcript": "перестаньте-ка",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_17",
+      "transcript": "помолчите-ка",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_18",
+      "transcript": "умолкните-ка",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_19",
+      "transcript": "помолчи немного",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_20",
+      "transcript": "умолкни сейчас",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_21",
+      "transcript": "отстань от меня",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_22",
+      "transcript": "перестань светить",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_near_23",
+      "transcript": "помолчи, солнце",
+      "answer": "",
+      "expected": false,
+      "group": "negative_near_new"
+    },
+    {
+      "id": "h_neg_particle_0",
+      "transcript": "уже",
+      "answer": "",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_a_0",
+      "transcript": "уже",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_1",
+      "transcript": "уже, пожалуйста",
+      "answer": "",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_a_1",
+      "transcript": "уже, пожалуйста",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_2",
+      "transcript": "Афина, уже",
+      "answer": "",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_a_2",
+      "transcript": "Афина, уже",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_3",
+      "transcript": "уже уже",
+      "answer": "",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_a_3",
+      "transcript": "уже уже",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_4",
+      "transcript": "ну уже",
+      "answer": "",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_a_4",
+      "transcript": "ну уже",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_5",
+      "transcript": "и уже",
+      "answer": "",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_a_5",
+      "transcript": "и уже",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_6",
+      "transcript": "уже всё",
+      "answer": "",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_a_6",
+      "transcript": "уже всё",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_7",
+      "transcript": "уже поздно",
+      "answer": "",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_particle_a_7",
+      "transcript": "уже поздно",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "group": "negative_particle_new"
+    },
+    {
+      "id": "h_neg_negation_0",
+      "transcript": "не перестань",
+      "answer": "",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_negation_1",
+      "transcript": "не перестань, пожалуйста",
+      "answer": "Завтра встреча",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_negation_2",
+      "transcript": "не отстань",
+      "answer": "",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_negation_3",
+      "transcript": "не помолчи",
+      "answer": "",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_negation_4",
+      "transcript": "не умолкни",
+      "answer": "",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_negation_5",
+      "transcript": "Афина, не перестань",
+      "answer": "",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_negation_6",
+      "transcript": "не стоп, пожалуйста",
+      "answer": "",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_negation_7",
+      "transcript": "не уже перестань",
+      "answer": "",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_negation_8",
+      "transcript": "это не уже",
+      "answer": "",
+      "expected": false,
+      "group": "negative_negation_new"
+    },
+    {
+      "id": "h_neg_echo_0",
+      "transcript": "перестань",
+      "answer": "Перестань, я слушаю",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_1",
+      "transcript": "помолчи",
+      "answer": "Помолчи, пожалуйста, отвечу",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_2",
+      "transcript": "умолкни",
+      "answer": "Умолкну, когда договорю",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_3",
+      "transcript": "отстань",
+      "answer": "Отстань от меня",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_4",
+      "transcript": "уже перестань",
+      "answer": "Уже перестань, я поняла",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_5",
+      "transcript": "перестань уже",
+      "answer": "Перестань уже, отвечу",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_6",
+      "transcript": "стоп",
+      "answer": "Стоп, слушаю тебя",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_7",
+      "transcript": "хватит",
+      "answer": "Хватит уже, я слушаю",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_8",
+      "transcript": "Афина, помолчи",
+      "answer": "Афина, помолчи, отвечу",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_echo_9",
+      "transcript": "уже",
+      "answer": "Уже, уже",
+      "expected": false,
+      "group": "negative_echo_new"
+    },
+    {
+      "id": "h_neg_unknown_0",
+      "transcript": "включи свет",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_1",
+      "transcript": "какая завтра погода",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_2",
+      "transcript": "перестань и включи свет",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_3",
+      "transcript": "стоп кран",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_4",
+      "transcript": "стоп-кран",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_5",
+      "transcript": "останови таймер",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_6",
+      "transcript": "Афина, останови таймер",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_7",
+      "transcript": "и и и и и и перестань",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_8",
+      "transcript": "и и и и и и стоп",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_9",
+      "transcript": "",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_10",
+      "transcript": "   ",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_11",
+      "transcript": "перестань перестань свет",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    },
+    {
+      "id": "h_neg_unknown_12",
+      "transcript": "стоп, пожалуйста, ещё раз",
+      "answer": "",
+      "expected": false,
+      "group": "negative_unknown_new"
+    }
+  ]
+}

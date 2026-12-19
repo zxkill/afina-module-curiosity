@@ -1,0 +1,301 @@
+{
+  "schema": "afina-004-old-live4-correction-v1",
+  "sources": {
+    "scriptPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\executor_artifacts\\new_cycle\\exp_5ee9e6f132b74e57.py",
+    "scriptSha256": "58bb8d8f1d8403a1debd5b1d95add1ca9042a441d3e919623fc5e615975fc221",
+    "resultWrapperPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\executor_artifacts\\new_cycle\\job_0d52733bd9194cdf_result.json",
+    "resultWrapperSha256": "d58051b60d1dfe40e2aaa2770e993aa4a626bba311adb429c3496dfa7087350a",
+    "chooserPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\new_cycle_choose.json",
+    "chooserSha256": "3fd036d4051c534354da0f3822839ad506b2c92d112d949829fe3bc915264629",
+    "experimentLivePath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\new_cycle_experiment_live.json",
+    "experimentLiveSha256": "fc38dbb1317a8a61b5b289a35168fa3db0d6af689c308d81d324240b123a457b",
+    "revocationLivePath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\new_cycle_revocation_live.json",
+    "revocationLiveSha256": "8f23b5736f042c6d7140207750aef795605ccebc438a25d9a237d063b2999787",
+    "expectedResultSha256": "0407951af399b61a09b2ad97bf8ac0442ec7467049cc779f87186210f89ef471",
+    "recalculatedResultRawSha256": "0407951af399b61a09b2ad97bf8ac0442ec7467049cc779f87186210f89ef471",
+    "recalculatedResultMatchesSaved": true,
+    "recalculatedResultExactHashMatch": true
+  },
+  "criteria_versioning": {
+    "v1_original": {
+      "source": "live4/new_cycle_choose.json generated (project criteria before run)",
+      "question": "Можно ли на синтетическом звуковом потоке подобрать порог детекции вокализации, который снижает ложные срабатывания при сохранении полноты обнаружения реплик и умеренной задержке?",
+      "hypothesis": "На синтетическом потоке с аддитивным шумом и размеченными вокализациями порог, выбранный по ROC-кривой (например, точка максимума F1 или фиксированный уровень ложных срабатываний 5%), снизит долю ложных срабатываний не менее чем на 30% относительно базового порога при падении полноты не более чем на 5 процентных пунктов и средней задержке обнаружения не более 100 мс.",
+      "success_criteria": "Гипотеза подтверждается, если на независимой синтетической выборке выбранный порог даёт: (1) снижение false positive rate ≥30% относительно базового порога; (2) recall не ниже базового минус 5 п.п.; (3) среднюю задержку обнаружения ≤100 мс; (4) результат воспроизводится на двух уровнях SNR (например, 5 и 15 дБ).",
+      "stop_condition": "Остановиться после трёх независимых синтетических прогонов с разными seed, если ни один порог не удовлетворяет всем критериям одновременно, или если доверительные интервалы метрик перекрываются между порогами.",
+      "resume_condition": "Вернуться к вопросу, если появятся публичные размеченные аудиоданные с известным SNR или если текущий синтетический генератор не покрывает реалистичный шум; до этого считать вывод предварительным."
+    },
+    "v2_executed": {
+      "source": "live4/executor_artifacts/new_cycle/job_0d52733bd9194cdf_result.json evidence.criterion",
+      "criteria": {
+        "all_of": [
+          {
+            "metric": "fpr_n",
+            "op": "<=",
+            "other_metric": "fpr_b"
+          },
+          {
+            "metric": "rec_n",
+            "op": ">=",
+            "other_metric": "rec_b"
+          },
+          {
+            "metric": "lat_n",
+            "op": "<=",
+            "value": 100
+          }
+        ],
+        "failure_outcome": "falsified",
+        "success_outcome": "success"
+      },
+      "plan": "Порог 0.6 проверен на holdout по трём критериям. Метрики: {\"fpr_b\":0.13,\"fpr_n\":0.075,\"lat_n\":39.268421052631574,\"rec_b\":0.89,\"rec_n\":0.76}. Провенанс: docker, SHA скрипта 58bb8d8f1d84, SHA входа 44136fa355b3, SHA результата 0407951af399.",
+      "reason_for_change": "The scenario diagnostics passed to author_experiment replaced the original criteria with two fixed thresholds (0.4 and 0.6) on one noise level; recorded here explicitly and not backdated into v1.",
+      "note": "v1 remains the original criterion; the experiment only tests a narrowed v2 variant-level criterion."
+    }
+  },
+  "criteria_diff": {
+    "roc_threshold_selection_with_two_snr_levels_tested": false,
+    "original_requires": [
+      "threshold selected by ROC (max F1 or fixed 5% FPR)",
+      "FPR reduction >= 30% vs baseline",
+      "recall not lower than baseline minus 5 percentage points",
+      "mean detection latency <= 100 ms",
+      "reproduced on two SNR levels (e.g. 5 and 15 dB)"
+    ],
+    "executed_checks": [
+      "fixed thresholds 0.4 vs 0.6 on one noise level sigma=0.35 (seed 42)",
+      "fpr_n <= fpr_b (any non-increase, not >=30% reduction)",
+      "rec_n >= rec_b (stricter than original -5pp tolerance)",
+      "lat_n <= 100 ms (numeric bound matches only for candidate n)"
+    ],
+    "matches": {
+      "fpr_reduction_30pct": false,
+      "recall_tolerance_5pp": false,
+      "latency_100ms_bound": true,
+      "two_snr_levels": false,
+      "roc_selected_threshold": false
+    }
+  },
+  "independent_recalculation": {
+    "variants": {
+      "b": {
+        "positives": 200,
+        "negatives": 200,
+        "tp": 178,
+        "fn": 22,
+        "fp": 26,
+        "tn": 174,
+        "positives_sum_ok": true,
+        "negatives_sum_ok": true,
+        "fpr": {
+          "numerator": 26,
+          "denominator": 200,
+          "value": 0.13,
+          "text": "26/200"
+        },
+        "recall": {
+          "numerator": 178,
+          "denominator": 200,
+          "value": 0.89,
+          "text": "178/200"
+        },
+        "precision": {
+          "numerator": 178,
+          "denominator": 204,
+          "value": 0.8725490196078431,
+          "text": "178/204"
+        },
+        "accuracy": {
+          "numerator": 352,
+          "denominator": 400,
+          "value": 0.88,
+          "text": "352/400"
+        },
+        "latency_measured_n": 178,
+        "latency_imputed_n": 22,
+        "latency_imputation_rule": "mean measured ms on tp; fn imputed as 100ms"
+      },
+      "n": {
+        "positives": 200,
+        "negatives": 200,
+        "tp": 152,
+        "fn": 48,
+        "fp": 15,
+        "tn": 185,
+        "positives_sum_ok": true,
+        "negatives_sum_ok": true,
+        "fpr": {
+          "numerator": 15,
+          "denominator": 200,
+          "value": 0.075,
+          "text": "15/200"
+        },
+        "recall": {
+          "numerator": 152,
+          "denominator": 200,
+          "value": 0.76,
+          "text": "152/200"
+        },
+        "precision": {
+          "numerator": 152,
+          "denominator": 167,
+          "value": 0.9101796407185628,
+          "text": "152/167"
+        },
+        "accuracy": {
+          "numerator": 337,
+          "denominator": 400,
+          "value": 0.8425,
+          "text": "337/400"
+        },
+        "latency_measured_n": 152,
+        "latency_imputed_n": 48,
+        "latency_imputation_rule": "mean measured ms on tp; fn imputed as 100ms"
+      }
+    },
+    "declared_metrics": {
+      "fpr_b": 0.13,
+      "fpr_n": 0.075,
+      "lat_n": 39.268421052631574,
+      "rec_b": 0.89,
+      "rec_n": 0.76
+    },
+    "latency": {
+      "metric": "lat_n",
+      "declared_value_ms": 39.268421052631574,
+      "unit": "ms",
+      "measured_n": 152,
+      "imputed_n": 48,
+      "positives_total": 200,
+      "meaning": "arithmetic mean of synthetic ms values 20 + 0.1*i over the 152 detected TP events only; the 48 FN events are NOT in the denominator",
+      "measured_only_mean_ms": 39.268421052631574,
+      "all_positives_with_100ms_imputation_ms": 53.843999999999994,
+      "formula_all_positives": "(152 * lat_n + 48 * 100) / 200",
+      "latency_is_synthetic_index_formula": "latency_ms = 20 + 0.1*i (code rows index), not a phone/Core response measurement",
+      "counts_consistent": true
+    },
+    "script_recalc_metrics": {
+      "fpr_b": 0.13,
+      "fpr_n": 0.075,
+      "rec_b": 0.89,
+      "rec_n": 0.76,
+      "lat_n": 39.268421052631574
+    },
+    "recalc_matches_saved_metrics": true
+  },
+  "audit_on_final_evaluator": {
+    "evidence_present": true,
+    "can_confirm": false,
+    "publishable": false,
+    "recommended_decision": "revise_hypothesis",
+    "tradeoff_detected": false,
+    "criterion_passed": false,
+    "criterion_failures": [
+      "rec_n >= rec_b (0.76 vs 0.89)"
+    ],
+    "worsened_comparisons": [],
+    "units": {
+      "fpr_b": "fraction",
+      "fpr_n": "fraction",
+      "lat_n": "ms",
+      "rec_b": "fraction",
+      "rec_n": "fraction"
+    },
+    "blockers": [
+      "measurement_protocol_incomplete:latency_metric_basis",
+      "imputed_latency:b",
+      "latency_metric_basis_missing:b",
+      "imputed_latency:n",
+      "latency_metric_basis_missing:n",
+      "criterion_failed:rec_n >= rec_b",
+      "evidence_incomplete:measurement_protocol.latency_metric_basis",
+      "outcome_not_success:falsified"
+    ],
+    "data_blockers": [
+      "measurement_protocol_incomplete:latency_metric_basis",
+      "latency_metric_basis_missing:b",
+      "latency_metric_basis_missing:n",
+      "evidence_incomplete:measurement_protocol.latency_metric_basis"
+    ],
+    "notes": [
+      "Вариант b: 22 вменённых значений (измерено 178), но базис средней задержки не подтверждён как detected_only; нельзя считать, что вменённых значений нет в среднем.",
+      "Вариант n: 48 вменённых значений (измерено 152), но базис средней задержки не подтверждён как detected_only; нельзя считать, что вменённых значений нет в среднем."
+    ],
+    "missing_evidence": [
+      "measurement_protocol.latency_metric_basis"
+    ],
+    "metrics": {
+      "fpr_b": 0.13,
+      "fpr_n": 0.075,
+      "lat_n": 39.268421052631574,
+      "rec_b": 0.89,
+      "rec_n": 0.76
+    },
+    "verified_metrics": {
+      "fpr_b": 0.13,
+      "fpr_n": 0.075,
+      "lat_n": 39.268421052631574,
+      "rec_b": 0.89,
+      "rec_n": 0.76
+    },
+    "derived": {
+      "recall_b": 0.89,
+      "precision_b": 0.8725490196078431,
+      "false_positive_rate_b": 0.13,
+      "accuracy_b": 0.88,
+      "specificity_b": 0.87,
+      "false_negative_rate_b": 0.11,
+      "recall_n": 0.76,
+      "precision_n": 0.9101796407185628,
+      "false_positive_rate_n": 0.075,
+      "accuracy_n": 0.8425,
+      "specificity_n": 0.925,
+      "false_negative_rate_n": 0.24
+    },
+    "missed_events": {
+      "b": 22.0,
+      "n": 48.0
+    },
+    "imputed_latency": {
+      "b": 22.0,
+      "n": 48.0
+    },
+    "metric_checks": {
+      "fpr_b": "variant=b;verified=0.13",
+      "fpr_n": "variant=n;verified=0.075",
+      "rec_b": "variant=b;verified=0.89",
+      "rec_n": "variant=n;verified=0.76"
+    },
+    "latency_checks": {
+      "b": "measured_n=178;imputed_n=22;positives=200;tp=178;fn=22;basis=missing",
+      "n": "measured_n=152;imputed_n=48;positives=200;tp=152;fn=48;basis=missing"
+    },
+    "tradeoffs": [],
+    "label_independent_of_feature": false
+  },
+  "corrected_explanation": "Исправленное объяснение старого live4-опыта (по первичному result.json, seed 42, один синтетический holdout, sigma=0.35, метки y заданы индексом, задержка синтетическая 20+0.1*i мс): для порога 0.6 FPR = 15/200 = 0.075 против 26/200 = 0.13 у порога 0.4; recall = 152/200 = 0.76 против 178/200 = 0.89; lat_n = 39.268421… мс — это среднее измеренных синтетических значений только по 152 обнаруженным TP (measured_n=152, imputed_n=48, positives=200). 48 пропущенных FN в знаменатель этого среднего НЕ входят; вменённое значение 100 мс в 39.268 мс не добавлено. Если вменить каждому из 48 пропусков по 100 мс и делить на все 200 положительных событий, получилось бы (152×39.268421… + 48×100)/200 = 53.844 мс (синтетическая величина, не измерение). Критерий recall не выполнен даже в ослабленной проверке (0.76 < 0.89), поэтому конкретная пара фиксированных порогов 0.4/0.6 на одном уровне шума не проходит. Но это не опровергает всю исходную гипотезу: исходные критерии v1 требовали подбора порога по ROC, снижения FPR ≥30%, допуска −5 п.п. recall и проверки на двух уровнях SNR; выполненный вариант v2 проверял только фиксированные пороги и один уровень шума, поэтому ROC/two-SNR часть остаётся непроверенной и открытой. Ограничения: синтетические данные, один seed и уровень шума, метки и задержка заданы индексом, применимость только к этой синтетической постановке.",
+  "explanation_checks": {
+    "mentions_152_measured": true,
+    "mentions_48_missed": true,
+    "mentions_200_denominator": true,
+    "mentions_39_268": true,
+    "mentions_53_844": true,
+    "states_primary_measured_only": true,
+    "states_synthetic_limitation": true,
+    "distinguishes_variant_vs_hypothesis": true,
+    "numeric_53_844_matches": true,
+    "numeric_39_268_matches": true
+  },
+  "saved_derived_materials": {
+    "old_analysis_observation": "FPR снизился 0.13→0.075, но recall 0.89→0.76; задержка 39.3 мс включает 48 вменённых FN; метки зависимы от признака",
+    "contains_wrong_inclusion_claim": true,
+    "retracted_diary_entry_id": "evt_a6f7ff99e0b14717",
+    "diary_before_contains_entry": true,
+    "diary_after_contains_entry": false,
+    "initiative_closed_after_forget": true,
+    "explain_after_forget": "Проект не найден.",
+    "journal_after_forget": "Записей проекта нет.",
+    "sources_after_forget": "Источников нет."
+  },
+  "conclusion": "The old live4 explanation is corrected: 39.268 ms is measured-only over 152 TPs; including 48 FN at 100 ms would be 53.844 ms. The fixed 0.4/0.6 pair on one noise level fails the recall criterion, but the original ROC/two-SNR hypothesis remains untested; criteria v1/v2 mismatch is recorded and not backdated. The old erroneous diary/initiative were retracted/closed."
+}

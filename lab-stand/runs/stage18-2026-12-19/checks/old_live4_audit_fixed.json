@@ -1,0 +1,90 @@
+{
+  "evidence_present": true,
+  "can_confirm": false,
+  "publishable": false,
+  "recommended_decision": "revise_hypothesis",
+  "tradeoff_detected": false,
+  "criterion_passed": false,
+  "criterion_failures": [
+    "rec_n >= rec_b (0.76 vs 0.89)"
+  ],
+  "worsened_comparisons": [],
+  "units": {
+    "fpr_b": "fraction",
+    "fpr_n": "fraction",
+    "lat_n": "ms",
+    "rec_b": "fraction",
+    "rec_n": "fraction"
+  },
+  "blockers": [
+    "measurement_protocol_incomplete:latency_metric_basis",
+    "imputed_latency:b",
+    "latency_metric_basis_missing:b",
+    "imputed_latency:n",
+    "latency_metric_basis_missing:n",
+    "criterion_failed:rec_n >= rec_b",
+    "evidence_incomplete:measurement_protocol.latency_metric_basis",
+    "outcome_not_success:falsified"
+  ],
+  "data_blockers": [
+    "measurement_protocol_incomplete:latency_metric_basis",
+    "latency_metric_basis_missing:b",
+    "latency_metric_basis_missing:n",
+    "evidence_incomplete:measurement_protocol.latency_metric_basis"
+  ],
+  "notes": [
+    "Вариант b: 22 вменённых значений (измерено 178), но базис средней задержки не подтверждён как detected_only; нельзя считать, что вменённых значений нет в среднем.",
+    "Вариант n: 48 вменённых значений (измерено 152), но базис средней задержки не подтверждён как detected_only; нельзя считать, что вменённых значений нет в среднем."
+  ],
+  "missing_evidence": [
+    "measurement_protocol.latency_metric_basis"
+  ],
+  "metrics": {
+    "fpr_b": 0.13,
+    "fpr_n": 0.075,
+    "lat_n": 39.268421052631574,
+    "rec_b": 0.89,
+    "rec_n": 0.76
+  },
+  "verified_metrics": {
+    "fpr_b": 0.13,
+    "fpr_n": 0.075,
+    "lat_n": 39.268421052631574,
+    "rec_b": 0.89,
+    "rec_n": 0.76
+  },
+  "derived": {
+    "recall_b": 0.89,
+    "precision_b": 0.8725490196078431,
+    "false_positive_rate_b": 0.13,
+    "accuracy_b": 0.88,
+    "specificity_b": 0.87,
+    "false_negative_rate_b": 0.11,
+    "recall_n": 0.76,
+    "precision_n": 0.9101796407185628,
+    "false_positive_rate_n": 0.075,
+    "accuracy_n": 0.8425,
+    "specificity_n": 0.925,
+    "false_negative_rate_n": 0.24
+  },
+  "missed_events": {
+    "b": 22.0,
+    "n": 48.0
+  },
+  "imputed_latency": {
+    "b": 22.0,
+    "n": 48.0
+  },
+  "metric_checks": {
+    "fpr_b": "variant=b;verified=0.13",
+    "fpr_n": "variant=n;verified=0.075",
+    "rec_b": "variant=b;verified=0.89",
+    "rec_n": "variant=n;verified=0.76"
+  },
+  "latency_checks": {
+    "b": "measured_n=178;imputed_n=22;positives=200;tp=178;fn=22;basis=missing",
+    "n": "measured_n=152;imputed_n=48;positives=200;tp=152;fn=48;basis=missing"
+  },
+  "tradeoffs": [],
+  "label_independent_of_feature": false
+}

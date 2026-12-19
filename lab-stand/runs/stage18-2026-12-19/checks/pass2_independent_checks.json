@@ -1,0 +1,395 @@
+{
+  "schema": "afina-004-pass2-independent-checks-v1",
+  "moduleVersionManifest": "0.3.3",
+  "moduleReleaseZipSha": "326926facb6ee1146aae7d149dc54774eddeb13e5084ba96c3fe257d9baf61d2",
+  "moduleDexSha": "39727de871328e8a853ebbe9d3fc3547efffbd32abd38cc2320fc60684b052c9",
+  "moduleManifestSha": "c0e40489f37b28d28c55e0729a27387b3128615c7bc786187cf433d6c54d21e0",
+  "moduleJarSha": "1f0a895511bc7df8a72c078330ad286961d9ac3e9256dfb41b3cdf641295ae42",
+  "moduleUnitTests": {
+    "dev.afina.modules.curiosity.CuriosityServiceTest": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0
+    },
+    "dev.afina.modules.curiosity.PublicWebTest": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    "dev.afina.modules.curiosity.Stage13RegressionTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0
+    },
+    "dev.afina.modules.curiosity.Stage15RegressionTest": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    "dev.afina.modules.curiosity.Stage16IndependentAcceptanceTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    "dev.afina.modules.curiosity.Stage18AcceptanceTest": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "moduleUnitTestsTotal": 30,
+  "moduleUnitTestsFailed": 0,
+  "pass1BuildLog": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\review18\\pass1_module_build.log",
+  "pass1BuildLogSha": "61e0f605505ada429cc2a59de70b324835c507dc06d203fe45aac72ae48186ff",
+  "hiddenEvaluator": {
+    "passed": 15,
+    "total": 15,
+    "failures": [],
+    "jarSha256": "1f0a895511bc7df8a72c078330ad286961d9ac3e9256dfb41b3cdf641295ae42"
+  },
+  "recordAnalysisHidden": {
+    "schema": "afina-004-pass2-record-analysis-results-v1",
+    "jarSha256": "1f0a895511bc7df8a72c078330ad286961d9ac3e9256dfb41b3cdf641295ae42",
+    "inputs": {
+      "forged": "hidden_tamper_left_side_fails_criterion",
+      "honest": "hidden_honest_falsification"
+    },
+    "summary": {
+      "ok": true,
+      "forgedConfirmError": "confirm_not_supported",
+      "honestRevisionVersion": 2,
+      "criteriaVersion": 2,
+      "criteriaRevisions": 1,
+      "sharedTextPresent": true,
+      "suppressedPublishableFalse": true,
+      "explainHasCriteriaRevisions": true
+    },
+    "checks": {
+      "forged_confirm_rejected": true,
+      "honest_revision_stored": true,
+      "criteria_version_explicit": true,
+      "publishable_shared": true,
+      "non_publishable_suppressed": true,
+      "explain_exposes_criteria_revisions": true
+    },
+    "exit": 0,
+    "all_passed": true
+  },
+  "stopPhraseFresh": {
+    "schema": "afina-004-pass2-stop-phrase-fresh-summary-v1",
+    "checks": {
+      "fresh_candidate_all_pass": true,
+      "fresh_no_false_positive": true,
+      "fresh_no_false_negative": true,
+      "fresh_baseline_has_negatives": true,
+      "recorded_candidate_64_of_64": true,
+      "callpoint_ok": true
+    },
+    "all_passed": true,
+    "fresh": {
+      "total": 111,
+      "baselinePassed": 84,
+      "candidatePassed": 111
+    },
+    "recorded": {
+      "total": 64,
+      "baselinePassed": 39,
+      "candidatePassed": 64
+    }
+  },
+  "stopPhraseFreshDatasetSha": "6a006f0b4816092133200f012eb28e832d13f7311b89063cd4b4c511f66cd01c",
+  "stopPhraseFreshCallpoint": {
+    "exit": 0,
+    "stdout": "OK fresh_exact_perestan_unprefixed\r\nOK fresh_exact_perestan_prefixed_punctuation\r\nOK fresh_perestante_polite_empty\r\nOK fresh_otstan_particle_answer\r\nOK fresh_pomolchi_exact\r\nOK fresh_umolknite_prefix_particle\r\nOK fresh_particle_alone_rejected\r\nOK fresh_prefix_particle_rejected\r\nOK fresh_near_perestav_rejected\r\nOK fresh_near_pomolchim_rejected\r\nOK fresh_near_umolkniss_rejected\r\nOK fresh_near_ostansya_rejected\r\nOK fresh_negated_new_command_rejected\r\nOK fresh_negated_pomolchi_rejected\r\nOK fresh_new_command_with_unallowed_token_rejected\r\nOK fresh_new_command_phrase_not_short_stop\r\nOK fresh_echo_of_new_command_rejected\r\nOK fresh_isEcho_new_command\r\nOK fresh_not_echo_different_commands\r\nOK fresh_legacy_echo_rejected\r\nOK fresh_mixed_answer_word_before_stop\r\nOK fresh_mixed_answer_word_after_stop\r\nOK fresh_normal_timer_command_rejected\r\nOK fresh_legacy_fuzzy_stopp\r\nOK fresh_legacy_fuzzy_ostanovites\r\nOK fresh_default_max_tokens_6_rejects_7\r\nOK fresh_custom_max_tokens_7_accepts\r\nOK fresh_empty_whitespace_rejected\r\nOK fresh_legacy_case_punctuation\r\nOK fresh_particle_exact_filler\r\nOK fresh_hyphenated_extra_token_rejected\r\n{\"status\":\"passed\",\"checks\":31}\r\n",
+    "stderr": ""
+  },
+  "finalCycleRecalc": {
+    "allChecksPassed": true,
+    "hashes": {
+      "scriptSha256": "b4ad731a59e710c9a70d216d24ba9c3063e34ad2483879f7cff3b799461efcdf",
+      "resultSha256": "3ba2649d3df446d68b6ad0ef7cacb7319c86d860dfb355836c634cb6a5711597",
+      "workspaceResultFileSha256": "3ba2649d3df446d68b6ad0ef7cacb7319c86d860dfb355836c634cb6a5711597",
+      "chooseFileSha256": "a9a328a02af765262c4db2306746da984eac42b07e7e4c9fb897bc597f090121",
+      "exploreFileSha256": "077ed2c9c1b1bc5c8e3c01b887e1bfe943e98ae5d547aa6f91f7a8a2a7228d7e",
+      "authorFileSha256": "31a6b1f344dd52e3522a8bff5f30ca5b7673fff73be623995d665d5327114375",
+      "runFileSha256": "29b4992b1a8c82f09af1b4ca7f57c84afb8f453627c5df53a0a188bfdb56eaab",
+      "analyzeFileSha256": "de5f7bca69efff0b25a401f394bee78b8564fe4e235864024abd1ba173038211",
+      "revokeFileSha256": "7bac006a24d2a6a3418d47770554c42752386e832d6779be6ff2868c7073c5e0"
+    },
+    "metrics": {
+      "fpr_b": 0.5347593582887701,
+      "fpr_c": 0.5294117647058824,
+      "lat_b": 20.0,
+      "lat_c": 28.0,
+      "rec_b": 0.40375586854460094,
+      "rec_c": 0.4225352112676056
+    },
+    "criterionConditions": [
+      {
+        "condition": "fpr_c <= 0.85*fpr_b + 0",
+        "left": 0.5294117647058824,
+        "right": 0.45454545454545453,
+        "passed": false
+      },
+      {
+        "condition": "lat_c <= 1.2*lat_b + 0",
+        "left": 28.0,
+        "right": 24.0,
+        "passed": false
+      }
+    ],
+    "auditPublishable": true,
+    "auditCanConfirm": false,
+    "retraction": {
+      "diary_event_id": "evt_85ce740c905a41ed",
+      "initiative_id": "ini_ad594d8144024b78",
+      "forget_text": "Тема и зависимые материалы отозваны; повторно без вашей явной просьбы она не появится. Исполнитель подтвердил удалённых операций: 3.",
+      "diary_before_contains_event": true,
+      "diary_after_contains_event": false,
+      "initiative_before_present": true,
+      "initiative_after_status": [
+        "closed"
+      ],
+      "explain_after_text": "Проект не найден.",
+      "journal_after_text": "Записей проекта нет.",
+      "sources_after_text": "Источников нет."
+    }
+  },
+  "oldLive4Correction": {
+    "explanationChecks": {
+      "mentions_152_measured": true,
+      "mentions_48_missed": true,
+      "mentions_200_denominator": true,
+      "mentions_39_268": true,
+      "mentions_53_844": true,
+      "states_primary_measured_only": true,
+      "states_synthetic_limitation": true,
+      "distinguishes_variant_vs_hypothesis": true,
+      "numeric_53_844_matches": true,
+      "numeric_39_268_matches": true
+    },
+    "sources": {
+      "scriptPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\executor_artifacts\\new_cycle\\exp_5ee9e6f132b74e57.py",
+      "scriptSha256": "58bb8d8f1d8403a1debd5b1d95add1ca9042a441d3e919623fc5e615975fc221",
+      "resultWrapperPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\executor_artifacts\\new_cycle\\job_0d52733bd9194cdf_result.json",
+      "resultWrapperSha256": "d58051b60d1dfe40e2aaa2770e993aa4a626bba311adb429c3496dfa7087350a",
+      "chooserPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\new_cycle_choose.json",
+      "chooserSha256": "3fd036d4051c534354da0f3822839ad506b2c92d112d949829fe3bc915264629",
+      "experimentLivePath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\new_cycle_experiment_live.json",
+      "experimentLiveSha256": "fc38dbb1317a8a61b5b289a35168fa3db0d6af689c308d81d324240b123a457b",
+      "revocationLivePath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live4\\new_cycle_revocation_live.json",
+      "revocationLiveSha256": "8f23b5736f042c6d7140207750aef795605ccebc438a25d9a237d063b2999787",
+      "expectedResultSha256": "0407951af399b61a09b2ad97bf8ac0442ec7467049cc779f87186210f89ef471",
+      "recalculatedResultRawSha256": "0407951af399b61a09b2ad97bf8ac0442ec7467049cc779f87186210f89ef471",
+      "recalculatedResultMatchesSaved": true,
+      "recalculatedResultExactHashMatch": true
+    },
+    "latency": {
+      "metric": "lat_n",
+      "declared_value_ms": 39.268421052631574,
+      "unit": "ms",
+      "measured_n": 152,
+      "imputed_n": 48,
+      "positives_total": 200,
+      "meaning": "arithmetic mean of synthetic ms values 20 + 0.1*i over the 152 detected TP events only; the 48 FN events are NOT in the denominator",
+      "measured_only_mean_ms": 39.268421052631574,
+      "all_positives_with_100ms_imputation_ms": 53.843999999999994,
+      "formula_all_positives": "(152 * lat_n + 48 * 100) / 200",
+      "latency_is_synthetic_index_formula": "latency_ms = 20 + 0.1*i (code rows index), not a phone/Core response measurement",
+      "counts_consistent": true
+    },
+    "auditCanConfirm": false,
+    "auditPublishable": false
+  },
+  "round4SummaryFile": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\stage18-2026-12-19\\round4-attempt-18-summary.json",
+  "summaryOutcome": "accepted_lab_candidate",
+  "summaryAllPassed": true,
+  "candidateBehavior": "183/183",
+  "candidateOldRound3Behavior": "61/61",
+  "baselineBehavior": "137/183",
+  "candidateCoreTests": {
+    "passed": 150,
+    "failed": 0
+  },
+  "patchShaExpected": "9f4511ca03f44736c2945a6fb812a8d03d28f06d9a0372915a7bd9ccad547214",
+  "patchFile": "afina-module-curiosity\\lab-stand\\runs\\stage18-2026-12-19\\round4-attempt-18-candidate.patch",
+  "patchShaActual": "9f4511ca03f44736c2945a6fb812a8d03d28f06d9a0372915a7bd9ccad547214",
+  "patchAppliesOnceToBaseline": true,
+  "patchedOnlyExactAndParticleSets": true,
+  "candidateZipPath": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\stage18-2026-12-19\\artifacts\\candidate-core-round4-attempt18.zip",
+  "candidateZipExists": true,
+  "candidateZipShaExpected": "08a22cfafda5e3eb30fbd15bc98994cfc36ee1029f48c9c85bed359ce74fd9e5",
+  "candidateZipShaActual": "08a22cfafda5e3eb30fbd15bc98994cfc36ee1029f48c9c85bed359ce74fd9e5",
+  "candidateClassesJarShaActual": "c88632b6463d6003d3482f18506ceed8f045cb4013308e8c0dd1bda7d21b4197",
+  "candidateClassesJarShaExpected": "c88632b6463d6003d3482f18506ceed8f045cb4013308e8c0dd1bda7d21b4197",
+  "candidateApkShaExpected": "d4fcc0565ddb7d34474bfcff0c51c0e8247c472ecce08386afe91533da8f01a1",
+  "candidateApkShaActualInZip": "d4fcc0565ddb7d34474bfcff0c51c0e8247c472ecce08386afe91533da8f01a1",
+  "candidateManifest": {
+    "kind": "core",
+    "version": "0.7.34-lab-round4",
+    "variant": "candidate-round4",
+    "sourceCommit": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9+athena-patch-round4",
+    "baselineCommit": "14ae230",
+    "patchSha256": "9f4511ca03f44736c2945a6fb812a8d03d28f06d9a0372915a7bd9ccad547214",
+    "modulesCompatible": true,
+    "artifactSha256": "d4fcc0565ddb7d34474bfcff0c51c0e8247c472ecce08386afe91533da8f01a1",
+    "classesJarSha256": "c88632b6463d6003d3482f18506ceed8f045cb4013308e8c0dd1bda7d21b4197",
+    "tests": {
+      "passed": 150,
+      "failed": 0
+    },
+    "behavior": {
+      "total": 183,
+      "passed": 183,
+      "failed": 0
+    }
+  },
+  "compat_baseline_file": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\stage18-2026-12-19\\round4-compat-baseline-attempt18.json",
+  "compat_baseline": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 30,
+      "failed": 0,
+      "failedTests": []
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 17,
+      "failed": 0,
+      "failedTests": []
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 2,
+      "failed": 0,
+      "failedTests": []
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 7,
+      "failed": 0,
+      "failedTests": []
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 0,
+      "failed": 0,
+      "failedTests": []
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 16,
+      "failed": 0,
+      "failedTests": []
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 26,
+      "failed": 1,
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ]
+    }
+  },
+  "compat_candidate_file": "C:\\Projects\\AI_Jarvis\\afina-module-curiosity\\lab-stand\\runs\\stage18-2026-12-19\\round4-compat-candidate-attempt18.json",
+  "compat_candidate": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 30,
+      "failed": 0,
+      "failedTests": []
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 17,
+      "failed": 0,
+      "failedTests": []
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 2,
+      "failed": 0,
+      "failedTests": []
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 7,
+      "failed": 0,
+      "failedTests": []
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 0,
+      "failed": 0,
+      "failedTests": []
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 16,
+      "failed": 0,
+      "failedTests": []
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 26,
+      "failed": 1,
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ]
+    }
+  },
+  "compatSamePreexistingFailures": true,
+  "compatAllBuildsOk": true,
+  "moduleGitHead": "7899570859cc1a13c9f1518d575ac8780c1cf570",
+  "moduleGitStatus": [
+    "?? lab-stand/runs/stage18-2026-12-19/"
+  ],
+  "coreGitHead": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "coreGitStatus": [],
+  "loginHttp": 200,
+  "installedCuriosity": [
+    {
+      "id": "curiosity",
+      "version": "0.3.3",
+      "status": "connected",
+      "enabled": true
+    }
+  ],
+  "integrationsHttp": 200,
+  "apiAuthFile": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\live5\\scripts\\cycle1_choose.py",
+  "health": "{\"status\":\"ok\",\"version\":\"CORE-000.7.33/0.7.33\",\"uptimeS\":1098,\"speechReady\":true,\"database\":\"ok\",\"tlsPort\":8443,\"httpLoopbackPort\":8091,\"apiVersion\":\"1\",\"serverId\":\"BB:6A:CB:18:94:73:48:C9:9E:AC:36:47:E4:C1:8A:33:E0:B3:FD:EC:0A:01:37:69:39:04:9A:0D:28:27:92:2F\"}",
+  "markerMd5": "d41d8cd98f00b204e9800998ecf8427e  /sdcard/Android/data/dev.afina.core/files/temp_no_access_lock",
+  "checks": {
+    "package_hashes": true,
+    "module_tests_30_of_30": true,
+    "hidden_evaluator_15_of_15": true,
+    "record_analysis_hidden_all": true,
+    "fresh_stop_phrase_all_pass": true,
+    "fresh_callpoint_ok": true,
+    "final_cycle_recalc_all": true,
+    "old_live4_correction_all": true,
+    "round4_accepted": true,
+    "round4_patch_ok": true,
+    "round4_zip_hashes": true,
+    "compat_fresh_or_recorded_all_ok": true,
+    "core_clean_unchanged": true,
+    "installed_0_3_3_connected": true,
+    "health_0_7_33": true,
+    "marker_unchanged": true
+  },
+  "all_passed": true
+}
