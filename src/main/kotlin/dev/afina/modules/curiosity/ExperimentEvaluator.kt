@@ -450,9 +450,28 @@ object ExperimentEvaluator {
                         val op = str(c, "op")
                         val rightName = str(c, "other_metric")
                         val rightValue = num(c, "value")
+                        val factorRaw = num(c, "factor")
+                        val offsetRaw = num(c, "offset")
+                        val factor = factorRaw ?: 1.0
+                        val offset = offsetRaw ?: 0.0
                         if (leftName.isBlank() || op !in setOf("<", "<=", ">", ">=", "==", "!=") ||
                             (rightName.isBlank() && rightValue == null)) {
                             blockers += "criterion_incomplete"
+                            evaluable = false
+                            continue
+                        }
+                        if (rightName.isNotBlank() && rightValue != null) {
+                            blockers += "criterion_condition_ambiguous:$leftName"
+                            evaluable = false
+                            continue
+                        }
+                        if (rightName.isBlank() && (factorRaw != null || offsetRaw != null)) {
+                            blockers += "criterion_condition_ambiguous:$leftName"
+                            evaluable = false
+                            continue
+                        }
+                        if (!factor.isFinite() || !offset.isFinite()) {
+                            blockers += "criterion_condition_non_finite:$leftName"
                             evaluable = false
                             continue
                         }
@@ -473,17 +492,18 @@ object ExperimentEvaluator {
                             continue
                         }
                         val left = effectiveMetrics[leftName]
-                        val right = if (rightName.isNotBlank()) effectiveMetrics[rightName] else rightValue
+                        val baseRight = if (rightName.isNotBlank()) effectiveMetrics[rightName] else rightValue
                         if (left == null || !left.isFinite()) {
                             blockers += "criterion_metric_missing:$leftName"
                             evaluable = false
                             continue
                         }
-                        if (right == null || !right.isFinite()) {
+                        if (baseRight == null || !baseRight.isFinite()) {
                             blockers += "criterion_metric_missing:${rightName.ifBlank { "value" }}"
                             evaluable = false
                             continue
                         }
+                        val right = baseRight * factor + offset
                         val pass = when (op) {
                             "<" -> left < right
                             "<=" -> left <= right
@@ -820,6 +840,8 @@ object ExperimentEvaluator {
                 (c["op"] ?: c["o"])?.let { co["op"] = it }
                 (c["other_metric"] ?: c["om"])?.let { co["other_metric"] = it }
                 (c["value"] ?: c["v"])?.let { co["value"] = it }
+                (c["factor"] ?: c["fc"])?.let { co["factor"] = it }
+                (c["offset"] ?: c["of"])?.let { co["offset"] = it }
                 JsonObject(co)
             })
         }

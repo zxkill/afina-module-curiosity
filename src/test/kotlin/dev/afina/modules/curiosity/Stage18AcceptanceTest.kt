@@ -93,6 +93,17 @@ class Stage18AcceptanceTest {
         assertTrue(tamperCand.blockers.any { it.startsWith("metric_inconsistent_with_counts:fpr_cold_batch:cold_batch:0.15") })
         assertTrue(tamperCand.blockers.contains("criterion_failed:fpr_cold_batch <= fpr_warm_batch"))
         assertTrue(tamperCand.criterionPassed == false)
+
+        // Criterion with other_metric supports explicit factor/offset and rejects ambiguous om+value.
+        val scaledCrit = """{"all":[{"m":"fpr_cold_batch","o":"<=","om":"fpr_warm_batch","fc":0.8}],"so":"success","fo":"falsified"}"""
+        val scaled = audit("success", """{"fpr_warm_batch":0.2,"fpr_cold_batch":0.1,"recall_cold_batch":1.0,"latency_cold_batch":30}""",
+            baseVariants, baseUnits, protocol, scaledCrit, definitions)
+        assertTrue("0.1 <= 0.8*0.2 must confirm: ${scaled.blockers}", scaled.canConfirm)
+        val ambiguousCond = audit("success", """{"fpr_warm_batch":0.2,"fpr_cold_batch":0.1,"recall_cold_batch":1.0,"latency_cold_batch":30}""",
+            baseVariants, baseUnits, protocol,
+            """{"all":[{"m":"fpr_cold_batch","o":"<=","om":"fpr_warm_batch","v":0.8}],"so":"success","fo":"falsified"}""", definitions)
+        assertFalse(ambiguousCond.canConfirm)
+        assertTrue(ambiguousCond.blockers.any { it.startsWith("criterion_condition_ambiguous:fpr_cold_batch") })
     }
 
     @Test fun stage18_accepts_justified_rounding_and_rejects_ambiguity_missing_link_or_definition() {
