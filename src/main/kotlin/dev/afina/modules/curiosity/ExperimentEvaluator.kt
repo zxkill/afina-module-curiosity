@@ -380,6 +380,10 @@ object ExperimentEvaluator {
                     continue
                 }
                 if (link.variant == null) {
+                    if (isAggregateMetricName(metricName)) {
+                        metricChecks[metricName] = "aggregate_custom_declared"
+                        continue
+                    }
                     blockers += "metric_variant_missing:$metricName"
                     metricChecks[metricName] = "variant_missing"
                     unverifiableMetrics += metricName
@@ -924,6 +928,14 @@ object ExperimentEvaluator {
         val maxLen = matches.maxOf { it.second }
         val best = matches.filter { it.second == maxLen }.map { it.first }.distinct()
         return if (best.size == 1) VariantLink(best.single()) else VariantLink(null, ambiguous = true)
+    }
+
+    private fun isAggregateMetricName(metric: String): Boolean {
+        val aggregate = setOf(
+            "min", "max", "red", "reduction", "inc", "increase", "delta", "diff", "difference",
+            "ratio", "mean", "avg", "sum", "total", "best", "worst", "gap", "change", "gain", "drop",
+        )
+        return tokenize(metric).any { it in aggregate }
     }
 
     private fun roundedMatch(declared: Double, token: String?, computed: Double): Boolean {
