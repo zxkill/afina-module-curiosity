@@ -5869,7 +5869,7 @@
       "ok": true,
       "dexBuilt": true,
       "taskExit": 0,
-      "passed": 24,
+      "passed": 26,
       "failed": 0,
       "tests": [
         "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
@@ -5895,10 +5895,12 @@
         "stage13_experimentAuditTradeoffInconsistentCountsAndConfirmableEvidence",
         "stage16_promptsDemandUnitsProtocolCriterionAndMetricSemantics",
         "stage15_verifiesSuccessCriterionUnitsProtocolAndOldCycleMeaning",
-        "stage15_rejectsNoObservationsNegativeCountsRangeViolationAndLatencyCountMismatch"
+        "stage15_rejectsNoObservationsNegativeCountsRangeViolationAndLatencyCountMismatch",
+        "stage16_independentPositiveControlAndRawNumberRejections",
+        "stage16_independentCriterionPartsProtocolAndUnits"
       ],
       "failedTests": [],
-      "elapsedSec": 145.9,
+      "elapsedSec": 131.2,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -5928,7 +5930,7 @@
         "readKeepsSpeechShortAndBodyOnScreen"
       ],
       "failedTests": [],
-      "elapsedSec": 101.9,
+      "elapsedSec": 89.5,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -5943,7 +5945,7 @@
         "emptyDataIsExplicitAndNotInvented"
       ],
       "failedTests": [],
-      "elapsedSec": 69.9,
+      "elapsedSec": 76.3,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -5963,7 +5965,7 @@
         "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
       ],
       "failedTests": [],
-      "elapsedSec": 122.6,
+      "elapsedSec": 125.5,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -5975,7 +5977,7 @@
       "failed": 0,
       "tests": [],
       "failedTests": [],
-      "elapsedSec": 77.2,
+      "elapsedSec": 78.9,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -6004,7 +6006,7 @@
         "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
       ],
       "failedTests": [],
-      "elapsedSec": 114.3,
+      "elapsedSec": 119.5,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -6045,9 +6047,9 @@
       "failedTests": [
         "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
       ],
-      "elapsedSec": 107.6,
+      "elapsedSec": 111.4,
       "testTaskValid": true,
-      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 45s\n7 actionable tasks: 7 executed\n"
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 49s\n7 actionable tasks: 7 executed\n"
     }
   },
   "moduleCompatCandidate": {
@@ -6055,7 +6057,7 @@
       "ok": true,
       "dexBuilt": true,
       "taskExit": 0,
-      "passed": 24,
+      "passed": 26,
       "failed": 0,
       "tests": [
         "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
@@ -6081,10 +6083,12 @@
         "stage13_experimentAuditTradeoffInconsistentCountsAndConfirmableEvidence",
         "stage16_promptsDemandUnitsProtocolCriterionAndMetricSemantics",
         "stage15_verifiesSuccessCriterionUnitsProtocolAndOldCycleMeaning",
-        "stage15_rejectsNoObservationsNegativeCountsRangeViolationAndLatencyCountMismatch"
+        "stage15_rejectsNoObservationsNegativeCountsRangeViolationAndLatencyCountMismatch",
+        "stage16_independentPositiveControlAndRawNumberRejections",
+        "stage16_independentCriterionPartsProtocolAndUnits"
       ],
       "failedTests": [],
-      "elapsedSec": 147.0,
+      "elapsedSec": 128.5,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -6114,7 +6118,7 @@
         "readKeepsSpeechShortAndBodyOnScreen"
       ],
       "failedTests": [],
-      "elapsedSec": 101.2,
+      "elapsedSec": 88.6,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -6129,7 +6133,7 @@
         "emptyDataIsExplicitAndNotInvented"
       ],
       "failedTests": [],
-      "elapsedSec": 72.1,
+      "elapsedSec": 76.4,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -6149,7 +6153,7 @@
         "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
       ],
       "failedTests": [],
-      "elapsedSec": 120.9,
+      "elapsedSec": 125.7,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -6161,7 +6165,7 @@
       "failed": 0,
       "tests": [],
       "failedTests": [],
-      "elapsedSec": 78.7,
+      "elapsedSec": 80.6,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -6190,7 +6194,7 @@
         "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
       ],
       "failedTests": [],
-      "elapsedSec": 110.1,
+      "elapsedSec": 120.3,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -6231,9 +6235,9 @@
       "failedTests": [
         "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
       ],
-      "elapsedSec": 111.6,
+      "elapsedSec": 115.9,
       "testTaskValid": true,
-      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 49s\n7 actionable tasks: 7 executed\n"
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 53s\n7 actionable tasks: 7 executed\n"
     }
   },
   "patch": {
@@ -6257,7 +6261,7 @@
   "candidateArtifact": {
     "version": "0.7.34-lab-round4",
     "zipPath": "lab-stand\\runs\\core4-2026-12-19\\artifacts\\candidate-core-round4-attempt3.zip",
-    "zipSha256": "f99fe4779c6547608caeeef051c0ccf9c85b1fdf97e45c470cb21760e27133e5",
+    "zipSha256": "31c0057f0c4d93847448d165f5b1332cdf695e89dd7725bdbe3d4e639313198b",
     "apkSha256": "d4fcc0565ddb7d34474bfcff0c51c0e8247c472ecce08386afe91533da8f01a1",
     "classesJarSha256": "c88632b6463d6003d3482f18506ceed8f045cb4013308e8c0dd1bda7d21b4197",
     "reportPath": "lab-stand\\runs\\core4-2026-12-19\\round4-candidate-report-attempt3.json"

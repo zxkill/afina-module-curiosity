@@ -4,7 +4,7 @@
       "ok": true,
       "dexBuilt": true,
       "taskExit": 0,
-      "passed": 24,
+      "passed": 26,
       "failed": 0,
       "tests": [
         "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
@@ -30,10 +30,12 @@
         "stage13_experimentAuditTradeoffInconsistentCountsAndConfirmableEvidence",
         "stage16_promptsDemandUnitsProtocolCriterionAndMetricSemantics",
         "stage15_verifiesSuccessCriterionUnitsProtocolAndOldCycleMeaning",
-        "stage15_rejectsNoObservationsNegativeCountsRangeViolationAndLatencyCountMismatch"
+        "stage15_rejectsNoObservationsNegativeCountsRangeViolationAndLatencyCountMismatch",
+        "stage16_independentPositiveControlAndRawNumberRejections",
+        "stage16_independentCriterionPartsProtocolAndUnits"
       ],
       "failedTests": [],
-      "elapsedSec": 147.0,
+      "elapsedSec": 128.5,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -63,7 +65,7 @@
         "readKeepsSpeechShortAndBodyOnScreen"
       ],
       "failedTests": [],
-      "elapsedSec": 101.2,
+      "elapsedSec": 88.6,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -78,7 +80,7 @@
         "emptyDataIsExplicitAndNotInvented"
       ],
       "failedTests": [],
-      "elapsedSec": 72.1,
+      "elapsedSec": 76.4,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -98,7 +100,7 @@
         "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
       ],
       "failedTests": [],
-      "elapsedSec": 120.9,
+      "elapsedSec": 125.7,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -110,7 +112,7 @@
       "failed": 0,
       "tests": [],
       "failedTests": [],
-      "elapsedSec": 78.7,
+      "elapsedSec": 80.6,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -139,7 +141,7 @@
         "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
       ],
       "failedTests": [],
-      "elapsedSec": 110.1,
+      "elapsedSec": 120.3,
       "testTaskValid": true,
       "diagnostics": ""
     },
@@ -180,9 +182,9 @@
       "failedTests": [
         "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
       ],
-      "elapsedSec": 111.6,
+      "elapsedSec": 115.9,
       "testTaskValid": true,
-      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 49s\n7 actionable tasks: 7 executed\n"
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 53s\n7 actionable tasks: 7 executed\n"
     }
   }
 }

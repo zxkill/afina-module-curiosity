@@ -1,13 +1,13 @@
 {
   "passed": 150,
   "failed": 0,
-  "artifactSha256": "f99fe4779c6547608caeeef051c0ccf9c85b1fdf97e45c470cb21760e27133e5",
+  "artifactSha256": "31c0057f0c4d93847448d165f5b1332cdf695e89dd7725bdbe3d4e639313198b",
   "variant": "candidate-round4",
   "version": "0.7.34-lab-round4",
   "suite": "core-testDebugUnitTest",
   "artifact": {
     "apkSha256": "d4fcc0565ddb7d34474bfcff0c51c0e8247c472ecce08386afe91533da8f01a1",
-    "zipSha256": "f99fe4779c6547608caeeef051c0ccf9c85b1fdf97e45c470cb21760e27133e5",
+    "zipSha256": "31c0057f0c4d93847448d165f5b1332cdf695e89dd7725bdbe3d4e639313198b",
     "classesJarSha256": "c88632b6463d6003d3482f18506ceed8f045cb4013308e8c0dd1bda7d21b4197"
   },
   "behavior": {
