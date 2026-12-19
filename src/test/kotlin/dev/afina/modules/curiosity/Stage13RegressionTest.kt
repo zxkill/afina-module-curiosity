@@ -238,7 +238,13 @@ class Stage13RegressionTest {
           "evidence": {
             "hypothesis_check": "checked against predeclared criterion",
             "metric_definitions": {"accuracy": "tp/(tp+fn)", "latency_ms": "mean measured latency"},
+            "units": {"accuracy": "fraction", "latency_ms": "ms"},
+            "measurement_protocol": {"feature": "synthetic score", "label": "truth", "split": "fixed holdout",
+              "latency_measured_on": "tp", "latency_imputed_on": "fn", "latency_measured_unit": "ms",
+              "latency_metric_basis": "detected_only"},
             "variants": $variants,
+            "criterion": {"all_of": [{"metric": "accuracy", "op": ">=", "value": 0.9}],
+              "success_outcome": "success", "failure_outcome": "falsified"},
             "comparisons": [],
             "label_independence": {"labels_independent_from_feature": false, "note": "labels depend on the feature"},
             "counterexamples": ["an edge case was checked"],
@@ -342,7 +348,7 @@ class Stage13RegressionTest {
         val incAudit = ExperimentEvaluator.audit(inconsistent)
         assertFalse(incAudit.canConfirm)
         assertTrue(incAudit.blockers.contains("inconsistent_positives:default"))
-        assertTrue(incAudit.blockers.contains("imputed_latency:default"))
+        assertTrue(incAudit.blockers.contains("latency_imputed_n_mismatch:default:imputed=5!=fn=10"))
 
         // Another example where one metric improves while another worsens but counts are otherwise clean.
         val tradeoffText = evidenceJson(goodVariants)

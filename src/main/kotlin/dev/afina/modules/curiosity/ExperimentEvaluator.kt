@@ -1,6 +1,5 @@
 package dev.afina.modules.curiosity
 
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -10,7 +9,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 data class ExperimentAudit(
@@ -25,12 +23,16 @@ data class ExperimentAudit(
     val tradeoffDetected: Boolean,
     val tradeoffs: List<String>,
     val labelIndependentOfFeature: Boolean?,
+    val criterionPassed: Boolean? = null,
+    val criterionFailures: List<String> = emptyList(),
+    val worsenedComparisons: List<String> = emptyList(),
+    val units: Map<String, String> = emptyMap(),
 ) {
     val canConfirm: Boolean get() = blockers.isEmpty()
     val recommendedDecision: String
         get() = when {
             blockers.any { it.startsWith("zero_recall") || it == "missed_events_with_success" } -> "close_falsified"
-            tradeoffDetected -> "revise_hypothesis"
+            tradeoffDetected || criterionPassed == false -> "revise_hypothesis"
             blockers.isNotEmpty() -> "needs_more_data"
             else -> "confirm"
         }
@@ -41,6 +43,9 @@ data class ExperimentAudit(
         if (derived.isNotEmpty()) append("; derived=").append(derived.entries.joinToString(", ") { "${it.key}=${rounded(it.value)}" })
         if (missedEvents.isNotEmpty()) append("; missed=").append(missedEvents.entries.joinToString(", ") { "${it.key}=${it.value}" })
         if (imputedLatency.isNotEmpty()) append("; imputed_latency=").append(imputedLatency.entries.joinToString(", ") { "${it.key}=${it.value}" })
+        append("; criterion=").append(criterionPassed ?: "unknown")
+        if (criterionFailures.isNotEmpty()) append("; criterion_failures=").append(criterionFailures.joinToString(" | "))
+        if (worsenedComparisons.isNotEmpty()) append("; worsened=").append(worsenedComparisons.joinToString(" | "))
         if (blockers.isNotEmpty()) append("; blockers=").append(blockers.joinToString(", "))
         if (notes.isNotEmpty()) append("; notes=").append(notes.joinToString(" | "))
         append("; recommended=").append(recommendedDecision)
@@ -51,6 +56,10 @@ data class ExperimentAudit(
         put("can_confirm", canConfirm)
         put("recommended_decision", recommendedDecision)
         put("tradeoff_detected", tradeoffDetected)
+        put("criterion_passed", criterionPassed)
+        put("criterion_failures", buildJsonArray { criterionFailures.forEach { add(JsonPrimitive(it)) } })
+        put("worsened_comparisons", buildJsonArray { worsenedComparisons.forEach { add(JsonPrimitive(it)) } })
+        put("units", buildJsonObject { units.forEach { (k, v) -> put(k, v) } })
         put("blockers", buildJsonArray { blockers.forEach { add(JsonPrimitive(it)) } })
         put("notes", buildJsonArray { notes.forEach { add(JsonPrimitive(it)) } })
         put("missing_evidence", buildJsonArray { missingEvidence.forEach { add(JsonPrimitive(it)) } })
@@ -67,6 +76,13 @@ data class ExperimentAudit(
 
 object ExperimentEvaluator {
     private val latencyThresholdMetric = Regex("^latency_ms_([0-9]+(?:\\.[0-9]+)?)$", RegexOption.IGNORE_CASE)
+    private val fractionName = Regex("(^|_)(recall|precision|accuracy|fpr|false_positive_rate|false_stops_rate|error_rate|rate|fraction|proportion|error)($|_)")
+    private val countName = Regex("(^|_)(tp|fn|fp|tn|positives|negatives|false_stops|true_stops|holdout_n|total_n|missed_events|events_n)($|_)")
+    private val latencyName = Regex("(^|_)(lat|latency)($|_)")
+    private val countUnits = setOf("count", "counts", "event", "events", "case", "cases", "шт", "штук", "число", "количество")
+    private val fractionUnits = setOf("fraction", "ratio", "rate", "proportion", "доля", "доли", "0..1", "unitless")
+    private val msUnits = setOf("ms", "msec", "millisecond", "milliseconds", "мс", "миллисекунда", "миллисекунды")
+    private val secUnits = setOf("s", "sec", "secs", "second", "seconds", "с", "сек", "секунда", "секунды")
 
     fun audit(result: JsonObject, code: String = "", inputJson: String = ""): ExperimentAudit {
         val scriptResult = extractScriptResult(result)
@@ -79,9 +95,13 @@ object ExperimentEvaluator {
         val derived = linkedMapOf<String, Double>()
         val missed = linkedMapOf<String, Double>()
         val imputed = linkedMapOf<String, Double>()
-        var tradeoffDetected = false
         val tradeoffLines = mutableListOf<String>()
+        val criterionFailures = mutableListOf<String>()
+        val worsenedComparisons = mutableListOf<String>()
+        val parsedUnits = linkedMapOf<String, String>()
+        var tradeoffDetected = false
         var labelIndependent: Boolean? = null
+        var criterionPassed: Boolean? = null
 
         if (evidence == null) {
             blockers += "evidence_missing"
@@ -102,6 +122,71 @@ object ExperimentEvaluator {
             }
             if (declaredOutcome == "success") blockers += "success_without_evidence"
         } else {
+            // ---- units + raw top-level metric sanity (values, ranges, units)
+            val unitsObj = evidence["units"] as? JsonObject
+            if (unitsObj == null || unitsObj.isEmpty()) {
+                blockers += "units_missing"
+                missing += "units"
+            } else {
+                for ((k, v) in unitsObj) {
+                    val s = (v as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+                    if (s.isNotBlank()) parsedUnits[k] = s else {
+                        blockers += "unit_invalid:$k"
+                        missing += "unit:$k"
+                    }
+                }
+                if (parsedUnits.isEmpty()) {
+                    blockers += "units_missing"
+                    missing += "units"
+                }
+            }
+            validateTopLevelMetrics(metrics, parsedUnits, unitsObj != null && parsedUnits.isNotEmpty(), blockers, notes, missing)
+
+            // ---- measurement protocol
+            val proto = evidence["measurement_protocol"] as? JsonObject
+            var protocolLatencyUnit = ""
+            var protocolLatencyBasis = ""
+            if (proto == null || proto.isEmpty()) {
+                blockers += "measurement_protocol_missing"
+                missing += "measurement_protocol"
+            } else {
+                val required = listOf("feature", "label", "split", "latency_measured_on", "latency_imputed_on", "latency_measured_unit", "latency_metric_basis")
+                val absent = required.filter { str(proto, it).isBlank() }
+                if (absent.isNotEmpty()) {
+                    blockers += "measurement_protocol_incomplete:" + absent.joinToString(",")
+                    missing += absent.map { "measurement_protocol.$it" }
+                }
+                protocolLatencyBasis = normalizeLatencyBasis(str(proto, "latency_metric_basis"))
+                if (str(proto, "latency_metric_basis").isNotBlank() && protocolLatencyBasis.isBlank()) {
+                    blockers += "protocol_latency_basis_unsupported:" + str(proto, "latency_metric_basis")
+                }
+                val measuredOn = normUnit(str(proto, "latency_measured_on"))
+                if (measuredOn.isNotBlank() && measuredOn !in setOf("tp", "true_positives", "detected", "detected_positives", "tp_events")) {
+                    blockers += "protocol_latency_measured_on:$measuredOn"
+                    notes += "Протокол говорит, что задержка измеряется на $measuredOn, а не на обнаруженных истинных положительных событиях (tp)."
+                }
+                val imputedOn = normUnit(str(proto, "latency_imputed_on"))
+                if (imputedOn.isNotBlank() && imputedOn !in setOf("fn", "false_negatives", "missed", "missed_positives", "missed_events")) {
+                    blockers += "protocol_latency_imputed_on:$imputedOn"
+                    notes += "Протокол говорит, что задержка вменяется $imputedOn, а не пропущенным истинным положительным событиям (fn)."
+                }
+                protocolLatencyUnit = normalizeTimeUnit(str(proto, "latency_measured_unit"))
+                if (str(proto, "latency_measured_unit").isNotBlank() && protocolLatencyUnit.isBlank()) {
+                    blockers += "protocol_latency_unit_unsupported:" + str(proto, "latency_measured_unit")
+                }
+                if (protocolLatencyUnit.isNotBlank()) {
+                    val latencyMetricNames = metrics.keys.filter { latencyName.containsMatchIn(it.lowercase()) || it.endsWith("_ms", ignoreCase = true) || it.endsWith("_sec", ignoreCase = true) }
+                    for (name in latencyMetricNames) {
+                        val u = parsedUnits[name] ?: resolveUnit(name, parsedUnits)
+                        val tu = normalizeTimeUnit(u ?: "")
+                        if (u != null && tu.isNotBlank() && tu != protocolLatencyUnit) {
+                            blockers += "protocol_latency_unit_mismatch:$name:$u!=${str(proto, "latency_measured_unit")}"
+                        }
+                    }
+                }
+            }
+
+            // ---- per-variant confusion matrix, denominators, ranges and latency accounting
             val variants = extractVariants(evidence)
             if (variants.isEmpty()) {
                 blockers += "evidence_counts_missing"
@@ -112,72 +197,127 @@ object ExperimentEvaluator {
                 val fn = int(v, "fn", "false_negatives", "missed_events")
                 val fp = int(v, "fp", "false_positives")
                 val tn = int(v, "tn", "true_negatives")
-                val positives = int(v, "positives", "positive_n", "true_stops") ?: if (tp != null && fn != null) tp + fn else null
-                val negatives = int(v, "negatives", "negative_n") ?: if (fp != null && tn != null) fp + tn else null
-                if (tp == null || fn == null || fp == null || tn == null || positives == null || negatives == null) {
+                val positives = int(v, "positives", "positive_n", "true_stops")
+                val negatives = int(v, "negatives", "negative_n")
+                val allCounts = tp != null && fn != null && fp != null && tn != null && positives != null && negatives != null
+                if (!allCounts) {
                     blockers += "evidence_counts_incomplete"
                     missing += "confusion_matrix:$name"
                 } else {
-                    if (tp + fn != positives) {
+                    val negativeNames = listOf("tp" to tp, "fn" to fn, "fp" to fp, "tn" to tn, "positives" to positives, "negatives" to negatives)
+                        .filter { it.second != null && it.second!! < 0 }.map { it.first }
+                    if (negativeNames.isNotEmpty()) {
+                        blockers += "negative_counter:$name:${negativeNames.joinToString("+")}"
+                        notes += "Вариант $name: отрицательные счётчики $negativeNames недопустимы."
+                    }
+                    val tpv = tp!!; val fnv = fn!!; val fpv = fp!!; val tnv = tn!!; val posv = positives!!; val negv = negatives!!
+                    if (tpv + fnv != posv) {
                         blockers += "inconsistent_positives:$name"
-                        notes += "Вариант $name: tp+fn=${tp + fn} не совпадает с positives=$positives."
+                        notes += "Вариант $name: tp+fn=${tpv + fnv} не совпадает с positives=$posv."
                     }
-                    if (fp + tn != negatives) {
+                    if (tpv > posv) blockers += "tp_exceeds_positives:$name"
+                    if (fnv > posv) blockers += "fn_exceeds_positives:$name"
+                    if (fpv + tnv != negv) {
                         blockers += "inconsistent_negatives:$name"
-                        notes += "Вариант $name: fp+tn=${fp + tn} не совпадает с negatives=$negatives."
+                        notes += "Вариант $name: fp+tn=${fpv + tnv} не совпадает с negatives=$negv."
                     }
+                    if (fpv > negv) blockers += "fp_exceeds_negatives:$name"
+                    if (tnv > negv) blockers += "tn_exceeds_negatives:$name"
                     val total = int(v, "total", "n", "holdout_n")
-                    if (total != null && positives + negatives != total) {
+                    if (total != null && posv + negv != total) {
                         blockers += "inconsistent_total:$name"
-                        notes += "Вариант $name: positives+negatives=${positives + negatives} не совпадает с total=$total."
+                        notes += "Вариант $name: positives+negatives=${posv + negv} не совпадает с total=$total."
+                    }
+                    if (posv + negv <= 0) {
+                        blockers += "no_observations:$name"
+                        notes += "Вариант $name: нет ни одного наблюдения/события."
+                    }
+                    if (posv >= 0 && posv == 0) {
+                        blockers += "no_positive_events:$name"
+                        notes += "Вариант $name: positives=0, полноту/recall вычислить нельзя."
+                    }
+                    if (negv >= 0 && negv == 0) {
+                        blockers += "no_negative_events:$name"
+                        notes += "Вариант $name: negatives=0, долю ложных срабатываний вычислить нельзя."
                     }
                     val declMissed = int(v, "missed", "missed_count") ?: missedCount(v)
-                    if (declMissed != null && declMissed != fn) {
+                    if (declMissed != null && declMissed != fnv) {
                         blockers += "inconsistent_missed_events:$name"
-                        notes += "Вариант $name: missed=$declMissed не совпадает с fn=$fn."
+                        notes += "Вариант $name: missed=$declMissed не совпадает с fn=$fnv."
                     }
-                    missed[name] = fn.toDouble()
-                    val recall = if (positives > 0) tp.toDouble() / positives else 1.0
-                    val precision = if (tp + fp > 0) tp.toDouble() / (tp + fp) else 0.0
-                    val fpr = if (negatives > 0) fp.toDouble() / negatives else 0.0
-                    derived["recall_$name"] = recall
-                    derived["precision_$name"] = precision
-                    derived["false_positive_rate_$name"] = fpr
-                    if (positives > 0 && tp == 0) {
-                        blockers += "zero_recall:$name"
-                        if (declaredOutcome == "success") blockers += "zero_recall_hidden_under_success:$name"
-                    }
-                    if (fn > 0) {
-                        if (declaredOutcome == "success") blockers += "missed_events_with_success:$name"
+                    if (fnv >= 0) missed[name] = fnv.toDouble()
+                    if (tpv >= 0 && fnv >= 0 && fpv >= 0 && tnv >= 0 && posv > 0) {
+                        val recall = tpv.toDouble() / posv
+                        val precision = if (tpv + fpv > 0) tpv.toDouble() / (tpv + fpv) else 0.0
+                        val fpr = if (negv > 0) fpv.toDouble() / negv else 0.0
+                        derived["recall_$name"] = recall
+                        derived["precision_$name"] = precision
+                        derived["false_positive_rate_$name"] = fpr
+                        if (tpv == 0) {
+                            blockers += "zero_recall:$name"
+                            if (declaredOutcome == "success") blockers += "zero_recall_hidden_under_success:$name"
+                        }
+                        if (fnv > 0 && declaredOutcome == "success") blockers += "missed_events_with_success:$name"
+                        validateDeclaredRates(v, name, recall, precision, if (negv > 0) fpr else null, blockers, notes)
+                    } else if (fnv > 0 && declaredOutcome == "success") {
+                        blockers += "missed_events_with_success:$name"
                     }
                 }
-                // Latency accounting: measured vs imputed missed events.
+                // Latency accounting: measured vs imputed missed events, must be present and match counts.
                 val latencyObj = v["latency"] as? JsonObject
                 val measuredN = int(v, "latency_measured_n", "measured_n", "latency_measured_count")
                     ?: latencyObj?.let { int(it, "measured_n", "measured_count", "measured") }
                 val imputedN = int(v, "latency_imputed_n", "imputed_n", "latency_imputed_count")
                     ?: latencyObj?.let { int(it, "imputed_n", "imputed_count", "imputed") }
                 val rule = str(v, "latency_imputation_rule").ifBlank { str(latencyObj ?: JsonObject(emptyMap()), "imputation_rule", "rule") }
-                if (measuredN == null && imputedN == null) {
+                if (measuredN == null || imputedN == null) {
                     blockers += "latency_accounting_missing:$name"
                     missing += "latency_measured_and_imputed:$name"
                 } else {
-                    val im = imputedN ?: 0
-                    val meas = measuredN ?: 0
-                    imputed[name] = im.toDouble()
-                    if (im > 0) {
-                        blockers += "imputed_latency:$name"
-                        notes += "Вариант $name: в средней задержке $im вменённых значений (измерено $meas)" +
-                            (if (rule.isNotBlank()) ", правило: $rule" else "") + "; вменённая задержка не является измеренной задержкой обнаруженных событий."
+                    if (measuredN < 0 || imputedN < 0) {
+                        val bad = listOfNotNull("measured".takeIf { measuredN < 0 }, "imputed".takeIf { imputedN < 0 })
+                        blockers += "negative_counter:$name:latency_${bad.joinToString("+")}"
                     }
-                    val positives = int(v, "positives", "positive_n", "true_stops")
-                    if (positives != null && im > positives) {
+                    imputed[name] = imputedN.toDouble()
+                    val variantBasis = normalizeLatencyBasis(str(v, "latency_metric_basis", "latency_basis", "latency_scope")).ifBlank { protocolLatencyBasis }
+                    if (imputedN > 0) {
+                        when (variantBasis) {
+                            "detected_only" -> {
+                                notes += "Вариант $name: средняя задержка измерена только по $measuredN обнаруженным tp; $imputedN пропущенных fn в неё не входят (учтены отдельно)."
+                            }
+                            "all_positives" -> {
+                                blockers += "imputed_latency:$name"
+                                notes += "Вариант $name: в средней задержке $imputedN вменённых значений (измерено $measuredN)" +
+                                    (if (rule.isNotBlank()) ", правило: $rule" else "") + "; вменённая задержка делит среднее на все positives."
+                            }
+                            else -> {
+                                blockers += "imputed_latency:$name"
+                                blockers += "latency_metric_basis_missing:$name"
+                                notes += "Вариант $name: $imputedN вменённых значений (измерено $measuredN), но базис средней задержки не подтверждён как detected_only; нельзя считать, что вменённых значений нет в среднем."
+                            }
+                        }
+                    } else if (variantBasis.isBlank() && str(proto ?: JsonObject(emptyMap()), "latency_metric_basis").isBlank()) {
+                        blockers += "latency_metric_basis_missing:$name"
+                    }
+                    if (tp != null && measuredN != tp) {
+                        blockers += "latency_measured_n_mismatch:$name:measured=$measuredN!=tp=$tp"
+                        notes += "Вариант $name: число измерений задержки $measuredN не совпадает с числом обнаруженных событий tp=$tp (одно измерение на обнаружение)."
+                    }
+                    if (fn != null && imputedN != fn) {
+                        blockers += "latency_imputed_n_mismatch:$name:imputed=$imputedN!=fn=$fn"
+                        notes += "Вариант $name: число вменённых задержек $imputedN не совпадает с числом пропусков fn=$fn."
+                    }
+                    if (positives != null && measuredN + imputedN != positives) {
+                        blockers += "latency_denominator_mismatch:$name"
+                    }
+                    if (positives != null && imputedN > positives) {
                         blockers += "latency_denominator_exceeds_positives:$name"
                     }
-                    if (im > 0 && meas == 0) blockers += "all_latency_imputed:$name"
+                    if (imputedN > 0 && measuredN == 0) blockers += "all_latency_imputed:$name"
                 }
             }
-            // Evidence completeness checks (do not allow confirm on bare numbers).
+
+            // ---- evidence completeness (do not allow confirm on bare numbers).
             if (str(evidence, "hypothesis_check").isBlank()) missing += "hypothesis_check"
             if ((evidence["metric_definitions"] as? JsonObject)?.isEmpty() != false) missing += "metric_definitions"
             if (evidence["counterexamples"] !is JsonArray) missing += "counterexamples"
@@ -191,7 +331,86 @@ object ExperimentEvaluator {
             if (str(evidence, "applicability").isBlank()) missing += "applicability"
             if (evidence["tradeoffs"] !is JsonArray) missing += "tradeoffs"
             if (str(evidence, "independence_note").isBlank() && evidence["label_independence"] == null) missing += "label_independence"
-            // Tradeoffs declared or computed from comparisons.
+
+            // ---- declared success criterion checked against raw metric values and outcome
+            val criterion = evidence["criterion"] as? JsonObject
+            if (criterion == null || criterion.isEmpty()) {
+                blockers += "criterion_missing"
+                missing += "criterion"
+                if (declaredOutcome == "success") blockers += "success_without_criterion"
+            } else {
+                val conditions = criterion["all_of"] as? JsonArray
+                val successOut = str(criterion, "success_outcome")
+                val failureOut = str(criterion, "failure_outcome")
+                if (conditions == null || conditions.isEmpty() || successOut.isBlank() || failureOut.isBlank()) {
+                    blockers += "criterion_incomplete"
+                    missing += "criterion_all_of/outcomes"
+                    if (declaredOutcome == "success") blockers += "success_without_criterion"
+                } else {
+                    var evaluable = true
+                    var allPass = true
+                    for (el in conditions) {
+                        val c = el as? JsonObject
+                        if (c == null) { blockers += "criterion_incomplete"; evaluable = false; continue }
+                        val leftName = str(c, "metric")
+                        val op = str(c, "op")
+                        val rightName = str(c, "other_metric")
+                        val rightValue = num(c, "value")
+                        if (leftName.isBlank() || op !in setOf("<", "<=", ">", ">=", "==", "!=") ||
+                            (rightName.isBlank() && rightValue == null)) {
+                            blockers += "criterion_incomplete"
+                            evaluable = false
+                            continue
+                        }
+                        val left = metrics[leftName]
+                        val right = if (rightName.isNotBlank()) metrics[rightName] else rightValue
+                        if (left == null || !left.isFinite()) {
+                            blockers += "criterion_metric_missing:$leftName"
+                            evaluable = false
+                            continue
+                        }
+                        if (right == null || !right.isFinite()) {
+                            blockers += "criterion_metric_missing:${rightName.ifBlank { "value" }}"
+                            evaluable = false
+                            continue
+                        }
+                        val pass = when (op) {
+                            "<" -> left < right
+                            "<=" -> left <= right
+                            ">" -> left > right
+                            ">=" -> left >= right
+                            "==" -> kotlin.math.abs(left - right) < 1e-12
+                            "!=" -> kotlin.math.abs(left - right) >= 1e-12
+                            else -> false
+                        }
+                        if (!pass) {
+                            allPass = false
+                            val rightLabel = if (rightName.isNotBlank()) rightName else fmtNumber(right)
+                            val desc = "$leftName $op $rightLabel ($left vs $right)"
+                            criterionFailures += desc
+                            blockers += "criterion_failed:$leftName $op $rightLabel"
+                        }
+                    }
+                    if (evaluable) {
+                        criterionPassed = allPass
+                        val expectedOutcome = if (allPass) successOut else failureOut
+                        if (declaredOutcome.isBlank()) {
+                            blockers += "outcome_missing"
+                        } else if (declaredOutcome != expectedOutcome) {
+                            blockers += "outcome_contradicts_criterion"
+                            notes += "Объявленный outcome=$declaredOutcome не соответствует критерию: ожидается $expectedOutcome."
+                        }
+                        if (declaredOutcome == "success" && !allPass) {
+                            blockers += "success_without_meeting_criterion"
+                            notes += "Критерий успеха не выполнен: ${criterionFailures.joinToString("; ")}."
+                        }
+                    } else if (declaredOutcome == "success") {
+                        blockers += "success_without_verifiable_criterion"
+                    }
+                }
+            }
+
+            // ---- tradeoffs and comparisons
             val declaredTradeoffs = (evidence["tradeoffs"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim() }?.filter { it.isNotBlank() } ?: emptyList()
             tradeoffLines += declaredTradeoffs
             if (declaredTradeoffs.isNotEmpty()) tradeoffDetected = true
@@ -204,11 +423,17 @@ object ExperimentEvaluator {
                     val baseline = num(c, "baseline")
                     val candidate = num(c, "candidate")
                     val better = str(c, "better").lowercase()
-                    if (baseline == null || candidate == null || better !in setOf("higher", "lower")) continue
+                    if (baseline == null || candidate == null || !baseline.isFinite() || !candidate.isFinite() || better !in setOf("higher", "lower")) {
+                        blockers += "comparison_incomplete:${metric.ifBlank { "?" }}"
+                        continue
+                    }
                     val delta = candidate - baseline
                     val good = if (better == "higher") delta > 0 else delta < 0
                     if (kotlin.math.abs(delta) > 1e-12) {
-                        if (good) improved = true else worsened = true
+                        if (good) improved = true else {
+                            worsened = true
+                            worsenedComparisons += "$metric: $baseline → $candidate (хуже)"
+                        }
                         if (!good) tradeoffLines += "$metric ухудшилась: $baseline → $candidate"
                         else tradeoffLines += "$metric улучшилась: $baseline → $candidate"
                     }
@@ -218,8 +443,13 @@ object ExperimentEvaluator {
                     blockers += "tradeoff_improvement_with_regression"
                     notes += "Одна метрика улучшилась, другая ухудшилась: это компромисс, а не чистое подтверждение."
                 }
+                if (worsened && declaredOutcome == "success") {
+                    blockers += "regression_with_success"
+                    notes += "При объявленном success одна из метрик ухудшилась: ${worsenedComparisons.joinToString("; ")}."
+                }
             }
-            // Label/method independence.
+
+            // ---- label/method independence
             val indEl = evidence["label_independence"]
             val indBool = when (indEl) {
                 is JsonPrimitive -> indEl.booleanOrNull
@@ -234,11 +464,15 @@ object ExperimentEvaluator {
                 notes += "Метки/истина независимы от признака или метода: порог по этому признаку не может содержательно обнаруживать метки."
             }
             if (missing.isNotEmpty()) {
-                blockers += "evidence_incomplete:" + missing.joinToString(",")
+                blockers += "evidence_incomplete:" + missing.distinct().joinToString(",")
             }
         }
+
         if (tradeoffDetected && blockers.none { it == "tradeoff_improvement_with_regression" || it == "tradeoff_declared" }) {
             blockers += "tradeoff_declared"
+        }
+        if (declaredOutcome.isNotBlank() && declaredOutcome != "success") {
+            blockers += "outcome_not_success:$declaredOutcome"
         }
         val uniqBlockers = blockers.distinct()
         val uniqNotes = notes.distinct()
@@ -248,8 +482,131 @@ object ExperimentEvaluator {
             missingEvidence = uniqMissing, metrics = metrics, derived = derived,
             missedEvents = missed, imputedLatency = imputed, tradeoffDetected = tradeoffDetected,
             tradeoffs = tradeoffLines.distinct(), labelIndependentOfFeature = labelIndependent,
+            criterionPassed = criterionPassed, criterionFailures = criterionFailures.distinct(),
+            worsenedComparisons = worsenedComparisons.distinct(), units = parsedUnits,
         )
     }
+
+    private fun validateTopLevelMetrics(
+        metrics: Map<String, Double>, units: Map<String, String>, hasUnits: Boolean,
+        blockers: MutableList<String>, notes: MutableList<String>, missing: MutableList<String>,
+    ) {
+        for ((key, value) in metrics) {
+            if (!value.isFinite()) {
+                blockers += "non_finite_metric:$key"
+                continue
+            }
+            if (!hasUnits) continue
+            val rawUnit = units[key] ?: resolveUnit(key, units)
+            if (rawUnit.isNullOrBlank()) {
+                blockers += "unit_missing:$key"
+                missing += "unit:$key"
+                continue
+            }
+            val unit = normUnit(rawUnit)
+            val expectedKind = expectedKind(key, rawUnit)
+            if (expectedKind != null && !unitFitsKind(unit, expectedKind)) {
+                blockers += "unit_kind_mismatch:$key:$rawUnit"
+                notes += "Метрика $key имеет единицу «$rawUnit», несовместимую с ожидаемым типом $expectedKind."
+                continue
+            }
+            val effectiveKind = expectedKind ?: unitKind(unit)
+            when (effectiveKind) {
+                "fraction" -> if (value < 0.0 || value > 1.0) blockers += "metric_out_of_range:$key"
+                "count" -> {
+                    if (value < 0.0) blockers += "negative_metric:$key"
+                    if (value != value.toLong().toDouble()) blockers += "metric_not_integer:$key"
+                }
+                "time_ms", "time_sec", "time" -> if (value < 0.0) blockers += "negative_metric:$key"
+            }
+        }
+    }
+
+    private fun validateDeclaredRates(
+        v: JsonObject, name: String, recall: Double, precision: Double, fpr: Double?,
+        blockers: MutableList<String>, notes: MutableList<String>,
+    ) {
+        for ((key, computed) in listOf(
+            "recall" to recall, "precision" to precision,
+            "fpr" to fpr, "false_positive_rate" to fpr,
+        )) {
+            if (computed == null) continue
+            val raw = num(v, key) ?: continue
+            if (!raw.isFinite() || raw < 0.0 || raw > 1.0) {
+                blockers += "rate_out_of_range:$name:$key"
+            } else if (kotlin.math.abs(raw - computed) > 1e-3) {
+                blockers += "rate_inconsistent_with_counts:$name:$key"
+                notes += "Вариант $name: $key=$raw не совпадает с расчётом по счётчикам $computed."
+            }
+        }
+        for (key in listOf("error_rate", "false_stops_rate")) {
+            val raw = num(v, key) ?: continue
+            if (!raw.isFinite() || raw < 0.0 || raw > 1.0) blockers += "rate_out_of_range:$name:$key"
+        }
+    }
+
+    private fun expectedKind(metric: String, rawUnit: String): String? {
+        val lower = metric.lowercase()
+        if (latencyName.containsMatchIn(lower) || lower.endsWith("_ms") || lower.endsWith("_sec")) {
+            if (rawUnit.isBlank()) return "time"
+            return when (normalizeTimeUnit(rawUnit).ifBlank { unitKind(normUnit(rawUnit)) }) {
+                "ms" -> "time_ms"; "sec" -> "time_sec"; "time" -> "time"; else -> "time"
+            }
+        }
+        if (countName.containsMatchIn(lower)) return "count"
+        if (fractionName.containsMatchIn(lower)) return "fraction"
+        return null
+    }
+
+    private fun resolveUnit(metric: String, units: Map<String, String>): String? {
+        units[metric]?.let { return it }
+        return units.entries
+            .sortedByDescending { it.key.length }
+            .firstOrNull { (k, _) ->
+                val key = k.lowercase()
+                val m = metric.lowercase()
+                m.startsWith("${key}_") || m.startsWith("$key.") || key.startsWith("${m}_")
+            }?.value
+    }
+
+    private fun unitFitsKind(unit: String, kind: String): Boolean = when (kind) {
+        "fraction" -> unit in fractionUnits
+        "count" -> unit in countUnits
+        "time_ms" -> unit in msUnits
+        "time_sec" -> unit in secUnits
+        "time" -> unit in msUnits || unit in secUnits
+        else -> true
+    }
+
+    private fun unitKind(unit: String): String? = when {
+        unit in fractionUnits -> "fraction"
+        unit in countUnits -> "count"
+        unit in msUnits || unit in secUnits -> "time"
+        else -> null
+    }
+
+    private fun normalizeTimeUnit(raw: String): String {
+        val u = normUnit(raw)
+        return when {
+            u in msUnits -> "ms"
+            u in secUnits -> "sec"
+            else -> ""
+        }
+    }
+
+    private fun normalizeLatencyBasis(raw: String): String {
+        val u = normUnit(raw).replace('-', '_').replace(' ', '_')
+        return when {
+            u in setOf("detected_only", "tp_only", "measured_only", "tp", "detected", "measured_tp_only") -> "detected_only"
+            u in setOf("all_positives", "all_positives_with_imputed", "all", "includes_imputed", "with_imputed") -> "all_positives"
+            else -> ""
+        }
+    }
+
+    private fun fmtNumber(v: Double): String =
+        if (v.isFinite() && v == v.toLong().toDouble()) v.toLong().toString() else v.toString()
+
+    private fun normUnit(raw: String): String = raw.trim().lowercase().replace('ё', 'е').replace(Regex("\\s+"), " ")
 
     private fun extractScriptResult(result: JsonObject): JsonObject {
         val wrapped = result["metrics"] as? JsonObject

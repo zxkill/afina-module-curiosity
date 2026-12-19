@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "target": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+  "rationale": "Exact new commands, particles, prefixes separated; already not stop",
+  "predictedTests": "",
+  "verificationPlan": "",
+  "patchFile": "lab-stand\\runs\\core4-2026-12-19\\round4-attempt-3-candidate.patch",
+  "patchSha256": "9f4511ca03f44736c2945a6fb812a8d03d28f06d9a0372915a7bd9ccad547214",
+  "patchSha256Normalized": "9f4511ca03f44736c2945a6fb812a8d03d28f06d9a0372915a7bd9ccad547214",
+  "candidateSnapshotSha256": "6d086a7c142f173405c757569a8a7003c93c45b2d75cc63d9a8faee2a8188c75"
+}

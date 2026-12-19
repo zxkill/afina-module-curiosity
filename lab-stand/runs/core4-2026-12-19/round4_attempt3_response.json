@@ -1,0 +1,39 @@
+{
+  "file": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+  "oldSnippet": "private fun isAny(token: String, words: Set<String>): Boolean =\n        words.any { near(token, it) }",
+  "newSnippet": "private val EXACT = setOf(\"перестань\",\"перестаньте\",\"отстань\",\"отстаньте\",\"помолчи\",\"помолчите\",\"умолкни\",\"умолкните\")\n    private val PARTICLES = setOf(\"уже\")\n    private fun isAny(token: String, words: Set<String>): Boolean = when (words) {\n        WORDS -> token in EXACT || words.any { near(token, it) }\n        FILLERS -> token in PARTICLES || words.any { near(token, it) }\n        PREFIXES -> words.any { near(token, it) }\n        else -> words.any { near(token, it) }\n    }",
+  "rationale": "Exact new commands, particles, prefixes separated; already not stop",
+  "predictedTests": "",
+  "verificationPlan": "",
+  "counterexamples": [
+    {
+      "transcript": "перестань",
+      "answer": "",
+      "expected": true,
+      "why": "exact new command"
+    },
+    {
+      "transcript": "уже",
+      "answer": "",
+      "expected": false,
+      "why": "particle alone"
+    },
+    {
+      "transcript": "умолкни уже",
+      "answer": "Завтра встреча в девять утра",
+      "expected": true,
+      "why": "command plus particle"
+    },
+    {
+      "transcript": "уже завтра",
+      "answer": "Завтра встреча в девять утра",
+      "expected": false,
+      "why": "particle not command"
+    }
+  ],
+  "provider": "opencode-go",
+  "model": "deepseek-v4.1-flash",
+  "requestSha256": "fa1296654d1b1dd2ff4e57e87db94d91d911b892373cd61f48df65a0a6d63d81",
+  "responseSha256": "6ec75f45e037cf29ee1c003cb9e3dae9e1226adad5e9e8debff41fbbf0a1251c",
+  "attempts": 1
+}
