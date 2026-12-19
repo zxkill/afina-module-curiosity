@@ -312,7 +312,7 @@ object AthenaAgent {
             append("- claims: необязателен; массив проверяемых утверждений с числами можно опустить, если есть остальные поля.\n")
             append("outcome ставь по объявленным критериям успеха: success если ВСЕ условия criterion выполнены и есть полное evidence, falsified если опровергнут/обнаружен компромисс, insufficient_data если данных мало.\n")
             append("Критерии выше — исходные критерии проекта до запуска. Не подменяй их задним числом: если код проверяет только часть условий или ты предлагаешь изменить критерий, явно напиши это в plan/method (что проверено, что нет и почему). Провал одного варианта/условия не выдавай за опровержение всей гипотезы.\n")
-            append("Имена метрик, зависящих от варианта, должны содержать имя варианта (например fpr_<вариант>, rec_<вариант>, lat_<вариант>); каждое значение metrics должно совпадать с расчётом по счётчикам variants с точностью отображённых десятичных знаков. Если критерий сравнивает два варианта, оба значения обязаны быть в metrics и оба варианта в variants. Пустые/недостаточные данные дают outcome=insufficient_data, а не success.\n")
+            append("Имена метрик, зависящих от варианта, должны содержать имя варианта (например fpr_<вариант>, rec_<вариант>, lat_<вариант>); каждое значение metrics должно совпадать с расчётом по счётчикам variants с точностью отображённых десятичных знаков. В variants записывай фактические счётчики именно этого запуска (tp,fn,fp,tn,positives,negatives,latency_measured_n,latency_imputed_n), а не заглушки; metrics и criterion должны вычисляться из этих же счётчиков. Если критерий сравнивает два варианта, оба значения обязаны быть в metrics и оба варианта в variants. Сравниваемые варианты проверяй на одних и тех же сгенерированных наблюдениях (общий seed/набор), чтобы различался только проверяемый фактор. Пустые/недостаточные данные дают outcome=insufficient_data, а не success.\n")
             append("КРИТИЧНО для лимита вывода: верни ОДНУ строку компактного JSON без Markdown, отступов и переводов строк вне строк; plan/method — по 3-6 слов; code — не длиннее 14 коротких строк и 800 символов; строки evidence — короткие; весь ответ строго не длиннее 1750 символов. ")
             append("Весь ответ — один строго валидный JSON-объект без Markdown; переводы строк в строках записывай как \\n, кавычки экранируй. ")
             append("Верни JSON: {\"plan\":\"...\",\"method\":\"...\",\"code\":\"полный Python-код строкой\"}; поле input добавляй только если код действительно читает входные данные, поле explanation не нужно.")
@@ -325,17 +325,31 @@ object AthenaAgent {
         observations: List<String>, previousExperiments: List<String>, diagnostics: String, requestId: String,
     ): AgentResult<ExperimentDraft> {
         val prompt = buildAuthorExperimentPrompt(question, hypothesis, criteria, stopCondition, observations, previousExperiments, diagnostics)
-        val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 11000)
-        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, finishReason = res.finishReason, requestText = res.requestText)
-        val o = res.value!!
-        val code = objStr(o, "code")
-        val inputEl = o["input"] ?: JsonObject(emptyMap())
-        if (objStr(o, "plan").isBlank() || objStr(o, "method").isBlank() || code.isBlank()) {
-            val keys = o.keys.joinToString(",")
-            return AgentResult(false, errorCode = "experiment_draft_incomplete", message = "Модель вернула неполный план/метод/код (plan=${objStr(o, "plan").length}, method=${objStr(o, "method").length}, code=${code.length}, keys=$keys).", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
+        var totalAttempts = 0
+        var lastProvider = ""
+        var lastModel = ""
+        var lastReqSha = ""
+        var lastRespSha = ""
+        var lastRaw = ""
+        var lastReqText = ""
+        var userForCall = prompt.user
+        for (round in 0 until 2) {
+            val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, userForCall,
+                if (round == 0) requestId else "$requestId-format-repair", 11000)
+            totalAttempts += attempts
+            lastProvider = res.provider; lastModel = res.model; lastReqSha = res.requestSha256; lastRespSha = res.responseSha256
+            lastRaw = res.rawResponse; lastReqText = res.requestText
+            if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = res.finishReason, requestText = lastReqText)
+            val o = res.value!!
+            val code = objStr(o, "code")
+            val inputEl = o["input"] ?: JsonObject(emptyMap())
+            if (objStr(o, "plan").isNotBlank() && objStr(o, "method").isNotBlank() && code.isNotBlank()) {
+                val draft = ExperimentDraft(objStr(o, "plan"), objStr(o, "method"), code, inputEl.toString(), objStr(o, "explanation"))
+                return AgentResult(true, draft, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+            }
+            userForCall = prompt.user + "\n\nФормат нарушен: предыдущий ответ не содержал цельный JSON с непустыми полями plan, method, code. Верни только один компактный JSON-объект по формату выше, без текста вокруг."
         }
-        val draft = ExperimentDraft(objStr(o, "plan"), objStr(o, "method"), code, inputEl.toString(), objStr(o, "explanation"))
-        return AgentResult(true, draft, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
+        return AgentResult(false, errorCode = "experiment_draft_incomplete", message = "Модель вернула неполный план/метод/код (plan/method/code пусты).", provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
     }
 
     /** Post-Markov critical-analysis prompt; receives the actual code/input/result and deterministic audit. */
@@ -344,33 +358,32 @@ object AthenaAgent {
         plan: String, method: String, code: String, inputJson: String,
         resultJson: String, auditSummary: String,
     ): PromptText {
-        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй доказательства, а не доверяй заявленному outcome. " +
-            "Не выдумывай измерения. Ответ строго один JSON-объект без Markdown."
+        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй доказательства, а не доверяй заявленному outcome. Не выдумывай измерения. " +
+            "ВЕРНИ ТОЛЬКО ОДИН валидный JSON-объект: первый символ {, последний }; никакого текста, Markdown, списков или кодовых блоков вне JSON."
         val user = buildString {
             append("Вопрос: ").append(question.take(600)).append("\nГипотеза: ").append(hypothesis.take(900)).append("\nКритерии: ").append(criteria.take(600)).append("\n")
-            append("План: ").append(plan.take(900)).append("\nМетод: ").append(method.take(600)).append("\n")
-            append("Код эксперимента:\n```python\n").append(code.take(7000)).append("\n```\n")
-            append("Входные данные эксперимента (JSON): ").append(inputJson.take(1600)).append("\n")
-            append("Фактический результат контейнера (JSON): ").append(resultJson.take(3600)).append("\n")
+            append("План: ").append(plan.take(700)).append("\nМетод: ").append(method.take(500)).append("\n")
+            append("Код эксперимента:\n").append(code.take(6000)).append("\n")
+            append("Входные данные эксперимента (JSON): ").append(inputJson.take(1000)).append("\n")
+            append("Фактический результат контейнера (JSON): ").append(resultJson.take(3200)).append("\n")
             append("Детерминированный аудит доказательств: ").append(auditSummary.take(2500)).append("\n\n")
-            append("Критически проверь:\n")
-            append("1) соответствует ли вывод гипотезе и заранее заданным критериям, не подменён ли он заявленным outcome; сверь criterion и каждое его условие с реальными числами metrics и с кодом: если хотя бы одна часть критерия не выполнена, outcome=falsified, а success недопустим;\n")
-            append("2) корректны ли метрики: определения, смысл (meaning) и what the metric measures, единицы units, числители, знаменатели, диапазоны 0..1 для долей, целые неотрицательные счётчики, пересчёт ключевых чисел; амплитуда шума abs(y-s) или другая величина без единиц времени не является задержкой в ms;\n")
-            append("2a) согласованы ли units, measurement_protocol (feature/label/split, latency_measured_on=tp, latency_imputed_on=fn, latency_measured_unit=ms, latency_metric_basis detected_only или all_positives_with_imputed), код и фактические измерения; проверь, что средняя задержка не приписывает вменённые значения измеренным и что измеритель различает спектр при равном SNR, а не только масштаб шума;\n")
-            append("3) учтены ли пропущенные события/ложноотрицательные (FN) и полнота (recall), а не только ложные срабатывания; проверь отрицательные счётчики, отсутствие наблюдений (positives+negatives>0) и несоответствие tp/fn/fp/tn и positives/negatives;\n")
-            append("4) как посчитана задержка: отделены ли измеренные задержки обнаруженных событий от вменённых значений для пропущенных событий; latency_measured_n должно равняться tp, latency_imputed_n — fn; среднее не должно делиться на все события без оговорки; проверь наличие всех измерений;\n")
-            append("5) независимы ли метки/истина от признака и метода, нет ли циркулярности или утечки;\n")
-            append("6) приведи конкретные контрпримеры к выводу (пропущенное событие, ложное срабатывание, краевой случай);\n")
-            append("7) применимость и ограничения; если одна метрика улучшилась, а другая ухудшилась — это компромисс, а не чистое подтверждение.\n")
-            append("7a) сверь исходные критерии проекта выше с evidence.criterion и фактическим кодом: если проверена только часть условий или критерий изменён, перечисли это в flaws, укажи, какие условия не проверены, и не называй провал конкретного варианта опровержением всей гипотезы. Если критерий изменён, назови старую и новую формулировку и причину.\n")
-            append("7b) в observation и latency_accounting явно назови знаменатель, единицы, число измеренных tp и пропущенных fn и входят ли вменённые значения в среднее; если метаданные не подтверждают расчёт, не подтверждай вывод и укажи расхождение. Отметь ограничения применимости (синтетика, seed, уровни шума).\n")
-            append("Не выбирай decision=\"confirm\", если evidence отсутствует/неполно/противоречиво, если units или measurement_protocol или criterion отсутствуют/не согласованы с кодом, если метрика измеряет не то, что названо (например abs(y-s) как latency), если есть пропущенные события при outcome=success, если средняя задержка включает вменённые пропущенным событиям значения, если recall=0 или если есть компромисс между метриками. ")
-            append("Если гипотеза опровергнута или обнаружен компромисс, decision=revise_hypothesis или close_falsified и сформулируй новую проверяемую гипотезу. Если данных мало — needs_more_data. Не обещай проверку на телефоне как выполненную.\n")
-            append("Верни КОМПАКТНЫЙ JSON одной строкой без Markdown и лишних полей (не длиннее 1100 символов): ")
-            append("{\"outcome_review\":\"до 20 слов\",\"observation\":\"до 40 слов: что показали метрики\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",")
-            append("\"new_hypothesis\":\"до 30 слов или пусто\",\"next_step\":\"до 12 слов\",\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",")
-            append("\"flaws\":[\"до 3 пунктов по 8 слов\"],\"missed_events\":\"до 12 слов\",\"latency_accounting\":\"до 12 слов\",\"independence\":\"до 12 слов\",")
-            append("\"counterexamples\":[\"до 2 по 10 слов\"],\"tradeoffs\":[\"до 2 по 8 слов\"]}. Пиши предельно сжато, без пояснений вне JSON.")
+            append("Проверь кратко и строго:\n")
+            append("1) соответствие outcome, hypothesis и criterion реальным metrics и коду; если часть критерия не выполнена — success недопустим;\n")
+            append("2) meaning и what the metric measures, units, числители, знаменатели, диапазоны 0..1, целые счётчики, пересчёт чисел; abs(y-s) без единиц времени — не задержка в ms;\n")
+            append("2a) согласованность units и measurement_protocol (feature/label/split, latency_measured_on=tp, latency_imputed_on=fn, latency_measured_unit=ms, latency_metric_basis) с кодом и фактическими измерениями; средняя задержка не приписывает вменённые значения измеренным;\n")
+            append("3) пропущенные FN и recall, отрицательные счётчики, суммы tp/fn/fp/tn и positives/negatives, отсутствие наблюдений;\n")
+            append("4) как посчитана задержка: знаменатель, измеренные tp отдельно от вменённых fn, latency_measured_n=tp, latency_imputed_n=fn;\n")
+            append("5) независимы ли метки/истина от признака и метода, нет ли циркулярности/утечки;\n")
+            append("6) конкретные контрпримеры к выводу;\n")
+            append("7) применимость, ограничения; улучшение одной метрики при ухудшении другой — компромисс, а не подтверждение.\n")
+            append("7a) сверь исходные критерии проекта выше с evidence.criterion и кодом: если проверена только часть или критерий изменён, перечисли это в flaws, укажи, какие условия не проверены, и не называй провал конкретного варианта опровержением всей гипотезы; при изменении назови старую и новую формулировку и причину;\n")
+            append("7b) в observation и latency_accounting явно назови знаменатель, единицы, измеренные tp, пропущенные fn и вменённые значения; при расхождении метаданных с расчётом не подтверждай; отметь синтетику/seed/уровни шума.\n")
+            append("Не выбирай confirm, если evidence отсутствует/неполно/противоречиво, units/measurement_protocol/criterion не согласованы с кодом, метрика измеряет не то, есть пропуски при success, средняя задержка включает вменённые значения, recall=0 или есть компромисс. При опровержении/компромиссе decision=revise_hypothesis или close_falsified и сформулируй новую проверяемую гипотезу; при нехватке данных needs_more_data. Не обещай проверку на телефоне как выполненную.\n")
+            append("Формат ответа: РОВНО один компактный JSON одной строкой (первый символ {, последний }), без Markdown, пояснений и текста вокруг, не длиннее 1200 символов. ")
+            append("{\"outcome_review\":\"<=20 слов\",\"observation\":\"<=35 слов: что показали метрики\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",")
+            append("\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"flaws\":[\"<=3 по 8 слов\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",")
+            append("\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2 по 8 слов\"],\"tradeoffs\":[\"<=2 по 6 слов\"]}. ")
+            append("Пиши предельно сжато; если не хватает места — сокращай формулировки, но верни цельный JSON.")
         }
         return PromptText(system, user)
     }
@@ -381,18 +394,35 @@ object AthenaAgent {
         audit: ExperimentAudit, requestId: String,
     ): AgentResult<ExperimentAnalysis> {
         val prompt = buildExperimentAnalysisPrompt(question, hypothesis, criteria, plan, method, code, inputJson, resultJson, audit.summary())
-        val (res, attempts, _) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 9000)
-        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
-        val o = res.value!!
-        val a = ExperimentAnalysis(
-            objStr(o, "outcome_review"), objStr(o, "observation").ifBlank { objStr(o, "outcome_review") },
-            objStr(o, "decision").lowercase().takeIf { it in setOf("confirm", "revise_hypothesis", "needs_more_data", "close_falsified", "close_inconclusive") } ?: "needs_more_data",
-            objStr(o, "new_hypothesis"), objStr(o, "next_step"), objStr(o, "next_experiment_idea"),
-            objStr(o, "hypothesis_verdict").lowercase(), objStr(o, "missed_events"), objStr(o, "latency_accounting"),
-            objStr(o, "independence"), objStrList(o, "counterexamples"), objStrList(o, "tradeoffs"), objStrList(o, "flaws"),
-        )
-        if (a.observation.isBlank()) return AgentResult(false, errorCode = "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
-        return AgentResult(true, a, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
+        var totalAttempts = 0
+        var lastProvider = ""
+        var lastModel = ""
+        var lastReqSha = ""
+        var lastRespSha = ""
+        var lastRaw = ""
+        var lastReqText = ""
+        var userForCall = prompt.user
+        for (round in 0 until 2) {
+            val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, userForCall,
+                if (round == 0) requestId else "$requestId-format-repair", 9000)
+            totalAttempts += attempts
+            lastProvider = res.provider; lastModel = res.model; lastReqSha = res.requestSha256; lastRespSha = res.responseSha256
+            lastRaw = res.rawResponse; lastReqText = res.requestText
+            if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+            val o = res.value!!
+            val a = ExperimentAnalysis(
+                objStr(o, "outcome_review"), objStr(o, "observation").ifBlank { objStr(o, "outcome_review") },
+                objStr(o, "decision").lowercase().takeIf { it in setOf("confirm", "revise_hypothesis", "needs_more_data", "close_falsified", "close_inconclusive") } ?: "needs_more_data",
+                objStr(o, "new_hypothesis"), objStr(o, "next_step"), objStr(o, "next_experiment_idea"),
+                objStr(o, "hypothesis_verdict").lowercase(), objStr(o, "missed_events"), objStr(o, "latency_accounting"),
+                objStr(o, "independence"), objStrList(o, "counterexamples"), objStrList(o, "tradeoffs"), objStrList(o, "flaws"),
+            )
+            if (a.observation.isNotBlank()) {
+                return AgentResult(true, a, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+            }
+            userForCall = prompt.user + "\n\nФормат нарушен: предыдущий ответ не был цельным JSON-объектом с непустым полем observation. Верни ровно один компактный JSON-объект по формату выше, без текста, Markdown и примеров вне JSON."
+        }
+        return AgentResult(false, errorCode = "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
     }
 
     private fun objStrList(o: JsonObject, name: String): List<String> {
