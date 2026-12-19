@@ -314,7 +314,7 @@ object AthenaAgent {
             append("outcome ставь по объявленным критериям успеха: success если ВСЕ условия criterion выполнены и есть полное evidence, falsified если опровергнут/обнаружен компромисс, insufficient_data если данных мало.\n")
             append("Критерии выше — исходные критерии проекта до запуска. Не подменяй их задним числом: если код проверяет только часть условий или ты предлагаешь изменить критерий, явно напиши это в plan/method (что проверено, что нет и почему). Провал одного варианта/условия не выдавай за опровержение всей гипотезы.\n")
             append("Имена метрик, зависящих от варианта, должны содержать имя варианта (например fpr_<вариант>, rec_<вариант>, lat_<вариант>); каждое значение metrics должно совпадать с расчётом по счётчикам variants с точностью отображённых десятичных знаков. В result.json (metrics, variants, evidence.criterion) включай ТОЛЬКО варианты и метрики, нужные для выбранной проверки (не более 2-3 вариантов и 4-6 метрик); промежуточные комбинации считай в коде, но НЕ добавляй их в JSON. Имена вариантов и метрик — короткие (до 8 символов). В variants записывай фактические счётчики именно этого запуска (tp,fn,fp,tn,pos,neg,lm,li), а не заглушки; metrics и criterion должны вычисляться из этих же счётчиков. Если критерий сравнивает два варианта, оба значения обязаны быть в metrics и оба варианта в variants. Сравниваемые варианты проверяй на одних и тех же сгенерированных наблюдениях (общий seed/набор), чтобы различался только проверяемый фактор. Если проверяешь только часть исходных критериев, явно укажи это в plan/method и observation, не выдавай частичную проверку за полную. Пустые/недостаточные данные дают outcome=insufficient_data, а не success.\n")
-            append("КРИТИЧНО для лимита вывода: верни ОДНУ строку компактного JSON без Markdown, отступов и переводов строк вне строк; plan/method — по 3-5 слов; code — до 16 коротких строк (стремись к 700-850 символам); строки evidence — по 1-3 слова (латиница/цифры); evidence обязателен и НЕ может быть {} — заполни все перечисленные поля и реальные счётчики variants; metrics обязан включать все метрики, используемые в criterion; весь ответ строго не длиннее 1900 символов. Если не хватает места — сокращай plan/method/строки/формулировки, но не пропускай evidence, units, measurement_protocol, variants и criterion. ")
+            append("КРИТИЧНО для лимита вывода: верни ОДНУ строку компактного JSON без Markdown, отступов и переводов строк вне строк; plan/method — по 3-5 слов; code — до 12 коротких строк (цель <=650 символов, короткие имена переменных); строки evidence — 1-3 коротких слова/формулы (латиница/цифры); используй короткие ключи hc,md,un,mp,v,cr,li,ce,ap,tr; mp{f,l,s,mo,io,mu,b}; cr{all,so,fo}; условие{m,o,om,v}; variants{pos,neg,tp,fn,fp,tn,lm,li}; md/un можно с общими ключами fpr/rec/lat. evidence обязателен и НЕ может быть {}; metrics обязан включать все метрики из criterion; весь ответ строго не длиннее 1700 символов. Сокращай plan/method/строки/формулировки, но не пропускай evidence, units, measurement_protocol, variants и criterion. ")
             append("Весь ответ — один строго валидный JSON-объект без Markdown; переводы строк в строках записывай как \\n, кавычки экранируй. ")
             append("Верни JSON: {\"plan\":\"...\",\"method\":\"...\",\"code\":\"полный Python-код строкой\"}; поле input добавляй только если код действительно читает входные данные, поле explanation не нужно.")
         }
@@ -334,6 +334,7 @@ object AthenaAgent {
         var lastRaw = ""
         var lastReqText = ""
         var userForCall = prompt.user
+        val formatReminder = "Короткие ключи результата: evidence {hc,md,un,mp,v,cr,li,ce,ap,tr}; mp {f,l,s,mo,io,mu,b}; cr {all,so,fo}; условие {m,o,om,v}; variants {pos,neg,tp,fn,fp,tn,lm,li}; metric_definitions/units можно с общими ключами fpr/rec/lat. evidence обязателен и не может быть {}; code <= 12 коротких строк (<=650 символов); весь ответ <=1600 символов."
         for (round in 0 until 2) {
             val callBudget = maxOf(11000, prompt.system.length + userForCall.length + 1500)
             val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, userForCall,
@@ -341,15 +342,21 @@ object AthenaAgent {
             totalAttempts += attempts
             lastProvider = res.provider; lastModel = res.model; lastReqSha = res.requestSha256; lastRespSha = res.responseSha256
             lastRaw = res.rawResponse; lastReqText = res.requestText
-            if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = res.finishReason, requestText = lastReqText)
-            val o = res.value!!
-            val code = objStr(o, "code")
-            val inputEl = o["input"] ?: JsonObject(emptyMap())
-            if (objStr(o, "plan").isNotBlank() && objStr(o, "method").isNotBlank() && code.isNotBlank()) {
-                val draft = ExperimentDraft(objStr(o, "plan"), objStr(o, "method"), code, inputEl.toString(), objStr(o, "explanation"))
-                return AgentResult(true, draft, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+            if (res.ok) {
+                val o = res.value!!
+                val code = objStr(o, "code")
+                val inputEl = o["input"] ?: JsonObject(emptyMap())
+                if (objStr(o, "plan").isNotBlank() && objStr(o, "method").isNotBlank() && code.isNotBlank()) {
+                    val draft = ExperimentDraft(objStr(o, "plan"), objStr(o, "method"), code, inputEl.toString(), objStr(o, "explanation"))
+                    return AgentResult(true, draft, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+                }
             }
-            userForCall = prompt.user + "\n\nФормат нарушен: предыдущий ответ не содержал цельный JSON с непустыми полями plan, method, code. Верни только один компактный JSON-объект по формату выше, без текста вокруг."
+            if (round == 0 && lastRaw.isNotBlank() && (res.errorCode == "bad_model_json" || res.ok || res.errorCode == "empty_model_response")) {
+                userForCall = "Предыдущий ответ не поместился или не распарсился как цельный JSON. Перепиши его заново компактно, сохранив смысл эксперимента, строго одним JSON-объектом {\"plan\":\"...\",\"method\":\"...\",\"code\":\"...\"} без Markdown и текста вокруг. $formatReminder Предыдущий ответ:\n" + lastRaw.takeLast(3500) + "\nВерни ТОЛЬКО исправленный компактный JSON."
+                continue
+            }
+            if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = res.finishReason, requestText = lastReqText)
+            userForCall = prompt.user + "\n\nФормат нарушен: предыдущий ответ не содержал цельный JSON с непустыми полями plan, method, code. $formatReminder Верни только один компактный JSON-объект, без текста вокруг."
         }
         return AgentResult(false, errorCode = "experiment_draft_incomplete", message = "Модель вернула неполный план/метод/код (plan/method/code пусты).", provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
     }
