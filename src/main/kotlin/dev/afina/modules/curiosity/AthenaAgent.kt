@@ -358,8 +358,8 @@ object AthenaAgent {
         plan: String, method: String, code: String, inputJson: String,
         resultJson: String, auditSummary: String,
     ): PromptText {
-        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй доказательства, а не доверяй заявленному outcome. Не выдумывай измерения. " +
-            "ВЕРНИ ТОЛЬКО ОДИН валидный JSON-объект: первый символ {, последний }; никакого текста, Markdown, списков или кодовых блоков вне JSON."
+        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй доказательства, а не доверяй outcome. Не выдумывай измерения. " +
+            "Формат ответа ЖЁСТКИЙ: ровно один валидный JSON-объект одной строкой, первый символ {, последний }; ЗАПРЕЩЕНЫ Markdown, заголовки, списки, код-блоки и любой текст вне JSON."
         val user = buildString {
             append("Вопрос: ").append(question.take(600)).append("\nГипотеза: ").append(hypothesis.take(900)).append("\nКритерии: ").append(criteria.take(600)).append("\n")
             append("План: ").append(plan.take(700)).append("\nМетод: ").append(method.take(500)).append("\n")
@@ -367,23 +367,20 @@ object AthenaAgent {
             append("Входные данные эксперимента (JSON): ").append(inputJson.take(1000)).append("\n")
             append("Фактический результат контейнера (JSON): ").append(resultJson.take(3200)).append("\n")
             append("Детерминированный аудит доказательств: ").append(auditSummary.take(2500)).append("\n\n")
-            append("Проверь кратко и строго:\n")
-            append("1) соответствие outcome, hypothesis и criterion реальным metrics и коду; если часть критерия не выполнена — success недопустим;\n")
-            append("2) meaning и what the metric measures, units, числители, знаменатели, диапазоны 0..1, целые счётчики, пересчёт чисел; abs(y-s) без единиц времени — не задержка в ms;\n")
-            append("2a) согласованность units и measurement_protocol (feature/label/split, latency_measured_on=tp, latency_imputed_on=fn, latency_measured_unit=ms, latency_metric_basis) с кодом и фактическими измерениями; средняя задержка не приписывает вменённые значения измеренным;\n")
-            append("3) пропущенные FN и recall, отрицательные счётчики, суммы tp/fn/fp/tn и positives/negatives, отсутствие наблюдений;\n")
-            append("4) как посчитана задержка: знаменатель, измеренные tp отдельно от вменённых fn, latency_measured_n=tp, latency_imputed_n=fn;\n")
-            append("5) независимы ли метки/истина от признака и метода, нет ли циркулярности/утечки;\n")
-            append("6) конкретные контрпримеры к выводу;\n")
-            append("7) применимость, ограничения; улучшение одной метрики при ухудшении другой — компромисс, а не подтверждение.\n")
-            append("7a) сверь исходные критерии проекта выше с evidence.criterion и кодом: если проверена только часть или критерий изменён, перечисли это в flaws, укажи, какие условия не проверены, и не называй провал конкретного варианта опровержением всей гипотезы; при изменении назови старую и новую формулировку и причину;\n")
-            append("7b) в observation и latency_accounting явно назови знаменатель, единицы, измеренные tp, пропущенные fn и вменённые значения; при расхождении метаданных с расчётом не подтверждай; отметь синтетику/seed/уровни шума.\n")
-            append("Не выбирай confirm, если evidence отсутствует/неполно/противоречиво, units/measurement_protocol/criterion не согласованы с кодом, метрика измеряет не то, есть пропуски при success, средняя задержка включает вменённые значения, recall=0 или есть компромисс. При опровержении/компромиссе decision=revise_hypothesis или close_falsified и сформулируй новую проверяемую гипотезу; при нехватке данных needs_more_data. Не обещай проверку на телефоне как выполненную.\n")
-            append("Формат ответа: РОВНО один компактный JSON одной строкой (первый символ {, последний }), без Markdown, пояснений и текста вокруг, не длиннее 1200 символов. ")
+            append("Мысленно проверь и кратко отрази в полях JSON (не выводи рассуждения текстом): ")
+            append("1) соответствие outcome, hypothesis и criterion реальным metrics/коду; 2) meaning и what the metric measures, units, числители/знаменатели/диапазоны, пересчёт чисел, abs(y-s) без единиц времени — не задержка; ")
+            append("2a) согласованность units и measurement_protocol (feature/label/split, latency_measured_on=tp, latency_imputed_on=fn, latency_measured_unit=ms, latency_metric_basis) с кодом и измерениями; ")
+            append("3) пропущенные FN и recall, отрицательные счётчики, суммы tp/fn/fp/tn; 4) знаменатель задержки: измеренные tp отдельно от вменённых fn, latency_measured_n=tp, latency_imputed_n=fn; ")
+            append("5) независимы ли метки/истина от признака/метода; 6) контрпримеры; 7) применимость, ограничения, компромисс между метриками. ")
+            append("Сверь исходные критерии проекта выше с evidence.criterion и кодом: если проверена только часть или критерий изменён, перечисли это в flaws, укажи, какие условия не проверены, и не называй провал конкретного варианта опровержением всей гипотезы. ")
+            append("В observation и latency_accounting явно назови знаменатель, единицы, измеренные tp, пропущенные fn и вменённые значения; при расхождении метаданных с расчётом не подтверждай; отметь синтетику/seed/уровни шума. ")
+            append("decision=confirm только если evidence полно/согласовано, units/measurement_protocol/criterion согласованы с кодом, нет пропусков при success, средняя задержка не включает вменённые значения, recall>0 и нет компромисса; иначе revise_hypothesis/close_falsified/needs_more_data. ")
+            append("Не обещай проверку на телефоне как выполненную. Не выбирай confirm при противоречиях.\n")
+            append("ВЕРНИ ТОЛЬКО ОДИН JSON-ОБЪЕКТ (одна строка, без Markdown и без текста до/после, <=1100 символов), заполнив шаблон: ")
             append("{\"outcome_review\":\"<=20 слов\",\"observation\":\"<=35 слов: что показали метрики\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",")
             append("\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"flaws\":[\"<=3 по 8 слов\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",")
             append("\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2 по 8 слов\"],\"tradeoffs\":[\"<=2 по 6 слов\"]}. ")
-            append("Пиши предельно сжато; если не хватает места — сокращай формулировки, но верни цельный JSON.")
+            append("Первый символ ответа — {, последний — }. Не пиши Markdown/списки/заголовки/текст вне JSON; если не хватает места — сокращай формулировки, но верни цельный JSON.")
         }
         return PromptText(system, user)
     }
@@ -401,14 +398,23 @@ object AthenaAgent {
         var lastRespSha = ""
         var lastRaw = ""
         var lastReqText = ""
+        val repairSchema = "{\"outcome_review\":\"<=20 слов\",\"observation\":\"<=35 слов\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"flaws\":[\"<=3\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2\"],\"tradeoffs\":[\"<=2\"]}"
         var userForCall = prompt.user
+        var lastFailed = false
         for (round in 0 until 2) {
             val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, userForCall,
                 if (round == 0) requestId else "$requestId-format-repair", 9000)
             totalAttempts += attempts
             lastProvider = res.provider; lastModel = res.model; lastReqSha = res.requestSha256; lastRespSha = res.responseSha256
             lastRaw = res.rawResponse; lastReqText = res.requestText
-            if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+            if (!res.ok) {
+                if (round == 0 && res.errorCode == "bad_model_json" && lastRaw.isNotBlank()) {
+                    userForCall = "Преобразуй предыдущий ответ рецензента в РОВНО один валидный JSON-объект по шаблону, без Markdown, заголовков, списков и текста вокруг. Заполни поля кратко; observation обязательно; decision одно из допустимых.\nШаблон: $repairSchema\n\nПредыдущий ответ:\n" + lastRaw.takeLast(3500)
+                    lastFailed = true
+                    continue
+                }
+                return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+            }
             val o = res.value!!
             val a = ExperimentAnalysis(
                 objStr(o, "outcome_review"), objStr(o, "observation").ifBlank { objStr(o, "outcome_review") },
@@ -420,9 +426,14 @@ object AthenaAgent {
             if (a.observation.isNotBlank()) {
                 return AgentResult(true, a, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
             }
-            userForCall = prompt.user + "\n\nФормат нарушен: предыдущий ответ не был цельным JSON-объектом с непустым полем observation. Верни ровно один компактный JSON-объект по формату выше, без текста, Markdown и примеров вне JSON."
+            if (round == 0 && lastRaw.isNotBlank()) {
+                userForCall = "Преобразуй предыдущий ответ рецензента в РОВНО один валидный JSON-объект по шаблону, без Markdown, заголовков, списков и текста вокруг. Заполни поля кратко; observation обязательно; decision одно из допустимых.\nШаблон: $repairSchema\n\nПредыдущий ответ:\n" + lastRaw.takeLast(3500)
+                lastFailed = true
+                continue
+            }
+            lastFailed = true
         }
-        return AgentResult(false, errorCode = "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+        return AgentResult(false, errorCode = if (lastFailed) "bad_model_json" else "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
     }
 
     private fun objStrList(o: JsonObject, name: String): List<String> {
