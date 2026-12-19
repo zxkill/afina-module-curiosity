@@ -990,8 +990,16 @@ private class CuriosityModule(
         val priorMetrics = service.labJobs(userId).filter { it.projectId == projectId && it.outcome.isNotBlank() }.takeLast(2).map {
             "job ${it.id}: outcome=${it.outcome}; observation=${service.sanitizeForRequest(userId, it.output.take(300))}"
         }
+        val priorAnalysis = project.attempts.filter { it.analysisDecision.isNotBlank() || it.analysisObservation.isNotBlank() }
+            .takeLast(2).map { at ->
+                val rev = service.sanitizeForRequest(userId, at.analysisReviewJson.take(700))
+                "анализ ${at.id}: decision=${at.analysisDecision}; observation=${service.sanitizeForRequest(userId, at.analysisObservation.take(400))}; review=$rev"
+            }
+        val nextStepHint = project.nextStep.trim().takeIf { it.isNotBlank() }
+            ?.let { listOf("Следующий шаг проекта: ${service.sanitizeForRequest(userId, it.take(350))}") } ?: emptyList()
+        val historyContext = (previous + priorMetrics + priorAnalysis + nextStepHint).takeLast(7)
         val agent = AthenaAgent.authorExperiment(host, userId, project.question, project.hypothesis, project.successCriteria,
-            project.stopCondition, observations, previous + priorMetrics, diagnosticsArg,
+            project.stopCondition, observations, historyContext, diagnosticsArg,
             "curiosity-exp-author-${System.nanoTime()}")
         if (!agent.ok || agent.value == null) {
             return ToolCallResult(false, "Модель не подготовила план/код эксперимента: ${agent.message.ifBlank { agent.errorCode }}",
