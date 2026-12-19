@@ -422,6 +422,7 @@ private class CuriosityModule(
             put("provider", agent.provider); put("model", agent.model)
             put("requestSha256", agent.requestSha256); put("responseSha256", agent.responseSha256)
             put("attempts", agent.attempts); put("observationsUsed", observations.size)
+            put("requestText", agent.requestText); put("rawResponse", agent.rawResponse)
         }.toString()
         val (res, created) = service.createGeneratedTopic(userId, q.title, q.question, q.motivation, q.hypothesis,
             q.successCriteria, q.stopCondition, q.lookupQuery, q.resumeCondition, agent.provider, agent.model,
@@ -460,6 +461,7 @@ private class CuriosityModule(
                     put("resumeCondition", topic?.resumeCondition ?: "")
                     put("provider", topic?.generationProvider ?: ""); put("model", topic?.generationModel ?: "")
                     put("requestSha256", topic?.generationRequestSha256 ?: ""); put("responseSha256", topic?.generationResponseSha256 ?: "")
+                    put("generationTrace", topic?.generationTraceJson ?: "")
                 })
             }
             "explore" -> exploreTopic(userId, context.args.stringArg("topicId").orEmpty(),
@@ -996,7 +998,7 @@ private class CuriosityModule(
                 buildJsonObject {
                     put("provider", agent.provider); put("model", agent.model); put("attempts", agent.attempts)
                     put("finishReason", agent.finishReason)
-                    put("rawHead", agent.rawResponse.take(500)); put("rawTail", agent.rawResponse.takeLast(2200))
+                    put("requestText", agent.requestText); put("rawTail", agent.rawResponse.takeLast(2200))
                 }, errorCode = agent.errorCode.ifBlank { "experiment_author_failed" })
         }
         val draft = agent.value!!
@@ -1040,6 +1042,7 @@ private class CuriosityModule(
                 put("plan", spec.plan); put("method", spec.method); put("scriptSha256", sSha); put("inputSha256", iSha)
                 put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
                 put("responseSha256", agent.responseSha256); put("attempts", agent.attempts); put("registered", true)
+                put("requestText", agent.requestText); put("rawResponse", agent.rawResponse)
             })
         }
         val diag = jStr(obj, "diagnostics") ?: jStr(obj, "error") ?: resp.body.take(1200)
@@ -1111,7 +1114,7 @@ private class CuriosityModule(
                 buildJsonObject {
                     put("provider", agent.provider); put("model", agent.model)
                     put("finishReason", agent.finishReason); put("rawTail", agent.rawResponse.takeLast(1800))
-                    put("audit", audit.toJson())
+                    put("requestText", agent.requestText); put("audit", audit.toJson())
                 }, errorCode = agent.errorCode.ifBlank { "analysis_failed" })
         }
         val a = agent.value!!
@@ -1157,6 +1160,7 @@ private class CuriosityModule(
             put("hypothesisVersion", updated?.hypothesisVersion ?: 0); put("status", updated?.status ?: "")
             put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)
             put("responseSha256", agent.responseSha256); put("attempts", agent.attempts)
+            put("requestText", agent.requestText); put("rawResponse", agent.rawResponse)
             put("diaryEventId", pub.diaryEventId); put("initiativeId", pub.initiativeId); put("shared", pub.shared)
         })
     }

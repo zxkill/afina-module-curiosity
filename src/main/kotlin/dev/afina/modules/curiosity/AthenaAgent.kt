@@ -25,6 +25,7 @@ data class AgentResult<T>(
     val attempts: Int = 0,
     val rawResponse: String = "",
     val finishReason: String = "",
+    val requestText: String = "",
 )
 
 data class GeneratedQuestion(
@@ -94,14 +95,14 @@ object AthenaAgent {
                 reasoningModeOverride = "off", allowFallback = true,
             )
             if (resp.text.isBlank()) {
-                AgentResult(false, errorCode = "empty_model_response", message = "Модель не вернула текст.", provider = resp.providerId, model = resp.model, requestSha256 = reqSha, responseSha256 = sha(""), attempts = 1, rawResponse = resp.text, finishReason = resp.finishReason)
+                AgentResult(false, errorCode = "empty_model_response", message = "Модель не вернула текст.", provider = resp.providerId, model = resp.model, requestSha256 = reqSha, responseSha256 = sha(""), attempts = 1, rawResponse = resp.text, finishReason = resp.finishReason, requestText = requestText)
             } else {
                 AgentResult(true, resp, provider = resp.providerId, model = resp.model,
-                    requestSha256 = reqSha, responseSha256 = sha(resp.text), attempts = 1, rawResponse = resp.text, finishReason = resp.finishReason)
+                    requestSha256 = reqSha, responseSha256 = sha(resp.text), attempts = 1, rawResponse = resp.text, finishReason = resp.finishReason, requestText = requestText)
             }
         } catch (e: Throwable) {
             val code = (e as? dev.afina.core.llm.LlmException)?.code ?: e.javaClass.simpleName.lowercase()
-            AgentResult(false, errorCode = "llm_unavailable:$code", message = "Модель недоступна: $code.", requestSha256 = reqSha, responseSha256 = sha(""), attempts = 1)
+            AgentResult(false, errorCode = "llm_unavailable:$code", message = "Модель недоступна: $code.", requestSha256 = reqSha, responseSha256 = sha(""), attempts = 1, requestText = requestText)
         }
     }
 
@@ -147,31 +148,31 @@ object AthenaAgent {
         maxChars: Int = 8000,
     ): Triple<AgentResult<JsonObject>, Int, String> {
         var totalAttempts = 0
-        var lastProvider = ""; var lastModel = ""; var lastReqSha = ""; var lastRespSha = ""; var lastRaw = ""; var lastFinish = ""
+        var lastProvider = ""; var lastModel = ""; var lastReqSha = ""; var lastRespSha = ""; var lastRaw = ""; var lastFinish = ""; var lastReqText = ""
         var currentUser = user
         for (i in 0 until 2) {
             val r = call(host, userId, system, currentUser, maxChars, requestId + "-" + (i + 1))
             totalAttempts += r.attempts
             lastProvider = r.provider.ifBlank { lastProvider }
             lastModel = r.model.ifBlank { lastModel }
-            lastReqSha = r.requestSha256; lastRespSha = r.responseSha256; lastRaw = r.rawResponse; lastFinish = r.finishReason
+            lastReqSha = r.requestSha256; lastRespSha = r.responseSha256; lastRaw = r.rawResponse; lastFinish = r.finishReason; lastReqText = r.requestText
             if (!r.ok) {
                 if (r.errorCode.startsWith("llm_unavailable") && i == 0) {
                     // Retry once immediately: Core can select another free fallback in the same gateway.
                     continue
                 }
                 return Triple(AgentResult(false, errorCode = r.errorCode, message = r.message, provider = lastProvider,
-                    model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = r.finishReason), totalAttempts, lastProvider)
+                    model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = r.finishReason, requestText = lastReqText), totalAttempts, lastProvider)
             }
             val obj = extractObject(r.rawResponse)
             if (obj != null) {
                 return Triple(AgentResult(true, obj, provider = lastProvider, model = lastModel,
-                    requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = r.finishReason), totalAttempts, lastProvider)
+                    requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = r.finishReason, requestText = lastReqText), totalAttempts, lastProvider)
             }
             currentUser = user + "\n\nПредыдущий ответ не распознан как цельный JSON-объект (возможно, обрезан лимитом вывода или содержит неэкранированные переводы строк/кавычки). Верни компактный JSON без Markdown: сократи пояснения, переводы строк внутри строк записывай как \\n, двойные кавычки внутри строк экранируй как \\\"."
         }
         return Triple(AgentResult(false, errorCode = "bad_model_json", message = "Модель не вернула корректный JSON после исправления.",
-            provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = lastFinish), totalAttempts, lastProvider)
+            provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, finishReason = lastFinish, requestText = lastReqText), totalAttempts, lastProvider)
     }
 
     // ---------------------------------------------------------------- self-chosen question
@@ -206,7 +207,7 @@ object AthenaAgent {
     ): AgentResult<GeneratedQuestion> {
         val prompt = buildQuestionPrompt(existingTitles, existingQuestions, observations, recentJournal)
         val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 8000)
-        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, finishReason = res.finishReason)
+        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, finishReason = res.finishReason, requestText = res.requestText)
         val o = res.value!!
         val q = GeneratedQuestion(
             title = objStr(o, "title"), question = objStr(o, "question"), motivation = objStr(o, "motivation"),
@@ -215,12 +216,12 @@ object AthenaAgent {
             resumeCondition = objStr(o, "resume_condition").ifBlank { "Вернуться, когда появятся новые публичные свидетельства или данные эксперимента." },
         )
         if (q.title.isBlank() || q.question.isBlank() || q.hypothesis.isBlank() || q.successCriteria.isBlank()) {
-            return AgentResult(false, errorCode = "generated_question_incomplete", message = "Модель вернула неполный вопрос/гипотезу.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
+            return AgentResult(false, errorCode = "generated_question_incomplete", message = "Модель вернула неполный вопрос/гипотезу.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
         }
         if (q.title.lowercase() in existingTitles.map { it.lowercase() } || q.question.lowercase() in existingQuestions.map { it.lowercase() }) {
-            return AgentResult(false, errorCode = "generated_question_duplicate", message = "Модель повторила существующий вопрос; нужен новый.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
+            return AgentResult(false, errorCode = "generated_question_duplicate", message = "Модель повторила существующий вопрос; нужен новый.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
         }
-        return AgentResult(true, q, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
+        return AgentResult(true, q, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
     }
 
     // ---------------------------------------------------------------- relation verification of candidate works
@@ -325,16 +326,16 @@ object AthenaAgent {
     ): AgentResult<ExperimentDraft> {
         val prompt = buildAuthorExperimentPrompt(question, hypothesis, criteria, stopCondition, observations, previousExperiments, diagnostics)
         val (res, attempts, provider) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 11000)
-        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, finishReason = res.finishReason)
+        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, finishReason = res.finishReason, requestText = res.requestText)
         val o = res.value!!
         val code = objStr(o, "code")
         val inputEl = o["input"] ?: JsonObject(emptyMap())
         if (objStr(o, "plan").isBlank() || objStr(o, "method").isBlank() || code.isBlank()) {
             val keys = o.keys.joinToString(",")
-            return AgentResult(false, errorCode = "experiment_draft_incomplete", message = "Модель вернула неполный план/метод/код (plan=${objStr(o, "plan").length}, method=${objStr(o, "method").length}, code=${code.length}, keys=$keys).", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
+            return AgentResult(false, errorCode = "experiment_draft_incomplete", message = "Модель вернула неполный план/метод/код (plan=${objStr(o, "plan").length}, method=${objStr(o, "method").length}, code=${code.length}, keys=$keys).", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
         }
         val draft = ExperimentDraft(objStr(o, "plan"), objStr(o, "method"), code, inputEl.toString(), objStr(o, "explanation"))
-        return AgentResult(true, draft, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
+        return AgentResult(true, draft, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
     }
 
     /** Post-Markov critical-analysis prompt; receives the actual code/input/result and deterministic audit. */
@@ -381,7 +382,7 @@ object AthenaAgent {
     ): AgentResult<ExperimentAnalysis> {
         val prompt = buildExperimentAnalysisPrompt(question, hypothesis, criteria, plan, method, code, inputJson, resultJson, audit.summary())
         val (res, attempts, _) = askJsonWithRepair(host, userId, prompt.system, prompt.user, requestId, 9000)
-        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
+        if (!res.ok) return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
         val o = res.value!!
         val a = ExperimentAnalysis(
             objStr(o, "outcome_review"), objStr(o, "observation").ifBlank { objStr(o, "outcome_review") },
@@ -390,8 +391,8 @@ object AthenaAgent {
             objStr(o, "hypothesis_verdict").lowercase(), objStr(o, "missed_events"), objStr(o, "latency_accounting"),
             objStr(o, "independence"), objStrList(o, "counterexamples"), objStrList(o, "tradeoffs"), objStrList(o, "flaws"),
         )
-        if (a.observation.isBlank()) return AgentResult(false, errorCode = "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse)
-        return AgentResult(true, a, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts)
+        if (a.observation.isBlank()) return AgentResult(false, errorCode = "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
+        return AgentResult(true, a, provider = res.provider, model = res.model, requestSha256 = res.requestSha256, responseSha256 = res.responseSha256, attempts = attempts, rawResponse = res.rawResponse, requestText = res.requestText)
     }
 
     private fun objStrList(o: JsonObject, name: String): List<String> {
