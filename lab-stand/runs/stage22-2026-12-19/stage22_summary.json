@@ -1,0 +1,19 @@
+{
+  "moduleVersion": "0.3.5",
+  "date": "2026-12-19",
+  "core": "14ae230/0.7.33",
+  "sections": [
+    "21.1 counters/aliases/units/derived sources",
+    "21.2 code-grounded analysis scope + live e92/3f",
+    "21.3 raw path, reanalysis, publication replacement, legacy schema 3"
+  ],
+  "checks": {
+    "jvm": "40/0",
+    "hidden_evaluator": "29/29",
+    "hidden_service": "12/12",
+    "raw_live": "19/19",
+    "exact_live": "e92/3f final texts + diary/initiative replacement",
+    "full_cycle": "done + retracted",
+    "round4": "accepted_lab_candidate"
+  }
+}

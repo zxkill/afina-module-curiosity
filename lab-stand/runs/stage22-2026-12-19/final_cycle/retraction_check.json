@@ -1,0 +1,25 @@
+{
+  "topicId": "top_c79479a3be2046fd",
+  "projectId": "prj_09fb53f3d8fc4f30",
+  "experimentDiaryInitiativeIds": [
+    {
+      "cycle": "explore",
+      "diaryEventId": "evt_1a31b2f4286c44ec",
+      "initiativeId": "ini_fbbe3cd1bb7a48ef"
+    }
+  ],
+  "forgetOk": true,
+  "forgetText": "Тема и зависимые материалы отозваны; повторно без вашей явной просьбы она не появится. Исполнитель подтвердил удалённых операций: 3.",
+  "diaryBeforeContainsAny": true,
+  "diaryAfterContainsAny": false,
+  "initiativeBeforeContainsAny": true,
+  "initiativeAfterOpenAny": false,
+  "initiativeAfterStatuses": {
+    "ini_fbbe3cd1bb7a48ef": [
+      "closed"
+    ]
+  },
+  "explainAfterText": "Проект не найден.",
+  "journalAfterText": "Записей проекта нет.",
+  "sourcesAfterText": "Источников нет."
+}

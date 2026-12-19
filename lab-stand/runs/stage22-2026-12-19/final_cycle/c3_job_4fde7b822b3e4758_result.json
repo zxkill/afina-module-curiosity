@@ -1,0 +1,66 @@
+{
+  "duplicate": false,
+  "elapsedSec": 0.465,
+  "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "isolation": "docker",
+  "job": {
+    "cpu": 1,
+    "diskMb": 32,
+    "elapsedSec": 0.465,
+    "finishedAt": 1797684444372,
+    "input": "exp_input_05492a04f3344baa.json",
+    "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "isolation": "docker",
+    "jobId": "job_4fde7b822b3e4758",
+    "limitUnits": 20,
+    "memoryMb": 256,
+    "outcome": "insufficient_data",
+    "requestFingerprint": "09b743b0d92374e8abf10a42c8de0c402df8491ab180c64874002cc64abb12f4",
+    "reservedUnits": 3,
+    "script": "exp_05492a04f3344baa.py",
+    "scriptSha256": "e4805f0b1fc0a2c129e2ebfcc63070ea27ad88b4ff5aafebe1c14142bb966aa4",
+    "startedAt": 1797684443897,
+    "status": "done",
+    "timeoutSec": 30,
+    "workspace": "isolated/job_4fde7b822b3e4758"
+  },
+  "metrics": {
+    "v0": {
+      "L": 14886.0,
+      "fn": 126,
+      "fp": 307,
+      "li": 126,
+      "lm": 1874,
+      "neg": 2000,
+      "pos": 2000,
+      "tn": 1693,
+      "tp": 1874
+    },
+    "v1": {
+      "L": 14497.0,
+      "fn": 175,
+      "fp": 215,
+      "li": 175,
+      "lm": 1825,
+      "neg": 2000,
+      "pos": 2000,
+      "tn": 1785,
+      "tp": 1825
+    },
+    "v2": {
+      "L": 13041.0,
+      "fn": 376,
+      "fp": 165,
+      "li": 376,
+      "lm": 1624,
+      "neg": 2000,
+      "pos": 2000,
+      "tn": 1835,
+      "tp": 1624
+    }
+  },
+  "ok": true,
+  "requestFingerprint": "09b743b0d92374e8abf10a42c8de0c402df8491ab180c64874002cc64abb12f4",
+  "resultSha256": "e36ba47ac6ec3d158095edf1023f785c568724acb5097702ef959f99f9120c3c",
+  "scriptSha256": "e4805f0b1fc0a2c129e2ebfcc63070ea27ad88b4ff5aafebe1c14142bb966aa4"
+}

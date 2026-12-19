@@ -2,6 +2,7 @@ package dev.afina.modules.curiosity
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -31,15 +32,18 @@ data class ExperimentAudit(
     val metricChecks: Map<String, String> = emptyMap(),
     val latencyChecks: Map<String, String> = emptyMap(),
     val verifiedMetrics: Map<String, Double> = emptyMap(),
+    val conflictDetected: Boolean = false,
+    val countVerifiedFailures: List<String> = emptyList(),
 ) {
     val canConfirm: Boolean get() = blockers.isEmpty()
     /** Blockers that make a finding unreliable, as opposed to a valid negative/tradeoff outcome. */
     val dataBlockers: List<String> get() = blockers.filter { isDataBlocker(it) }
     /** Whether this result may be shared as a finding without propagating broken/ambiguous metadata. */
-    val publishable: Boolean get() = evidencePresent && dataBlockers.isEmpty()
+    val publishable: Boolean get() = evidencePresent && dataBlockers.isEmpty() && !conflictDetected
     val recommendedDecision: String
         get() = when {
-            criterionPassed == null && blockers.any { isEvaluabilityBlocker(it) } -> "needs_more_data"
+            conflictDetected -> "needs_more_data"
+            criterionPassed == null && (blockers.any { isEvaluabilityBlocker(it) } || dataBlockers.isNotEmpty()) -> "needs_more_data"
             blockers.any { it.startsWith("zero_recall") || it == "missed_events_with_success" } -> "close_falsified"
             tradeoffDetected || criterionPassed == false -> "revise_hypothesis"
             blockers.isNotEmpty() -> "needs_more_data"
@@ -57,6 +61,8 @@ data class ExperimentAudit(
         append("; criterion=").append(criterionPassed ?: "unknown")
         if (criterionFailures.isNotEmpty()) append("; criterion_failures=").append(criterionFailures.joinToString(" | "))
         if (worsenedComparisons.isNotEmpty()) append("; worsened=").append(worsenedComparisons.joinToString(" | "))
+        if (conflictDetected) append("; conflict=true")
+        if (countVerifiedFailures.isNotEmpty()) append("; count_verified_failures=").append(countVerifiedFailures.joinToString(" | "))
         if (blockers.isNotEmpty()) append("; blockers=").append(blockers.joinToString(", "))
         if (notes.isNotEmpty()) append("; notes=").append(notes.joinToString(" | "))
         append("; publishable=").append(publishable)
@@ -87,13 +93,15 @@ data class ExperimentAudit(
         put("latency_checks", buildJsonObject { latencyChecks.forEach { (k, v) -> put(k, v) } })
         put("tradeoffs", buildJsonArray { tradeoffs.forEach { add(JsonPrimitive(it)) } })
         put("label_independent_of_feature", labelIndependentOfFeature)
+        put("conflict_detected", conflictDetected)
+        put("count_verified_failures", buildJsonArray { countVerifiedFailures.forEach { add(JsonPrimitive(it)) } })
     }.toString()
 
     private fun rounded(v: Double): String = if (v == v.toLong().toDouble()) v.toLong().toString() else "%.4f".format(v)
 
     companion object {
         /** Versioned audit JSON schema; gates publication of legacy/unverified stored audits. */
-        const val AUDIT_SCHEMA_VERSION = 2
+        const val AUDIT_SCHEMA_VERSION = 3
     }
 }
 
@@ -143,7 +151,8 @@ object ExperimentEvaluator {
         val metrics = extractMetrics(scriptResult)
         val metricTokens = extractMetricTokens(scriptResult)
         val effectiveMetrics = metrics.toMutableMap()
-        val evidence = (scriptResult["evidence"] as? JsonObject)?.let { normalizeEvidence(it) }
+        val rawEvidence = scriptResult["evidence"] as? JsonObject
+        val evidence = rawEvidence?.let { normalizeEvidence(it) }
         val blockers = mutableListOf<String>()
         val notes = mutableListOf<String>()
         val missing = mutableListOf<String>()
@@ -155,6 +164,11 @@ object ExperimentEvaluator {
         val variantRates = linkedMapOf<String, MutableMap<String, Double>>()
         val invalidVariants = mutableSetOf<String>()
         val unverifiableMetrics = mutableSetOf<String>()
+        val unitConflictMetrics = mutableSetOf<String>()
+        val variantCounts = linkedMapOf<String, MutableMap<String, Int>>()
+        val counterConflictKeys = mutableSetOf<String>()
+        val countVerifiedMetrics = mutableSetOf<String>()
+        val countVerifiedFailures = mutableListOf<String>()
         val tradeoffLines = mutableListOf<String>()
         val criterionFailures = mutableListOf<String>()
         val worsenedComparisons = mutableListOf<String>()
@@ -162,6 +176,8 @@ object ExperimentEvaluator {
         var tradeoffDetected = false
         var labelIndependent: Boolean? = null
         var criterionPassed: Boolean? = null
+        var conflictDetected = false
+        var verdictDataConflict = false
 
         if (evidence == null) {
             blockers += "evidence_missing"
@@ -182,6 +198,14 @@ object ExperimentEvaluator {
             }
             if (declaredOutcome == "success") blockers += "success_without_evidence"
         } else {
+            val rawEv = rawEvidence ?: JsonObject(emptyMap())
+            val evAliasConflicts = allAliasConflicts(rawEv)
+            if (evAliasConflicts.isNotEmpty()) {
+                evAliasConflicts.forEach { blockers += "evidence_alias_conflict:$it" }
+                notes += "Дублированные поля evidence расходятся: ${evAliasConflicts.joinToString("; ")}."
+                conflictDetected = true
+                verdictDataConflict = true
+            }
             // ---- units + raw top-level metric sanity (values, ranges, units)
             val unitsObj = evidence["units"] as? JsonObject
             if (unitsObj == null || unitsObj.isEmpty()) {
@@ -198,6 +222,16 @@ object ExperimentEvaluator {
                 if (parsedUnits.isEmpty()) {
                     blockers += "units_missing"
                     missing += "units"
+                }
+            }
+            for (key in metrics.keys) {
+                val uc = unitConflicts(key, parsedUnits)
+                if (uc.isNotEmpty()) {
+                    blockers += "unit_conflict:$key:${uc.joinToString("!=")}"
+                    notes += "Единицы метрики $key противоречивы: ${uc.joinToString(", ")}."
+                    conflictDetected = true
+                    verdictDataConflict = true
+                    unitConflictMetrics += key
                 }
             }
             val earlyDefs = evidence["metric_definitions"] as? JsonObject
@@ -258,12 +292,76 @@ object ExperimentEvaluator {
                 missing += "counts"
             }
             for ((name, v) in variants) {
-                val tp = int(v, "tp", "true_positives")
-                val fn = int(v, "fn", "false_negatives", "missed_events")
-                val fp = int(v, "fp", "false_positives")
-                val tn = int(v, "tn", "true_negatives")
-                val positives = int(v, "positives", "positive_n", "true_stops", "pos")
-                val negatives = int(v, "negatives", "negative_n", "neg")
+                // Read every supported counter alias and detect contradictions within the variant itself.
+                val nestedCounts = (v["counts"] as? JsonObject)
+                    ?: (v["confusion"] as? JsonObject)
+                    ?: (v["confusion_matrix"] as? JsonObject)
+                fun readCore(kind: String, names: List<String>): AliasCounterRead =
+                    combineCounterReads(listOf(readAliasInts(v, names), readAliasInts(nestedCounts, names)))
+                val aliasSpecs = listOf(
+                    "tp" to listOf("tp", "true_positives", "true_positive"),
+                    "fn" to listOf("fn", "false_negatives", "false_negative"),
+                    "fp" to listOf("fp", "false_positives", "false_positive"),
+                    "tn" to listOf("tn", "true_negatives", "true_negative"),
+                    "pos" to listOf("positives", "positive_n", "true_stops", "pos", "positive", "positive_count"),
+                    "neg" to listOf("negatives", "negative_n", "neg", "negative", "negative_count"),
+                    "total" to listOf("total", "n", "holdout_n", "total_n", "events_n", "observations_n"),
+                )
+                var coreAliasBad = false
+                for ((kind, names) in aliasSpecs) {
+                    val cv = aliasCounterValue(name, kind, readCore(kind, names), blockers, notes)
+                    if (cv.bad) {
+                        coreAliasBad = true
+                        counterConflictKeys += "$name:$kind"
+                        conflictDetected = true
+                        verdictDataConflict = true
+                    } else if (cv.value != null) {
+                        variantCounts.getOrPut(name) { mutableMapOf() }[kind] = cv.value!!
+                    }
+                }
+                val missedEventsRaw = v["missed_events"]
+                val missedRead = combineCounterReads(listOf(
+                    if (missedEventsRaw is JsonObject) readAliasInts(missedEventsRaw, listOf("count", "total", "missing", "fn"))
+                    else readAliasInts(v, listOf("missed_events")),
+                    readAliasInts(v, listOf("missed", "missed_count")),
+                ))
+                val missedCv = aliasCounterValue(name, "missed", missedRead, blockers, notes)
+                if (missedCv.bad) {
+                    coreAliasBad = true
+                    counterConflictKeys += "$name:missed"
+                    conflictDetected = true
+                    verdictDataConflict = true
+                } else if (missedCv.value != null) {
+                    variantCounts.getOrPut(name) { mutableMapOf() }["missed"] = missedCv.value!!
+                }
+                val latencyObjForAliases = v["latency"] as? JsonObject
+                val lmAliasRead = combineCounterReads(listOf(
+                    readAliasInts(v, listOf("latency_measured_n", "measured_n", "latency_measured_count", "lm")),
+                    readAliasInts(latencyObjForAliases, listOf("measured_n", "measured_count", "measured", "lm")),
+                ))
+                val liAliasRead = combineCounterReads(listOf(
+                    readAliasInts(v, listOf("latency_imputed_n", "imputed_n", "latency_imputed_count", "li")),
+                    readAliasInts(latencyObjForAliases, listOf("imputed_n", "imputed_count", "imputed", "li")),
+                ))
+                val lmAlias = aliasCounterValue(name, "lm", lmAliasRead, blockers, notes)
+                val liAlias = aliasCounterValue(name, "li", liAliasRead, blockers, notes)
+                if (lmAlias.bad) {
+                    counterConflictKeys += "$name:lm"
+                    conflictDetected = true
+                    verdictDataConflict = true
+                }
+                if (liAlias.bad) {
+                    counterConflictKeys += "$name:li"
+                    conflictDetected = true
+                    verdictDataConflict = true
+                }
+                if (coreAliasBad) invalidVariants += name
+                val tp = int(v, "tp", "true_positives", "true_positive")
+                val fn = int(v, "fn", "false_negatives", "false_negative", "missed_events", "missed", "missed_count")
+                val fp = int(v, "fp", "false_positives", "false_positive")
+                val tn = int(v, "tn", "true_negatives", "true_negative")
+                val positives = int(v, "positives", "positive_n", "true_stops", "pos", "positive", "positive_count")
+                val negatives = int(v, "negatives", "negative_n", "neg", "negative", "negative_count")
                 val allCounts = tp != null && fn != null && fp != null && tn != null && positives != null && negatives != null
                 if (!allCounts) {
                     blockers += "evidence_counts_incomplete"
@@ -289,7 +387,7 @@ object ExperimentEvaluator {
                     }
                     if (fpv > negv) blockers += "fp_exceeds_negatives:$name"
                     if (tnv > negv) blockers += "tn_exceeds_negatives:$name"
-                    val total = int(v, "total", "n", "holdout_n")
+                    val total = variantCounts[name]?.get("total")
                     if (total != null && posv + negv != total) {
                         blockers += "inconsistent_total:$name"
                         notes += "Вариант $name: positives+negatives=${posv + negv} не совпадает с total=$total."
@@ -306,16 +404,19 @@ object ExperimentEvaluator {
                         blockers += "no_negative_events:$name"
                         notes += "Вариант $name: negatives=0, долю ложных срабатываний вычислить нельзя."
                     }
-                    val declMissed = int(v, "missed", "missed_count") ?: missedCount(v)
+                    val declMissed = missedCv.value
                     if (declMissed != null && declMissed != fnv) {
                         blockers += "inconsistent_missed_events:$name"
                         notes += "Вариант $name: missed=$declMissed не совпадает с fn=$fnv."
                     }
-                    if (negativeNames.isNotEmpty() || tpv + fnv != posv || tpv > posv || fnv > posv ||
+                    val contradictory = negativeNames.isNotEmpty() || tpv + fnv != posv || tpv > posv || fnv > posv ||
                         fpv + tnv != negv || fpv > negv || tnv > negv ||
-                        (total != null && posv + negv != total) || posv + negv <= 0 ||
-                        (posv >= 0 && posv == 0) || (negv >= 0 && negv == 0) ||
-                        (declMissed != null && declMissed != fnv)) {
+                        (total != null && posv + negv != total) || (declMissed != null && declMissed != fnv)
+                    if (contradictory) {
+                        conflictDetected = true
+                        verdictDataConflict = true
+                    }
+                    if (contradictory || posv + negv <= 0 || (posv >= 0 && posv == 0) || (negv >= 0 && negv == 0)) {
                         invalidVariants += name
                     }
                     if (fnv >= 0) missed[name] = fnv.toDouble()
@@ -344,7 +445,12 @@ object ExperimentEvaluator {
                             if (declaredOutcome == "success") blockers += "zero_recall_hidden_under_success:$name"
                         }
                         if (fnv > 0 && declaredOutcome == "success") blockers += "missed_events_with_success:$name"
-                        validateDeclaredRates(v, name, rates, blockers, notes)
+                        val rateBad = validateDeclaredRates(v, name, rates, blockers, notes)
+                        if (rateBad) {
+                            conflictDetected = true
+                            verdictDataConflict = true
+                            invalidVariants += name
+                        }
                     } else if (fnv > 0 && declaredOutcome == "success") {
                         blockers += "missed_events_with_success:$name"
                     }
@@ -352,10 +458,8 @@ object ExperimentEvaluator {
                 }
                 // Latency accounting: measured vs imputed missed events, must be present and match counts.
                 val latencyObj = v["latency"] as? JsonObject
-                val measuredN = int(v, "latency_measured_n", "measured_n", "latency_measured_count", "lm")
-                    ?: latencyObj?.let { int(it, "measured_n", "measured_count", "measured") }
-                val imputedN = int(v, "latency_imputed_n", "imputed_n", "latency_imputed_count", "li")
-                    ?: latencyObj?.let { int(it, "imputed_n", "imputed_count", "imputed") }
+                val measuredN = lmAlias.value
+                val imputedN = liAlias.value
                 val rule = str(v, "latency_imputation_rule").ifBlank { str(latencyObj ?: JsonObject(emptyMap()), "imputation_rule", "rule") }
                 val variantBasis = normalizeLatencyBasis(str(v, "latency_metric_basis", "latency_basis", "latency_scope")).ifBlank { protocolLatencyBasis }
                 latencyChecks[name] = "measured_n=${measuredN ?: "missing"};imputed_n=${imputedN ?: "missing"};positives=${positives ?: "missing"};tp=${tp ?: "missing"};fn=${fn ?: "missing"};basis=${variantBasis.ifBlank { "missing" }}"
@@ -366,6 +470,8 @@ object ExperimentEvaluator {
                     if (measuredN < 0 || imputedN < 0) {
                         val bad = listOfNotNull("measured".takeIf { measuredN < 0 }, "imputed".takeIf { imputedN < 0 })
                         blockers += "negative_counter:$name:latency_${bad.joinToString("+")}"
+                        conflictDetected = true
+                        verdictDataConflict = true
                     }
                     imputed[name] = imputedN.toDouble()
                     if (imputedN > 0) {
@@ -390,13 +496,19 @@ object ExperimentEvaluator {
                     if (tp != null && measuredN != tp) {
                         blockers += "latency_measured_n_mismatch:$name:measured=$measuredN!=tp=$tp"
                         notes += "Вариант $name: число измерений задержки $measuredN не совпадает с числом обнаруженных событий tp=$tp (одно измерение на обнаружение)."
+                        conflictDetected = true
+                        verdictDataConflict = true
                     }
                     if (fn != null && imputedN != fn) {
                         blockers += "latency_imputed_n_mismatch:$name:imputed=$imputedN!=fn=$fn"
                         notes += "Вариант $name: число вменённых задержек $imputedN не совпадает с числом пропусков fn=$fn."
+                        conflictDetected = true
+                        verdictDataConflict = true
                     }
                     if (positives != null && measuredN + imputedN != positives) {
                         blockers += "latency_denominator_mismatch:$name"
+                        conflictDetected = true
+                        verdictDataConflict = true
                     }
                     if (positives != null && imputedN > positives) {
                         blockers += "latency_denominator_exceeds_positives:$name"
@@ -405,7 +517,7 @@ object ExperimentEvaluator {
                 }
             }
 
-            // ---- link every top-level rate / derived quantity / primary measurement to verified provenance
+            // ---- link every top-level rate / counter / primary measurement / derived quantity to verified provenance
             val variantNames = variants.keys.toList()
             val definitions = evidence["metric_definitions"] as? JsonObject
             val criterionMetricRefs = mutableSetOf<String>()
@@ -426,6 +538,9 @@ object ExperimentEvaluator {
                     metricChecks[metricName] = "ambiguous_variant"
                     unverifiableMetrics += metricName
                     directProcessed += metricName
+                    directBad += metricName
+                    conflictDetected = true
+                    verdictDataConflict = true
                     continue
                 }
                 if (link.variant == null) continue // derived expression or explicit missing-variant blocker handled below
@@ -435,49 +550,281 @@ object ExperimentEvaluator {
                     blockers += "metric_not_computable:$metricName"
                     metricChecks[metricName] = "variant=${link.variant};not_computable_for_$kind"
                     unverifiableMetrics += metricName
+                    directBad += metricName
                     continue
                 }
-                if (!roundedMatch(declared, metricTokens[metricName], computed)) {
+                val variantBad = link.variant in invalidVariants
+                if (variantBad) {
+                    blockers += "metric_variant_invalid:$metricName:${link.variant}"
+                    unverifiableMetrics += metricName
+                    directBad += metricName
+                }
+                if (metricName in unitConflictMetrics) {
+                    unverifiableMetrics += metricName
+                    directBad += metricName
+                }
+                val match = roundedMatch(declared, metricTokens[metricName], computed)
+                if (!match) {
                     blockers += "metric_inconsistent_with_counts:$metricName:${link.variant}:$computed"
                     notes += "Метрика $metricName заявлена $declared, но по счётчикам варианта ${link.variant} даёт $computed."
                     metricChecks[metricName] = "variant=${link.variant};inconsistent:declared=$declared,computed=$computed"
-                } else {
+                    directBad += metricName
+                    conflictDetected = true
+                    verdictDataConflict = true
+                } else if (!variantBad && metricName !in unitConflictMetrics) {
                     metricChecks[metricName] = "variant=${link.variant};verified=$computed"
+                    countVerifiedMetrics += metricName
+                }
+                val vForDef = variants[link.variant]
+                if (vForDef != null) {
+                    for ((defKey, defText) in matchingMetricDefinitions(definitions, metricName, kind)) {
+                        val ev = evalMetricDefinition(defText, vForDef)
+                        if (ev.value != null && !approxSame(ev.value, computed)) {
+                            blockers += "metric_definition_inconsistent_with_counts:$metricName:$defKey:${fmtNumber(ev.value)}"
+                            notes += "Определение $defKey=$defText противоречит расчёту $metricName=$computed по счётчикам варианта ${link.variant}."
+                            metricChecks[metricName] = "variant=${link.variant};definition_conflict"
+                            directBad += metricName
+                            conflictDetected = true
+                            verdictDataConflict = true
+                        }
+                    }
                 }
                 effectiveMetrics[metricName] = computed
                 directValues[metricName] = computed
                 metricDims[metricName] = Dim.FRACTION
-                if (link.variant in invalidVariants) directBad += metricName
             }
 
             val primaryValues = mutableMapOf<String, Qty>()
-            val derivedResolver = DerivedResolver(
-                metrics, definitions, parsedUnits, directValues, directBad, primaryValues,
-            )
-            // Pre-resolve primary measurements (protocol-validated latency/count values, not arithmetic formulas)
-            // so derived expressions can reference them regardless of JSON field order.
+            val counterProcessed = mutableSetOf<String>()
+            // Top-level raw counters must agree with the variant counters they duplicate.
             for ((metricName, declared) in metrics) {
-                if (metricName in directProcessed || measureKind(metricName) != null) continue
-                val defText = derivedResolver.exactDefinition(metricName)
-                val parsed = defText?.let { derivedResolver.parseExpressionCached(metricName, it) }
+                if (metricName in directProcessed) continue
+                val kind = counterKind(metricName) ?: continue
+                val exactDef = (definitions?.get(metricName) as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+                val parsedDef = if (exactDef.isNotBlank()) parseExpression(exactDef) else null
+                if (parsedDef is ExprParseResult.Ok) continue // arithmetic formula handled as derived metric
+                counterProcessed += metricName
+                val link = resolveCounterLink(metricName, variantNames)
+                if (link.ambiguous || link.variant == null) {
+                    blockers += "counter_variant_ambiguous:$metricName"
+                    metricChecks[metricName] = "counter_ambiguous"
+                    unverifiableMetrics += metricName
+                    directBad += metricName
+                    conflictDetected = true
+                    verdictDataConflict = true
+                    continue
+                }
+                val vName = link.variant
+                val key = "$vName:$kind"
+                val unitRaw = parsedUnits[metricName] ?: resolveUnit(metricName, parsedUnits)
+                val unitOk = unitRaw != null && normUnit(unitRaw) in countUnits && metricName !in unitConflictMetrics
+                if (!unitOk) {
+                    blockers += "counter_unit_mismatch:$metricName:${unitRaw ?: "missing"}"
+                    conflictDetected = true
+                    verdictDataConflict = true
+                    unverifiableMetrics += metricName
+                    directBad += metricName
+                }
+                if (vName in invalidVariants || key in counterConflictKeys) {
+                    blockers += "counter_variant_unverifiable:$metricName:$vName:$kind"
+                    metricChecks[metricName] = "variant=$vName;counter=$kind;unverifiable"
+                    unverifiableMetrics += metricName
+                    directBad += metricName
+                    conflictDetected = true
+                    verdictDataConflict = true
+                    continue
+                }
+                val actual = variantCounts[vName]?.get(kind)
+                if (actual == null) {
+                    blockers += "counter_missing_in_variant:$metricName:$vName:$kind"
+                    metricChecks[metricName] = "variant=$vName;counter=$kind;missing"
+                    unverifiableMetrics += metricName
+                    directBad += metricName
+                    continue
+                }
+                val actualD = actual.toDouble()
+                val match = kotlin.math.abs(declared - actualD) <= 1e-12
+                if (!match) {
+                    blockers += "counter_inconsistent_with_variant:$metricName:$vName:declared=$declared,verified=$actual"
+                    notes += "Счётчик $metricName заявлен $declared, но в evidence.variants.$vName.$kind указано $actual."
+                    metricChecks[metricName] = "variant=$vName;counter=$kind;inconsistent:declared=$declared,verified=$actual"
+                    directBad += metricName
+                    conflictDetected = true
+                    verdictDataConflict = true
+                } else if (unitOk) {
+                    metricChecks[metricName] = "variant=$vName;counter=$kind;verified=$actual"
+                    countVerifiedMetrics += metricName
+                }
+                effectiveMetrics[metricName] = actualD
+                primaryValues[metricName] = Qty(actualD, Dim.COUNT, true)
+                metricDims[metricName] = Dim.COUNT
+            }
+
+            // Pre-resolve primary measurements (protocol-validated latency values, not arithmetic formulas)
+            // so derived expressions can reference them regardless of JSON field order.
+            val primaryGroups = linkedMapOf<String, MutableList<Pair<String, Double>>>()
+            for ((metricName, declared) in metrics) {
+                if (metricName in directProcessed || metricName in counterProcessed || measureKind(metricName) != null) continue
+                val defText = (definitions?.get(metricName) as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+                val parsed = if (defText.isNotBlank()) parseExpression(defText) else null
                 if (parsed !is ExprParseResult.Ok) {
                     val pd = classifyPrimaryMetric(metricName, parsedUnits)
                     if (pd != null && declared.isFinite()) {
-                        primaryValues[metricName] = Qty(declared, pd)
+                        if (metricName in unitConflictMetrics) {
+                            unverifiableMetrics += metricName
+                            directBad += metricName
+                            conflictDetected = true
+                            verdictDataConflict = true
+                            continue
+                        }
+                        val link = resolveMetricVariant(metricName, variantNames)
+                        if (link.ambiguous || (link.variant == null && variantNames.size > 1)) {
+                            blockers += "metric_variant_ambiguous:$metricName"
+                            metricChecks[metricName] = "ambiguous_variant"
+                            unverifiableMetrics += metricName
+                            directBad += metricName
+                            conflictDetected = true
+                            verdictDataConflict = true
+                            continue
+                        }
+                        val vName = link.variant ?: variantNames.firstOrNull()
+                        if (vName == null) {
+                            blockers += "metric_variant_missing:$metricName"
+                            metricChecks[metricName] = "variant_missing"
+                            unverifiableMetrics += metricName
+                            directBad += metricName
+                            continue
+                        }
+                        if (vName in invalidVariants) {
+                            blockers += "metric_variant_invalid:$metricName:$vName"
+                            unverifiableMetrics += metricName
+                            directBad += metricName
+                            continue
+                        }
+                        primaryValues[metricName] = Qty(declared, pd, false)
                         metricDims[metricName] = pd
+                        val vDef = variants[vName]
+                        if (vDef != null) {
+                            for ((defKey, defText) in matchingMetricDefinitions(definitions, metricName, null)) {
+                                val ev = evalMetricDefinition(defText, vDef)
+                                if (ev.value != null && !approxSame(ev.value, declared)) {
+                                    blockers += "metric_definition_inconsistent_with_value:$metricName:$defKey:${fmtNumber(ev.value)}"
+                                    notes += "Определение $defKey=$defText противоречит значению $metricName=$declared."
+                                    metricChecks[metricName] = "definition_conflict"
+                                    unverifiableMetrics += metricName
+                                    directBad += metricName
+                                    conflictDetected = true
+                                    verdictDataConflict = true
+                                }
+                            }
+                        }
+                        val g = "$vName:${if (pd == Dim.SEC) "sec" else "ms"}"
+                        primaryGroups.getOrPut(g) { mutableListOf() } += metricName to declared
                     }
                 }
             }
+            for ((group, items) in primaryGroups) {
+                if (items.size < 2) {
+                    val (n, v) = items.single()
+                    metricChecks[n] = "primary;variant=${group.substringBefore(":")};time;verified=$v"
+                    continue
+                }
+                val first = items.first()
+                val consistent = items.drop(1).all { (n, v) ->
+                    val t1 = metricTokens[first.first]
+                    val t2 = metricTokens[n]
+                    roundedMatch(first.second, t1, v) || roundedMatch(v, t2, first.second)
+                }
+                if (!consistent) {
+                    blockers += "metric_duplicate_conflict:$group:${items.joinToString("/") { it.first }}"
+                    notes += "Дублирующие метрики времени ${items.joinToString(", ") { it.first }} расходятся в значениях."
+                    conflictDetected = true
+                    verdictDataConflict = true
+                    for ((n, _) in items) {
+                        unverifiableMetrics += n
+                        directBad += n
+                        metricChecks[n] = "duplicate_conflict"
+                    }
+                } else {
+                    for ((n, v) in items) metricChecks[n] = "primary;variant=${group.substringBefore(":")};time;verified=$v"
+                }
+            }
+
+            val counterResolver: (String) -> QuantityOutcome? = { name ->
+                val kind = counterKind(name)
+                if (kind == null) null else {
+                    val link = resolveCounterLink(name, variantNames)
+                    if (link.ambiguous || link.variant == null) {
+                        QuantityOutcome.Fail("counter_ambiguous", name)
+                    } else {
+                        val vName = link.variant
+                        val key = "$vName:$kind"
+                        if (vName in invalidVariants || key in counterConflictKeys) {
+                            QuantityOutcome.Fail("dependency_unverifiable", "$name:$vName:$kind")
+                        } else {
+                            val cv = variantCounts[vName]?.get(kind)
+                            if (cv == null) QuantityOutcome.Fail("dependency_unverifiable", "$name:$vName:${kind}_missing")
+                            else QuantityOutcome.Ok(Qty(cv.toDouble(), Dim.COUNT, true))
+                        }
+                    }
+                }
+            }
+            val derivedResolver = DerivedResolver(
+                metrics, definitions, parsedUnits, directValues, directBad, primaryValues, counterResolver,
+            )
             val derivedApplied = mutableSetOf<String>()
             val allCandidateNames = (metrics.keys + criterionMetricRefs).distinct()
             for (metricName in allCandidateNames) {
-                if (metricName in directProcessed || metricName in derivedApplied) continue
+                if (metricName in directProcessed || metricName in counterProcessed || metricName in derivedApplied) continue
                 val declared = metrics[metricName]
                 val kind = measureKind(metricName)
                 val exactDef = derivedResolver.exactDefinition(metricName)
                 val parsedDef = exactDef?.let { derivedResolver.parseExpressionCached(metricName, it) }
                 val hasParsedExpression = parsedDef is ExprParseResult.Ok
                 val primaryDim = if (kind == null) classifyPrimaryMetric(metricName, parsedUnits) else null
+                val counterKindValue = counterKind(metricName)
+                if (counterKindValue != null && !hasParsedExpression) {
+                    derivedApplied += metricName
+                    val outcome = counterResolver(metricName)
+                    when (outcome) {
+                        is QuantityOutcome.Ok -> {
+                            val unitRaw = parsedUnits[metricName] ?: resolveUnit(metricName, parsedUnits)
+                            val unitOk = unitRaw != null && normUnit(unitRaw) in countUnits && metricName !in unitConflictMetrics
+                            if (!unitOk) {
+                                blockers += "counter_unit_mismatch:$metricName:${unitRaw ?: "missing"}"
+                                metricChecks[metricName] = "counter_unit_mismatch"
+                                unverifiableMetrics += metricName
+                                directBad += metricName
+                                conflictDetected = true
+                                verdictDataConflict = true
+                            } else {
+                                val actual = outcome.qty.value
+                                if (declared != null && kotlin.math.abs(declared - actual) > 1e-12) {
+                                    blockers += "counter_inconsistent_with_variant:$metricName:declared=$declared,verified=$actual"
+                                    notes += "Счётчик $metricName заявлен $declared, но в evidence.variants указано $actual."
+                                    metricChecks[metricName] = "counter;inconsistent:declared=$declared,verified=$actual"
+                                    directBad += metricName
+                                    conflictDetected = true
+                                    verdictDataConflict = true
+                                } else {
+                                    metricChecks[metricName] = "counter;verified=$actual"
+                                    countVerifiedMetrics += metricName
+                                }
+                                effectiveMetrics[metricName] = actual
+                                primaryValues[metricName] = outcome.qty
+                                metricDims[metricName] = Dim.COUNT
+                            }
+                        }
+                        is QuantityOutcome.Fail -> {
+                            blockers += "counter_unverifiable:$metricName:${outcome.reason}"
+                            metricChecks[metricName] = "counter_unverifiable:${outcome.reason}"
+                            unverifiableMetrics += metricName
+                            directBad += metricName
+                        }
+                        null -> {}
+                    }
+                    continue
+                }
                 if (hasParsedExpression || (exactDef != null && primaryDim == null && (kind != null || looksLikeExpression(exactDef)))) {
                     // A metric with an explicit arithmetic definition is verified only by evaluating it
                     // with the closed arithmetic contract; free-form text is never executed.
@@ -486,6 +833,7 @@ object ExperimentEvaluator {
                         blockers += "derived_expression_invalid:$metricName:${parsedDef.detail}"
                         metricChecks[metricName] = "derived_invalid_expression"
                         unverifiableMetrics += metricName
+                        directBad += metricName
                         continue
                     }
                     val outcome = derivedResolver.resolve(metricName)
@@ -494,6 +842,7 @@ object ExperimentEvaluator {
                             addDerivedBlocker(blockers, metricName, outcome)
                             metricChecks[metricName] = "derived_unverifiable:${outcome.reason}"
                             unverifiableMetrics += metricName
+                            directBad += metricName
                             notes += "Производная метрика $metricName не проверена: ${outcome.reason}${if (outcome.detail.isNotBlank()) " (${outcome.detail})" else ""}."
                         }
                         is QuantityOutcome.Ok -> {
@@ -504,27 +853,44 @@ object ExperimentEvaluator {
                                 blockers += "derived_unit_unverifiable:$metricName"
                                 metricChecks[metricName] = "derived_unverifiable:unit_missing"
                                 unverifiableMetrics += metricName
+                                directBad += metricName
                             } else if (!dimMatchesUnit(qty.dim, unit)) {
                                 blockers += "derived_unit_mismatch:$metricName:declared=$unit,computed=${qty.dim}"
                                 metricChecks[metricName] = "derived_unit_mismatch"
                                 unverifiableMetrics += metricName
+                                directBad += metricName
+                                conflictDetected = true
+                                verdictDataConflict = true
                             } else if (declared != null) {
                                 val match = roundedMatch(declared, metricTokens[metricName], qty.value)
                                 if (!match) {
                                     blockers += "derived_inconsistent_with_declared:$metricName:declared=$declared,computed=${qty.value}"
                                     notes += "Производная метрика $metricName заявлена $declared, но по формуле от проверенных данных равна ${qty.value}."
                                     metricChecks[metricName] = "derived;inconsistent:declared=$declared,computed=${qty.value}"
+                                    directBad += metricName
+                                    conflictDetected = true
+                                    verdictDataConflict = true
                                 } else {
                                     metricChecks[metricName] = "derived;verified=${qty.value}"
+                                    if (qty.verified) countVerifiedMetrics += metricName
                                 }
                                 effectiveMetrics[metricName] = qty.value
                                 metricDims[metricName] = qty.dim
+                                if (metricName in unitConflictMetrics) {
+                                    unverifiableMetrics += metricName
+                                    directBad += metricName
+                                }
                             } else {
                                 // Derived quantity referenced by the criterion but not separately declared:
                                 // still verified from its formula and verified dependencies.
                                 metricChecks[metricName] = "derived;verified=${qty.value}"
                                 effectiveMetrics[metricName] = qty.value
                                 metricDims[metricName] = qty.dim
+                                if (qty.verified) countVerifiedMetrics += metricName
+                                if (metricName in unitConflictMetrics) {
+                                    unverifiableMetrics += metricName
+                                    directBad += metricName
+                                }
                             }
                         }
                     }
@@ -543,7 +909,7 @@ object ExperimentEvaluator {
                     continue
                 }
                 if (primaryDim != null && declared != null && declared.isFinite()) {
-                    primaryValues[metricName] = Qty(declared, primaryDim)
+                    primaryValues[metricName] = Qty(declared, primaryDim, false)
                     metricDims[metricName] = primaryDim
                     continue
                 }
@@ -633,12 +999,12 @@ object ExperimentEvaluator {
                             evaluable = false
                             continue
                         }
-                        if (leftName in unverifiableMetrics) {
+                        if (leftName in unverifiableMetrics || leftName in unitConflictMetrics) {
                             blockers += "criterion_metric_unverifiable:$leftName"
                             evaluable = false
                             continue
                         }
-                        if (rightName.isNotBlank() && rightName in unverifiableMetrics) {
+                        if (rightName.isNotBlank() && (rightName in unverifiableMetrics || rightName in unitConflictMetrics)) {
                             blockers += "criterion_metric_unverifiable:$rightName"
                             evaluable = false
                             continue
@@ -678,6 +1044,9 @@ object ExperimentEvaluator {
                             val desc = "$leftName $op $rightLabel ($left vs $right)"
                             criterionFailures += desc
                             blockers += "criterion_failed:$leftName $op $rightLabel"
+                            val leftVerified = leftName in countVerifiedMetrics
+                            val rightVerified = if (rightName.isNotBlank()) rightName in countVerifiedMetrics else true
+                            if (leftVerified && rightVerified) countVerifiedFailures += "$leftName $op $rightLabel ($left vs $right)"
                         }
                     }
                     if (evaluable) {
@@ -766,6 +1135,8 @@ object ExperimentEvaluator {
         val uniqBlockers = blockers.distinct()
         val uniqNotes = notes.distinct()
         val uniqMissing = missing.distinct()
+        // Contradictory or incomplete evidence cannot support either confirmation or refutation.
+        if (uniqBlockers.any { isDataBlocker(it) } || conflictDetected) criterionPassed = null
         return ExperimentAudit(
             evidencePresent = evidence != null, blockers = uniqBlockers, notes = uniqNotes,
             missingEvidence = uniqMissing, metrics = metrics, derived = derived,
@@ -775,6 +1146,8 @@ object ExperimentEvaluator {
             worsenedComparisons = worsenedComparisons.distinct(), units = parsedUnits,
             metricChecks = metricChecks, latencyChecks = latencyChecks,
             verifiedMetrics = effectiveMetrics,
+            conflictDetected = conflictDetected,
+            countVerifiedFailures = countVerifiedFailures.distinct(),
         )
     }
 
@@ -818,12 +1191,17 @@ object ExperimentEvaluator {
     private fun validateDeclaredRates(
         v: JsonObject, name: String, rates: Map<String, Double>,
         blockers: MutableList<String>, notes: MutableList<String>,
-    ) {
+    ): Boolean {
+        var bad = false
         val fields = listOf(
-            "recall" to rates["recall"], "precision" to rates["precision"],
+            "recall" to rates["recall"], "tpr" to rates["recall"], "true_positive_rate" to rates["recall"],
+            "precision" to rates["precision"], "ppv" to rates["precision"],
             "fpr" to rates["fpr"], "false_positive_rate" to rates["fpr"],
+            "false_positive_fraction" to rates["fpr"],
             "accuracy" to rates["accuracy"], "specificity" to rates["specificity"],
-            "false_negative_rate" to rates["fnr"], "fnr" to rates["fnr"],
+            "tnr" to rates["specificity"], "true_negative_rate" to rates["specificity"],
+            "false_negative_rate" to rates["fnr"], "fnr" to rates["fnr"], "miss_rate" to rates["fnr"],
+            "false_negative_fraction" to rates["fnr"],
         )
         for ((key, computed) in fields) {
             if (computed == null) continue
@@ -831,15 +1209,21 @@ object ExperimentEvaluator {
             val token = rawNumber(v, key)
             if (!raw.isFinite() || raw < 0.0 || raw > 1.0) {
                 blockers += "rate_out_of_range:$name:$key"
+                bad = true
             } else if (!roundedMatch(raw, token, computed)) {
                 blockers += "rate_inconsistent_with_counts:$name:$key"
                 notes += "Вариант $name: $key=$raw не совпадает с расчётом по счётчикам $computed."
+                bad = true
             }
         }
         for (key in listOf("error_rate", "false_stops_rate")) {
             val raw = num(v, key) ?: continue
-            if (!raw.isFinite() || raw < 0.0 || raw > 1.0) blockers += "rate_out_of_range:$name:$key"
+            if (!raw.isFinite() || raw < 0.0 || raw > 1.0) {
+                blockers += "rate_out_of_range:$name:$key"
+                bad = true
+            }
         }
+        return bad
     }
 
     private fun expectedKind(metric: String, rawUnit: String): String? {
@@ -1064,12 +1448,13 @@ object ExperimentEvaluator {
         val set = toks.toSet()
         return when {
             hasSeq("false", "positive", "rate") || hasSeq("false", "positive", "fraction") ||
-                hasSeq("false", "positive", "ratio") || "fpr" in set -> "fpr"
+                hasSeq("false", "positive", "ratio") || hasSeq("fp", "rate") || hasSeq("fp", "fraction") ||
+                hasSeq("fp", "ratio") || "fpr" in set -> "fpr"
             hasSeq("false", "negative", "rate") || hasSeq("false", "negative", "fraction") ||
-                "fnr" in set || hasSeq("miss", "rate") -> "fnr"
+                hasSeq("fn", "rate") || hasSeq("fn", "fraction") || "fnr" in set || hasSeq("miss", "rate") -> "fnr"
             hasSeq("true", "positive", "rate") || hasSeq("true", "positive", "fraction") ||
-                "tpr" in set || "recall" in set || "rec" in set || "sensitivity" in set -> "recall"
-            hasSeq("true", "negative", "rate") || "tnr" in set || "specificity" in set -> "specificity"
+                hasSeq("tp", "rate") || "tpr" in set || "recall" in set || "rec" in set || "sensitivity" in set -> "recall"
+            hasSeq("true", "negative", "rate") || hasSeq("tn", "rate") || "tnr" in set || "specificity" in set -> "specificity"
             "precision" in set || "ppv" in set -> "precision"
             "accuracy" in set || "acc" in set -> "accuracy"
             else -> null
@@ -1137,7 +1522,7 @@ object ExperimentEvaluator {
 
     private enum class Dim { FRACTION, COUNT, MS, SEC, SCALAR, UNKNOWN }
 
-    private data class Qty(val value: Double, val dim: Dim)
+    private data class Qty(val value: Double, val dim: Dim, val verified: Boolean = false)
 
     private sealed class QuantityOutcome {
         data class Ok(val qty: Qty) : QuantityOutcome()
@@ -1278,6 +1663,7 @@ object ExperimentEvaluator {
         private val directValues: Map<String, Double>,
         private val directBad: Set<String>,
         private val primaryValues: MutableMap<String, Qty>,
+        private val counterResolver: (String) -> QuantityOutcome?,
     ) {
         private val parsedCache = mutableMapOf<String, ExprParseResult>()
         private val resolvedCache = mutableMapOf<String, QuantityOutcome>()
@@ -1291,24 +1677,31 @@ object ExperimentEvaluator {
 
         fun resolve(name: String): QuantityOutcome {
             if (name in directBad) return QuantityOutcome.Fail("dependency_unverifiable", name)
-            directValues[name]?.let { return QuantityOutcome.Ok(Qty(it, Dim.FRACTION)) }
+            directValues[name]?.let { return QuantityOutcome.Ok(Qty(it, Dim.FRACTION, true)) }
             primaryValues[name]?.let { return QuantityOutcome.Ok(it) }
             resolvedCache[name]?.let { return it }
             if (name in visiting) return QuantityOutcome.Fail("cycle", name)
             val def = exactDefinition(name)
-            if (def == null) {
-                return QuantityOutcome.Fail(if (metrics.containsKey(name)) "dependency_unverifiable" else "missing_dependency", name)
+            if (def != null) {
+                val parsed = parseExpressionCached(name, def)
+                if (parsed is ExprParseResult.Fail) {
+                    val c = counterResolver(name)
+                    return c ?: QuantityOutcome.Fail("invalid_expression", parsed.detail)
+                }
+                val expr = (parsed as ExprParseResult.Ok).expr
+                if (!expressionHasVar(expr)) {
+                    val c = counterResolver(name)
+                    return c ?: QuantityOutcome.Fail("constant_expression", name)
+                }
+                visiting += name
+                val out = evalExpr(expr)
+                visiting -= name
+                if (out is QuantityOutcome.Ok) resolvedCache[name] = out
+                return out
             }
-            val parsed = parseExpressionCached(name, def)
-            if (parsed is ExprParseResult.Fail) return QuantityOutcome.Fail("invalid_expression", parsed.detail)
-            if (!expressionHasVar((parsed as ExprParseResult.Ok).expr)) {
-                return QuantityOutcome.Fail("constant_expression", name)
-            }
-            visiting += name
-            val out = evalExpr((parsed as ExprParseResult.Ok).expr)
-            visiting -= name
-            if (out is QuantityOutcome.Ok) resolvedCache[name] = out
-            return out
+            val c = counterResolver(name)
+            if (c != null) return c
+            return QuantityOutcome.Fail(if (metrics.containsKey(name)) "dependency_unverifiable" else "missing_dependency", name)
         }
 
         private fun expressionHasVar(expr: DimExpr): Boolean = when (expr) {
@@ -1321,7 +1714,7 @@ object ExperimentEvaluator {
 
         private fun evalExpr(expr: DimExpr): QuantityOutcome {
             return when (expr) {
-                is DimExpr.Num -> QuantityOutcome.Ok(Qty(expr.value, Dim.SCALAR))
+                is DimExpr.Num -> QuantityOutcome.Ok(Qty(expr.value, Dim.SCALAR, true))
                 is DimExpr.Var -> {
                     val r = resolve(expr.name)
                     when {
@@ -1337,7 +1730,7 @@ object ExperimentEvaluator {
                     else {
                         val q = (r as QuantityOutcome.Ok).qty
                         val v = if (expr.op == '-') -q.value else q.value
-                        if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "unary") else QuantityOutcome.Ok(Qty(v, q.dim))
+                        if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "unary") else QuantityOutcome.Ok(Qty(v, q.dim, q.verified))
                     }
                 }
                 is DimExpr.Binary -> {
@@ -1347,25 +1740,26 @@ object ExperimentEvaluator {
                     if (r is QuantityOutcome.Fail) return r
                     val a = (l as QuantityOutcome.Ok).qty
                     val b = (r as QuantityOutcome.Ok).qty
+                    val ver = a.verified && b.verified
                     when (expr.op) {
                         '+', '-' -> {
                             val dim = addDims(a.dim, b.dim)
                                 ?: return QuantityOutcome.Fail("unit_mismatch", "${a.dim}${expr.op}${b.dim}")
                             val v = if (expr.op == '+') a.value + b.value else a.value - b.value
-                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim))
+                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim, ver))
                         }
                         '*' -> {
                             val dim = mulDims(a.dim, b.dim)
                                 ?: return QuantityOutcome.Fail("unit_mismatch", "${a.dim}*${b.dim}")
                             val v = a.value * b.value
-                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim))
+                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim, ver))
                         }
                         '/' -> {
                             if (b.value == 0.0 || !b.value.isFinite()) return QuantityOutcome.Fail("division_by_zero", "denominator=0")
                             val dim = divDims(a.dim, b.dim)
                                 ?: return QuantityOutcome.Fail("unit_mismatch", "${a.dim}/${b.dim}")
                             val v = a.value / b.value
-                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim))
+                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim, ver))
                         }
                         else -> QuantityOutcome.Fail("unknown_operation", expr.op.toString())
                     }
@@ -1391,6 +1785,7 @@ object ExperimentEvaluator {
             for (i in 1 until values.size) {
                 dim = mergeDims(dim, values[i].dim) ?: return QuantityOutcome.Fail("unit_mismatch", "${call.name}:$dim!=${values[i].dim}")
             }
+            val ver = values.all { it.verified }
             val v = when (fn) {
                 "abs" -> kotlin.math.abs(values.first().value)
                 "min" -> values.minOf { it.value }
@@ -1398,7 +1793,7 @@ object ExperimentEvaluator {
                 "sum" -> values.sumOf { it.value }
                 else -> values.sumOf { it.value } / values.size
             }
-            return if (!v.isFinite()) QuantityOutcome.Fail("non_finite", call.name) else QuantityOutcome.Ok(Qty(v, dim))
+            return if (!v.isFinite()) QuantityOutcome.Fail("non_finite", call.name) else QuantityOutcome.Ok(Qty(v, dim, ver))
         }
     }
 
@@ -1465,7 +1860,7 @@ object ExperimentEvaluator {
                 else -> null
             }
         }
-        if (countName.containsMatchIn(lower) && u in countUnits) return Dim.COUNT
+        if (countName.containsMatchIn(lower) && u in countUnits) return null
         return null
     }
 
@@ -1483,6 +1878,318 @@ object ExperimentEvaluator {
             "constant_expression" -> "derived_constant_expression:$name"
             else -> "derived_${fail.reason}:$name"
         }
+    }
+
+    private data class AliasCounterRead(val values: List<Int>, val keys: List<String>, val malformed: Boolean)
+
+    private fun readAliasInts(o: JsonObject?, names: List<String>): AliasCounterRead {
+        if (o == null) return AliasCounterRead(emptyList(), emptyList(), false)
+        val vals = mutableListOf<Int>()
+        val keys = mutableListOf<String>()
+        var malformed = false
+        for (n in names) {
+            val el = o[n] ?: continue
+            if (el is JsonNull) continue
+            keys += n
+            val p = el as? JsonPrimitive
+            if (p == null || p.isString) { malformed = true; continue }
+            val i = p.intOrNull ?: p.doubleOrNull?.takeIf { it.isFinite() && it == it.toLong().toDouble() }?.toInt()
+            if (i == null) malformed = true else vals += i
+        }
+        return AliasCounterRead(vals.distinct(), keys, malformed)
+    }
+
+    private fun combineCounterReads(reads: List<AliasCounterRead>): AliasCounterRead =
+        AliasCounterRead(reads.flatMap { it.values }.distinct(), reads.flatMap { it.keys }.distinct(), reads.any { it.malformed })
+
+    private data class AliasCounterVal(val value: Int?, val bad: Boolean)
+
+    private fun aliasCounterValue(
+        variant: String, kind: String, read: AliasCounterRead,
+        blockers: MutableList<String>, notes: MutableList<String>,
+    ): AliasCounterVal {
+        val conflict = read.values.size > 1
+        if (conflict) blockers += "counter_conflict:$variant:$kind:${read.values.joinToString("/")}"
+        if (read.malformed) blockers += "counter_invalid:$variant:$kind"
+        if (conflict || read.malformed) {
+            notes += "Вариант $variant: поля счётчика $kind (${read.keys.joinToString(",")}) противоречат друг другу или нецелые (${read.values.joinToString("/")})."
+            return AliasCounterVal(null, true)
+        }
+        return AliasCounterVal(read.values.firstOrNull(), false)
+    }
+
+    /** Metric names that duplicate raw variant counters (not rates and not derived formulas). */
+    private fun counterKind(metric: String): String? {
+        if (measureKind(metric) != null) return null
+        val raw = tokenize(metric)
+        if (raw.isEmpty()) return null
+        val toks = raw.map {
+            when (it) {
+                "positives" -> "positive"
+                "negatives" -> "negative"
+                "counts" -> "count"
+                else -> it
+            }
+        }
+        fun has(vararg seq: String) = containsContiguous(toks, seq.toList())
+        val set = toks.toSet()
+        return when {
+            "fp" in set || has("false", "positive") -> "fp"
+            "fn" in set || has("false", "negative") || "missed" in set -> "fn"
+            "tp" in set || has("true", "positive") -> "tp"
+            "tn" in set || has("true", "negative") -> "tn"
+            "lm" in set || has("latency", "measured", "n") || has("latency", "measured", "count") ||
+                has("measured", "n") || has("measured", "count") -> "lm"
+            "li" in set || has("latency", "imputed", "n") || has("latency", "imputed", "count") ||
+                has("imputed", "n") || has("imputed", "count") -> "li"
+            "positives" in raw || "pos" in set || has("positive", "n") || has("positive", "count") -> "pos"
+            "negatives" in raw || "neg" in set || has("negative", "n") || has("negative", "count") -> "neg"
+            "total" in set || has("holdout", "n") || has("total", "n") || has("events", "n") ||
+                raw == listOf("n") -> "total"
+            else -> null
+        }
+    }
+
+    private data class CounterLink(val variant: String?, val ambiguous: Boolean)
+
+    private fun resolveCounterLink(metric: String, variantNames: List<String>): CounterLink {
+        val link = resolveMetricVariant(metric, variantNames)
+        if (link.ambiguous) return CounterLink(null, true)
+        if (link.variant != null) return CounterLink(link.variant, false)
+        return if (variantNames.size == 1) CounterLink(variantNames.single(), false)
+        else CounterLink(null, true)
+    }
+
+    private fun unitFamily(raw: String): String {
+        val n = normUnit(raw)
+        return when {
+            n in fractionUnits -> "fraction"
+            n in countUnits -> "count"
+            n in msUnits -> "ms"
+            n in secUnits -> "sec"
+            else -> "other:$n"
+        }
+    }
+
+    private fun unitConflicts(metric: String, units: Map<String, String>): List<String> {
+        val entries = units.entries.filter { (k, _) ->
+            val key = k.lowercase()
+            val m = metric.lowercase()
+            key == m || m.startsWith("${key}_") || m.startsWith("$key.") || key.startsWith("${m}_") || key.startsWith("$m.")
+        }
+        val families = entries.map { it.key to unitFamily(it.value) }.distinctBy { it.second }
+        return if (families.map { it.second }.distinct().size > 1) families.map { "${it.first}=${units[it.first]}" } else emptyList()
+    }
+
+    private val evidenceAliasMapping = listOf(
+        "hypothesis_check" to listOf("hypothesis_check", "hc"),
+        "metric_definitions" to listOf("metric_definitions", "md"),
+        "units" to listOf("units", "un"),
+        "measurement_protocol" to listOf("measurement_protocol", "mp"),
+        "variants" to listOf("variants", "v", "confusion"),
+        "criterion" to listOf("criterion", "cr"),
+        "comparisons" to listOf("comparisons", "cp"),
+        "label_independence" to listOf("label_independence", "li"),
+        "counterexamples" to listOf("counterexamples", "ce"),
+        "applicability" to listOf("applicability", "ap"),
+        "tradeoffs" to listOf("tradeoffs", "tr"),
+    )
+    private val protocolAliasMapping = listOf(
+        "feature" to listOf("feature", "f"),
+        "label" to listOf("label", "l"),
+        "split" to listOf("split", "s"),
+        "latency_measured_on" to listOf("latency_measured_on", "mo"),
+        "latency_imputed_on" to listOf("latency_imputed_on", "io"),
+        "latency_measured_unit" to listOf("latency_measured_unit", "mu"),
+        "latency_metric_basis" to listOf("latency_metric_basis", "b"),
+    )
+    private val criterionAliasMapping = listOf(
+        "all_of" to listOf("all_of", "all"),
+        "success_outcome" to listOf("success_outcome", "so"),
+        "failure_outcome" to listOf("failure_outcome", "fo"),
+    )
+    private val conditionAliasMapping = listOf(
+        "metric" to listOf("metric", "m"),
+        "op" to listOf("op", "o"),
+        "other_metric" to listOf("other_metric", "om"),
+        "value" to listOf("value", "v"),
+        "factor" to listOf("factor", "fc"),
+        "offset" to listOf("offset", "of"),
+    )
+
+    private fun aliasConflicts(raw: JsonObject, mapping: List<Pair<String, List<String>>>): List<String> {
+        val out = mutableListOf<String>()
+        for ((canon, aliases) in mapping) {
+            val present = aliases.mapNotNull { a -> raw[a]?.let { a to it } }
+            if (present.size > 1) {
+                val first = present.first().second
+                if (present.any { it.second != first }) out += "$canon:${present.joinToString("/") { it.first }}"
+            }
+        }
+        return out
+    }
+
+    private fun allAliasConflicts(rawEvidence: JsonObject): List<String> {
+        val out = mutableListOf<String>()
+        out += aliasConflicts(rawEvidence, evidenceAliasMapping)
+        val proto = (rawEvidence["measurement_protocol"] ?: rawEvidence["mp"]) as? JsonObject
+        if (proto != null) out += aliasConflicts(proto, protocolAliasMapping).map { "protocol.$it" }
+        val crit = (rawEvidence["criterion"] ?: rawEvidence["cr"]) as? JsonObject
+        if (crit != null) {
+            out += aliasConflicts(crit, criterionAliasMapping).map { "criterion.$it" }
+            val arrays = listOfNotNull(crit["all_of"] as? JsonArray, crit["all"] as? JsonArray)
+            for (arr in arrays) for ((idx, el) in arr.withIndex()) {
+                val c = el as? JsonObject ?: continue
+                out += aliasConflicts(c, conditionAliasMapping).map { "criterion[$idx].$it" }
+                val right = c["right"] as? JsonObject
+                if (right != null) {
+                    out += aliasConflicts(right, conditionAliasMapping).map { "criterion[$idx].right.$it" }
+                    // Left condition and right object both declaring the same logical field with different values.
+                    val flatPairs = listOf(
+                        "other_metric" to (listOf("other_metric", "om") to listOf("other_metric", "om", "metric", "m")),
+                        "factor" to (listOf("factor", "fc") to listOf("factor", "fc")),
+                        "offset" to (listOf("offset", "of") to listOf("offset", "of")),
+                        "value" to (listOf("value", "v") to listOf("value", "v")),
+                    )
+                    for ((field, pair) in flatPairs) {
+                        val condVals = pair.first.mapNotNull { c[it] }
+                        val rightVals = pair.second.mapNotNull { right[it] }
+                        val all = condVals + rightVals
+                        if (all.size > 1 && all.any { it != all.first() }) out += "criterion[$idx].$field:top+right"
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    private fun matchingMetricDefinitions(defs: JsonObject?, metricName: String, kind: String?): List<Pair<String, String>> {
+        if (defs == null) return emptyList()
+        val mt = tokenize(metricName)
+        val genericNames = when (kind) {
+            "fpr" -> setOf("fpr", "false_positive_rate", "false_positive_fraction", "false_positive_ratio")
+            "fnr" -> setOf("fnr", "false_negative_rate", "miss_rate")
+            "recall" -> setOf("rec", "recall", "tpr", "sensitivity", "true_positive_rate")
+            "specificity" -> setOf("tnr", "specificity", "true_negative_rate")
+            "precision" -> setOf("precision", "ppv")
+            "accuracy" -> setOf("accuracy", "acc")
+            else -> emptySet()
+        }
+        val out = mutableListOf<Pair<String, String>>()
+        for ((k, v) in defs) {
+            val text = (v as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            if (text.isBlank()) continue
+            val kt = tokenize(k)
+            val match = k.equals(metricName, ignoreCase = true) ||
+                (kt.isNotEmpty() && containsContiguous(mt, kt)) ||
+                (k.lowercase() in genericNames)
+            if (match) out += k to text
+        }
+        return out
+    }
+
+    private fun approxSame(a: Double, b: Double): Boolean =
+        a.isFinite() && b.isFinite() && kotlin.math.abs(a - b) <= 1e-9 * maxOf(1.0, kotlin.math.abs(a), kotlin.math.abs(b))
+
+    private data class DefinitionEval(val parseOk: Boolean, val value: Double? = null, val problem: String = "")
+
+    private fun evalMetricDefinition(text: String, variant: JsonObject): DefinitionEval {
+        val parsed = parseExpression(text)
+        if (parsed !is ExprParseResult.Ok) return DefinitionEval(false)
+        fun vi(vararg names: String): Double? = int(variant, *names)?.toDouble()
+        val env = mapOf(
+            "fp" to (vi("fp", "false_positives", "false_positive") ?: return DefinitionEval(true, null, "fp_missing")),
+            "fn" to (vi("fn", "false_negatives", "false_negative", "missed_events", "missed") ?: return DefinitionEval(true, null, "fn_missing")),
+            "tp" to (vi("tp", "true_positives", "true_positive") ?: return DefinitionEval(true, null, "tp_missing")),
+            "tn" to (vi("tn", "true_negatives", "true_negative") ?: return DefinitionEval(true, null, "tn_missing")),
+            "positives" to (vi("positives", "positive_n", "true_stops", "pos", "positive", "positive_count") ?: return DefinitionEval(true, null, "positives_missing")),
+            "negatives" to (vi("negatives", "negative_n", "neg", "negative", "negative_count") ?: return DefinitionEval(true, null, "negatives_missing")),
+        )
+        val aliasEnv = mutableMapOf<String, Double>()
+        aliasEnv.putAll(env)
+        for ((a, b) in listOf(
+            "false_positive" to "fp", "false_positives" to "fp",
+            "false_negative" to "fn", "false_negatives" to "fn", "missed" to "fn",
+            "true_positive" to "tp", "true_positives" to "tp",
+            "true_negative" to "tn", "true_negatives" to "tn",
+            "pos" to "positives", "positive" to "positives", "positive_n" to "positives", "true_stops" to "positives",
+            "neg" to "negatives", "negative" to "negatives", "negative_n" to "negatives",
+        )) aliasEnv[a] = env.getValue(b)
+        aliasEnv["total"] = env.getValue("positives") + env.getValue("negatives")
+        aliasEnv["n"] = aliasEnv.getValue("total")
+        aliasEnv["holdout_n"] = aliasEnv.getValue("total")
+        aliasEnv["total_n"] = aliasEnv.getValue("total")
+        env["lm"]?.let { aliasEnv["lm"] = it }
+        env["li"]?.let { aliasEnv["li"] = it }
+        vi("lm", "latency_measured_n", "measured_n", "latency_measured_count")?.let {
+            aliasEnv["lm"] = it; aliasEnv["measured_n"] = it; aliasEnv["latency_measured_n"] = it
+        }
+        vi("li", "latency_imputed_n", "imputed_n", "latency_imputed_count")?.let {
+            aliasEnv["li"] = it; aliasEnv["imputed_n"] = it; aliasEnv["latency_imputed_n"] = it
+        }
+        val fp0 = env.getValue("fp"); val fn0 = env.getValue("fn")
+        val tp0 = env.getValue("tp"); val tn0 = env.getValue("tn")
+        val pos0 = env.getValue("positives"); val neg0 = env.getValue("negatives")
+        val recall0 = if (pos0 > 0) tp0 / pos0 else 0.0
+        val fnr0 = if (pos0 > 0) fn0 / pos0 else 0.0
+        val spec0 = if (neg0 > 0) tn0 / neg0 else 0.0
+        val fpr0 = if (neg0 > 0) fp0 / neg0 else 0.0
+        val prec0 = if (tp0 + fp0 > 0) tp0 / (tp0 + fp0) else 0.0
+        val acc0 = if (pos0 + neg0 > 0) (tp0 + tn0) / (pos0 + neg0) else 0.0
+        aliasEnv["fpr"] = fpr0; aliasEnv["false_positive_rate"] = fpr0
+        aliasEnv["fnr"] = fnr0; aliasEnv["false_negative_rate"] = fnr0
+        aliasEnv["tpr"] = recall0; aliasEnv["true_positive_rate"] = recall0
+        aliasEnv["rec"] = recall0; aliasEnv["recall"] = recall0; aliasEnv["sensitivity"] = recall0
+        aliasEnv["tnr"] = spec0; aliasEnv["true_negative_rate"] = spec0; aliasEnv["specificity"] = spec0
+        aliasEnv["precision"] = prec0; aliasEnv["ppv"] = prec0
+        aliasEnv["accuracy"] = acc0; aliasEnv["acc"] = acc0
+        fun ev(expr: DimExpr): DefinitionEval {
+            return when (expr) {
+                is DimExpr.Num -> DefinitionEval(true, expr.value)
+                is DimExpr.Var -> {
+                    val v = aliasEnv[expr.name.lowercase()]
+                    if (v == null) DefinitionEval(true, null, "unknown_var:${expr.name}")
+                    else DefinitionEval(true, v)
+                }
+                is DimExpr.Unary -> {
+                    val r = ev(expr.operand)
+                    if (r.value == null) r else DefinitionEval(true, if (expr.op == '-') -r.value else r.value)
+                }
+                is DimExpr.Binary -> {
+                    val l = ev(expr.left); if (l.value == null) return l
+                    val rr = ev(expr.right); if (rr.value == null) return rr
+                    val v = when (expr.op) {
+                        '+' -> l.value + rr.value
+                        '-' -> l.value - rr.value
+                        '*' -> l.value * rr.value
+                        '/' -> if (rr.value == 0.0) return DefinitionEval(true, null, "division_by_zero") else l.value / rr.value
+                        else -> return DefinitionEval(true, null, "unknown_op:${expr.op}")
+                    }
+                    if (!v.isFinite()) DefinitionEval(true, null, "non_finite") else DefinitionEval(true, v)
+                }
+                is DimExpr.Call -> {
+                    val fn = expr.name.lowercase()
+                    if (fn !in setOf("abs", "min", "max", "mean", "avg", "sum") || expr.args.isEmpty())
+                        return DefinitionEval(true, null, "unknown_operation:${expr.name}")
+                    val vals = mutableListOf<Double>()
+                    for (arg in expr.args) {
+                        val r = ev(arg)
+                        if (r.value == null) return r
+                        vals += r.value
+                    }
+                    if (fn == "abs" && vals.size != 1) return DefinitionEval(true, null, "abs_arity")
+                    val v = when (fn) {
+                        "abs" -> kotlin.math.abs(vals.first())
+                        "min" -> vals.minOf { it }
+                        "max" -> vals.maxOf { it }
+                        "sum" -> vals.sumOf { it }
+                        else -> vals.sumOf { it } / vals.size
+                    }
+                    if (!v.isFinite()) DefinitionEval(true, null, "non_finite") else DefinitionEval(true, v)
+                }
+            }
+        }
+        return ev(parsed.expr)
     }
 
     private fun int(o: JsonObject, vararg names: String): Int? {

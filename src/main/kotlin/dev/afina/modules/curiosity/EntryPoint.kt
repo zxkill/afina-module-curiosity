@@ -192,22 +192,70 @@ private class CuriosityModule(
 
     // ------------------------------------------------------------ diary / initiative bridges
 
-    private suspend fun publishFinding(userId: String, projectId: String, at: Long): PublishOutcome {
+    private fun hashText(text: String): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
+    private suspend fun publishFinding(
+        userId: String, projectId: String, at: Long, priorPublished: Boolean = false,
+    ): PublishOutcome {
         val payload = service.sharePayload(userId, projectId, at) ?: return PublishOutcome(false)
         val sourceRef = payload.getValue("sourceRef")
-        val diaryId = runCatching {
-            host.diary.recordEvent(userId, payload.getValue("diaryTitle"), payload.getValue("diaryContent"),
+        val attemptId = payload["attemptId"].orEmpty()
+        val attempt = service.project(userId, projectId)?.attempts?.firstOrNull { it.id == attemptId }
+        val diarySig = hashText(payload.getValue("diaryTitle") + "\n" + payload.getValue("diaryContent"))
+        val initiativeSig = hashText(payload.getValue("initiativeTopic") + "\n" + payload.getValue("initiativeReason"))
+        val wasPublished = priorPublished || attempt?.publishedDiarySignature?.isNotBlank() == true ||
+            attempt?.publishedInitiativeSignature?.isNotBlank() == true
+        // Reanalysis/correction replaces the old diary note and initiative reason instead of letting
+        // host dedup return a stale conclusion. Unchanged reanalysis keeps the existing delivery.
+        val retractedDiary = wasPublished && attempt?.publishedDiarySignature != diarySig
+        if (retractedDiary) runCatching { host.diary.retractSource(userId, sourceRef) }
+        if (wasPublished && attempt?.publishedInitiativeSignature != initiativeSig) {
+            runCatching { host.initiatives.closeInitiativesBySource(userId, sourceRef) }
+        }
+        var diaryContent = payload.getValue("diaryContent")
+        var diaryId = runCatching {
+            host.diary.recordEvent(userId, payload.getValue("diaryTitle"), diaryContent,
                 sourceRef, "result", at, payload.getValue("dedupKey"))
         }.getOrNull()
+        if (diaryId == null && retractedDiary) {
+            // Memory tombstones retracted content hashes; a restored identical conclusion still needs a
+            // distinct record after retraction of the stale one.
+            diaryContent = diaryContent.take(3400) + " (пересмотр ${at})"
+            diaryId = runCatching {
+                host.diary.recordEvent(userId, payload.getValue("diaryTitle"), diaryContent,
+                    sourceRef, "result", at, payload.getValue("dedupKey"))
+            }.getOrNull()
+        }
         val initiativeId = runCatching {
             host.initiatives.queueInitiative(userId, payload.getValue("initiativeTopic"),
                 payload.getValue("initiativeReason"), sourceRef, payload.getValue("priority").toIntOrNull() ?: 3)
         }.getOrNull()
         if (diaryId != null || initiativeId != null) {
-            runCatching { service.markUpdateShared(userId, projectId, at) }
+            runCatching {
+                service.markUpdateShared(userId, projectId, at,
+                    if (diaryId != null) diarySig else "",
+                    if (initiativeId != null) initiativeSig else "")
+            }
         }
         return PublishOutcome(diaryId != null || initiativeId != null, payload.getValue("text"),
             diaryId.orEmpty(), initiativeId.orEmpty(), sourceRef)
+    }
+
+    /** New audited analysis retracts an older diary/initiative publication for the same attempt. */
+    private suspend fun retractAttemptPublication(userId: String, projectId: String, attemptId: String, at: Long) {
+        val p = service.project(userId, projectId) ?: return
+        val sourceRef = "curiosity:${p.topicId}"
+        val attempt = p.attempts.firstOrNull { it.id == attemptId }
+        val hadStored = attempt?.publishedDiarySignature?.isNotBlank() == true ||
+            attempt?.publishedInitiativeSignature?.isNotBlank() == true ||
+            attempt?.analysisDecision?.isNotBlank() == true ||
+            p.lastSharedAttemptId == attemptId
+        if (!hadStored) return
+        runCatching { host.diary.retractSource(userId, sourceRef) }
+        runCatching { host.initiatives.closeInitiativesBySource(userId, sourceRef) }
+        runCatching { service.clearAttemptPublication(userId, projectId, attemptId, at) }
     }
 
     private suspend fun revokeTopicSourceCopies(
@@ -703,36 +751,21 @@ private class CuriosityModule(
             }
             val parts = listOfNotNull(line("baseline_200", "baseline 200 мс"), line("wait_350", "ожидание 350 мс"), line("wait_600", "ожидание 600 мс"))
             if (parts.isNotEmpty()) {
-                val base = jObj(jObj(variants, "baseline_200") ?: JsonObject(emptyMap()), "heldout")
-                val w350 = jObj(jObj(variants, "wait_350") ?: JsonObject(emptyMap()), "heldout")
-                val tradeoff = base != null && w350 != null &&
-                    (jInt(w350, "false_stops") ?: 0) < (jInt(base, "false_stops") ?: 0) &&
-                    ((jStr(w350, "latency_ms")?.toDoubleOrNull() ?: 0.0) > (jStr(base, "latency_ms")?.toDoubleOrNull() ?: 0.0))
-                val summary = if (tradeoff) "Исходная гипотеза о бесплатном улучшении опровергнута: обрывов меньше ценой большей задержки."
-                else jStr(m, "observation").orEmpty()
-                return "Отложенные синтетические примеры — ${parts.joinToString("; ")}. $summary Задержка здесь равна порогу синтетического эксперимента, это не измерение отклика Core или телефона. Провенанс: ${job.isolation.ifBlank { jStr(result, "isolation").orEmpty() }}, SHA скрипта ${jStr(result, "scriptSha256").orEmpty().take(12)}, SHA входа ${jStr(result, "inputSha256").orEmpty().take(12)}, SHA результата ${jStr(result, "resultSha256").orEmpty().take(12)}."
+                return "Отложенные синтетические примеры — ${parts.joinToString("; ")}. Задержка здесь равна порогу синтетического эксперимента, это не измерение отклика Core или телефона. Провенанс: ${job.isolation.ifBlank { jStr(result, "isolation").orEmpty() }}, SHA скрипта ${jStr(result, "scriptSha256").orEmpty().take(12)}, SHA входа ${jStr(result, "inputSha256").orEmpty().take(12)}, SHA результата ${jStr(result, "resultSha256").orEmpty().take(12)}."
             }
         }
         val inner = jObj(m, "metrics")
-        val obs = jStr(m, "observation").orEmpty().ifBlank { "Результат опыта: ${jStr(m, "outcome").orEmpty()}." }
+        val declared = jStr(m, "outcome").orEmpty().ifBlank { "не указан" }
         val metricsText = if (inner != null) " Метрики: ${inner.toString().take(700)}." else ""
-        return "$obs$metricsText Провенанс: ${job.isolation.ifBlank { jStr(result, "isolation").orEmpty() }}, SHA скрипта ${jStr(result, "scriptSha256").orEmpty().take(12)}, SHA входа ${jStr(result, "inputSha256").orEmpty().take(12)}, SHA результата ${jStr(result, "resultSha256").orEmpty().take(12)}."
-    }
-
-    private fun defaultHypothesisRevision(project: ResearchProject?, outcome: String): String? {
-        if (outcome != "falsified" || project == null) return null
-        return if (project.hypothesisVersion <= 1) {
-            "Компромисс: увеличение ожидания уменьшает преждевременные остановки, но повышает задержку; исходная гипотеза о бесплатном улучшении опровергнута на синтетических примерах. Нужна отдельная проверка на телефоне."
-        } else null
+        return "Получен сырой результат опыта (заявленный кодом исход: $declared); анализ ещё не выполнен.$metricsText Провенанс: ${job.isolation.ifBlank { jStr(result, "isolation").orEmpty() }}, SHA скрипта ${jStr(result, "scriptSha256").orEmpty().take(12)}, SHA входа ${jStr(result, "inputSha256").orEmpty().take(12)}, SHA результата ${jStr(result, "resultSha256").orEmpty().take(12)}."
     }
 
     private fun defaultNextStep(outcome: String): String = when (outcome) {
-        "falsified" -> "Сравнить компромиссный вариант на телефоне и измерить реальную задержку; синтетический порог не заменяет проверку на устройстве."
-        "success" -> "Подготовить перенос варианта в изолированную копию Core и проверить на телефоне."
         "execution_failure", "unknown" -> "Проверить исполнителя и повторить с последней подтверждённой попытки без дубля расходов."
-        else -> "Уточнить данные и следующий шаг."
+        else -> "Проанализировать реальные метрики и решить следующий шаг (гипотеза будет уточнена после анализа)."
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private suspend fun recordRealResult(
         userId: String, job: LabJob, projectId: String, result: JsonObject,
         overrideObservation: String?, overrideHypothesis: String?, overrideSuccessCriteria: String?, overrideNextStep: String?,
@@ -746,22 +779,19 @@ private class CuriosityModule(
         val isolation = jStr(result, "isolation").orEmpty()
         val elapsed = jStr(result, "elapsedSec")?.toDoubleOrNull()
             ?: (result["elapsedSec"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0
-        val observation = overrideObservation?.takeIf { it.isNotBlank() } ?: observationFromResult(result, job)
+        // Raw executor output is never a finding: the observation is rebuilt from numeric fields only,
+        // hypothesis/criteria are not revised and free-text overrides are rejected until Athena's audited analysis.
+        val observation = observationFromResult(result, job)
         val project = service.project(userId, projectId)
-        val newHypothesis = overrideHypothesis?.takeIf { it.isNotBlank() }
-            ?: if (autoRevise) defaultHypothesisRevision(project, outcome) else null
         val nextStep = overrideNextStep?.takeIf { it.isNotBlank() } ?: defaultNextStep(outcome)
         val (res, updatedProject) = service.recordExecutorResult(
             userId, job.id, outcome, observation, result.toString().take(6000),
             scriptSha, inputSha, resultSha, fingerprint, isolation, elapsed,
-            newHypothesis, overrideSuccessCriteria, nextStep, at,
+            null, null, nextStep, at,
         )
         if (!res.ok) return ToolCallResult(false, res.message,
             buildJsonObject { put("jobId", job.id); put("status", "unknown") }, errorCode = res.errorCode.ifBlank { "failed" })
-        // Raw experiment results do not become findings before Athena's analysis and audit.
-        // Literature reviews are recorded separately through recordLiteratureReview.
         val pub = PublishOutcome(false)
-        val hypothesisLine = if (newHypothesis != null) " Гипотеза пересмотрена до версии ${updatedProject?.hypothesisVersion ?: "?"}." else ""
         val shareLine = if (publish && outcome in setOf("success", "falsified", "insufficient_data")) {
             " Результат ожидает анализа Афины; до проверки он не передаётся как находка."
         } else ""
@@ -778,10 +808,10 @@ private class CuriosityModule(
             put("hypothesisVersion", updatedProject?.hypothesisVersion ?: project?.hypothesisVersion ?: 0)
             put("isolation", isolation); put("scriptSha256", scriptSha); put("inputSha256", inputSha)
             put("resultSha256", resultSha); put("requestFingerprint", fingerprint); put("elapsedSec", elapsed)
-            put("observation", observation)
+            put("observation", observation); put("analysisPending", true)
             put("diaryEventId", pub.diaryEventId); put("initiativeId", pub.initiativeId); put("shared", pub.shared)
             put("nextStep", nextStep)
-        }, displayText = "$spoken $observation$hypothesisLine$shareLine")
+        }, displayText = "$spoken $observation$shareLine")
     }
 
     private suspend fun dispatchAndWait(
@@ -1110,6 +1140,11 @@ private class CuriosityModule(
         val jobId = context.args.stringArg("jobId").orEmpty()
         val job = service.labJobs(userId).firstOrNull { it.id == jobId } ?: return ToolCallResult.failure("job_not_found", "Задание не найдено.")
         if (job.projectId != projectId) return ToolCallResult.failure("project_mismatch", "Задание относится к другому проекту.")
+        val priorAttempt = project.attempts.firstOrNull { it.id == job.attemptId }
+        val priorPublished = priorAttempt != null && (
+            priorAttempt.publishedDiarySignature.isNotBlank() ||
+                priorAttempt.publishedInitiativeSignature.isNotBlank() ||
+                priorAttempt.analysisDecision.isNotBlank())
         val spec = service.experiment(userId, job.experimentId) ?: return ToolCallResult.failure("experiment_not_found", "Эксперимент задания не найден.")
         if (job.outcome.isBlank() || job.outcome == "unknown") return ToolCallResult.failure("result_unknown", "Результат ещё неизвестен; анализировать нечего.")
         val resultObj = parseJsonObj(job.output) ?: JsonObject(emptyMap())
@@ -1137,6 +1172,9 @@ private class CuriosityModule(
             put("flaws", buildJsonArray { a.flaws.forEach { add(it) } })
             put("counterexamples", buildJsonArray { a.counterexamples.forEach { add(it) } })
             put("tradeoffs", buildJsonArray { a.tradeoffs.forEach { add(it) } })
+            put("timeOrigin", a.timeOrigin); put("labelDependency", a.labelDependency)
+            put("codeEvidence", buildJsonArray { a.codeEvidence.forEach { add(it) } })
+            put("verifiedPart", a.verifiedPart)
         }.toString()
         val (res, updated) = service.recordAnalysis(userId, projectId, job.attemptId, a.outcomeReview, a.observation,
             a.decision, a.newHypothesis.takeIf { it.isNotBlank() }, a.nextStep.takeIf { it.isNotBlank() }, at,
@@ -1150,14 +1188,17 @@ private class CuriosityModule(
                 put("requestSha256", agent.requestSha256); put("responseSha256", agent.responseSha256)
             }, errorCode = res.errorCode)
         }
-        val pub = if (job.outcome in setOf("success", "falsified", "insufficient_data") && updated?.status != "paused" && audit.publishable) {
-            publishFinding(userId, projectId, at)
-        } else PublishOutcome(false)
+        val willPublish = job.outcome in setOf("success", "falsified", "insufficient_data") &&
+            updated?.status != "paused" && audit.publishable
+        val pub = if (willPublish) publishFinding(userId, projectId, at, priorPublished = priorPublished) else PublishOutcome(false)
+        if (!willPublish && priorPublished) retractAttemptPublication(userId, projectId, job.attemptId, at)
         val gateNote = if (!audit.publishable) " Находка не передана в дневник и инициативу: детерминированный аудит выявил неполные или противоречивые доказательства." else ""
         val limitations = if (a.flaws.isNotEmpty()) " Ограничения: ${a.flaws.joinToString("; ")}." else ""
+        val verifiedNote = if (a.verifiedPart.isNotBlank()) " Проверено: ${a.verifiedPart}." else ""
+        val methodNote = " Методика: time_origin=${a.timeOrigin}, label_dependency=${a.labelDependency}, method_fit=${a.methodFit}, meas_source=${a.measurementSource}."
         val openNote = if (a.decision == "needs_more_data") " Вопрос остаётся открытым." else ""
         val text = "Анализ Афины (${agent.provider}/${agent.model}): ${a.observation}. Решение: ${a.decision}.$openNote " +
-            "Гипотеза v${updated?.hypothesisVersion ?: 0}. Следующий шаг: ${a.nextStep.ifBlank { updated?.nextStep.orEmpty() }}.$limitations" +
+            "Гипотеза v${updated?.hypothesisVersion ?: 0}. Следующий шаг: ${a.nextStep.ifBlank { updated?.nextStep.orEmpty() }}.$verifiedNote$limitations$methodNote" +
             (if (pub.shared) " Результат проверки передан в дневник и инициативу." else gateNote)
         return ToolCallResult(true, text, buildJsonObject {
             put("projectId", projectId); put("jobId", job.id); put("experimentId", spec.id); put("attemptId", job.attemptId)
@@ -1168,6 +1209,9 @@ private class CuriosityModule(
             put("missedEvents", a.missedEvents); put("latencyAccounting", a.latencyAccounting); put("independence", a.independence)
             put("counterexamples", buildJsonArray { a.counterexamples.forEach { add(it) } })
             put("tradeoffs", buildJsonArray { a.tradeoffs.forEach { add(it) } })
+            put("timeOrigin", a.timeOrigin); put("labelDependency", a.labelDependency)
+            put("codeEvidence", buildJsonArray { a.codeEvidence.forEach { add(it) } })
+            put("verifiedPart", a.verifiedPart)
             put("audit", audit.toJson()); put("auditSummary", audit.summary())
             put("publishable", audit.publishable); put("dataBlockers", buildJsonArray { audit.dataBlockers.forEach { add(it) } })
             put("blockers", buildJsonArray { audit.blockers.forEach { add(it) } })
@@ -1396,11 +1440,19 @@ private class CuriosityModule(
                 else ToolCallResult(true, res.message, buildJsonObject { put("attemptId", a?.id ?: ""); put("jobId", a?.jobId ?: "") })
             }
             "record" -> {
+                val outcome = context.args.stringArg("outcome") ?: "insufficient_data"
+                val requestedChange = context.args.stringArg("newHypothesis")?.isNotBlank() == true ||
+                    context.args.stringArg("newSuccessCriteria")?.isNotBlank() == true
+                // Raw model/executor claims are not findings: keep the attempt neutral and defer
+                // hypothesis/criteria changes to Athena's audited analysis (recordAnalysis).
+                val neutralObservation = "Сырой результат попытки (заявленный исход: $outcome); ожидает научного анализа и проверки методики."
                 val res = service.recordAttemptOutcome(userId, context.args.stringArg("projectId").orEmpty(),
-                    context.args.stringArg("attemptId").orEmpty(), context.args.stringArg("outcome") ?: "insufficient_data",
-                    context.args.stringArg("observation").orEmpty(), context.args.stringArg("output").orEmpty(),
-                    context.args.stringArg("newHypothesis"), context.args.stringArg("newSuccessCriteria"))
-                curiosityResult(res) {}
+                    context.args.stringArg("attemptId").orEmpty(), outcome, neutralObservation, "",
+                    newHypothesis = null, newSuccessCriteria = null)
+                if (!res.ok) ToolCallResult.failure(res.errorCode.ifBlank { "failed" }, res.message)
+                else ToolCallResult(true, res.message + if (requestedChange) " Гипотеза и критерии не изменяются до проверенного анализа." else "", buildJsonObject {
+                    put("analysisPending", true); put("outcome", outcome)
+                })
             }
             "pause" -> {
                 val res = service.pauseProject(userId, context.args.stringArg("projectId").orEmpty(),
@@ -1438,11 +1490,30 @@ private class CuriosityModule(
                 val lastDecision = p["lastAnalysisDecision"]?.toString().orEmpty()
                 val lastObs = p["lastAnalysisObservation"]?.toString().orEmpty()
                 val lastFlaws = (p["lastAnalysisFlaws"] as? List<*>)?.map { it.toString() }.orEmpty()
-                val analysisText = if (lastDecision.isNotBlank()) {
-                    " Последний анализ: $lastDecision — $lastObs." +
-                        (if (lastFlaws.isNotEmpty()) " Ограничения: ${lastFlaws.joinToString("; ")}." else "") +
-                        (if (lastDecision == "needs_more_data") " Вопрос остаётся открытым." else "")
-                } else ""
+                val lastVerified = p["lastAnalysisVerifiedPart"]?.toString().orEmpty()
+                val lastTimeOrigin = p["lastAnalysisTimeOrigin"]?.toString().orEmpty()
+                val lastLabelDependency = p["lastAnalysisLabelDependency"]?.toString().orEmpty()
+                val lastMethodFit = p["lastAnalysisMethodFit"]?.toString().orEmpty()
+                val lastMeasSource = p["lastAnalysisMeasurementSource"]?.toString().orEmpty()
+                val lastUnverified = p["lastAnalysisUnverified"] == true
+                val methodParts = buildList {
+                    if (lastTimeOrigin.isNotBlank()) add("время=$lastTimeOrigin")
+                    if (lastLabelDependency.isNotBlank()) add("метки=$lastLabelDependency")
+                    if (lastMethodFit.isNotBlank()) add("метод=$lastMethodFit")
+                    if (lastMeasSource.isNotBlank()) add("источник=$lastMeasSource")
+                }
+                val methodText = if (methodParts.isEmpty()) "" else " Методика: ${methodParts.joinToString(", ")}."
+                val analysisText = when {
+                    lastUnverified -> " Последний анализ не прошёл проверку достоверности и не считается выводом."
+                    lastDecision.isNotBlank() -> {
+                        " Последний анализ: $lastDecision — $lastObs." +
+                            (if (lastVerified.isNotBlank()) " Проверено: $lastVerified." else "") +
+                            (if (lastFlaws.isNotEmpty()) " Ограничения: ${lastFlaws.joinToString("; ")}." else "") +
+                            methodText +
+                            (if (lastDecision == "needs_more_data") " Вопрос остаётся открытым." else "")
+                    }
+                    else -> ""
+                }
                 ToolCallResult(true, "Проект «${p["question"]}»: было v${p["oldVersion"]} «${p["oldHypothesis"]}», сейчас v${p["version"]} «${p["currentHypothesis"]}». Причина: ${p["changedByObservation"]}. Следующий шаг: ${p["nextStep"]}. Проверка на телефоне ещё предстоит.$analysisText", buildJsonObject {
                     put("projectId", p["projectId"].toString()); put("oldHypothesis", p["oldHypothesis"].toString())
                     put("oldVersion", p["oldVersion"]?.toString() ?: "1"); put("hypothesis", p["currentHypothesis"].toString())
@@ -1451,7 +1522,13 @@ private class CuriosityModule(
                     put("status", p["status"]?.toString() ?: "")
                     put("lastAnalysisDecision", lastDecision); put("lastAnalysisObservation", lastObs)
                     put("lastAnalysisPublishable", p["lastAnalysisPublishable"] == true)
+                    put("lastAnalysisUnverified", lastUnverified)
                     put("lastAnalysisFlaws", buildJsonArray { lastFlaws.forEach { add(it) } })
+                    put("lastAnalysisVerifiedPart", lastVerified)
+                    put("lastAnalysisTimeOrigin", lastTimeOrigin)
+                    put("lastAnalysisLabelDependency", lastLabelDependency)
+                    put("lastAnalysisMethodFit", lastMethodFit)
+                    put("lastAnalysisMeasurementSource", lastMeasSource)
                 })
             }
             "share" -> {

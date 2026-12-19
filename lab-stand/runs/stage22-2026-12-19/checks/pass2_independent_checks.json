@@ -1,0 +1,490 @@
+{
+  "package": {
+    "moduleVersion": "0.3.5",
+    "moduleZipSha256": "56ef8e78f5e88df9186c51050ea899636843fdd723c92a5fab99308aa0ccd38c",
+    "dexSha256": "f8ad54bc96a8ab6395aef08011cdf85f687d2426a72d6b2ffe5f26d3bf9ba039",
+    "manifestSha256": "6c1fc2c7dfebbb06975a186931c4f48b0fcafd5c98a0b956beea9d2e743f387e",
+    "manifestSigSha256": "4c267059ec1a20c295b67a2bb26bce031b76bb7f47aead5ce2b6dfe53cfffc5d",
+    "jarSha256": "5aacb94a58c3d98d1be7b067bf436d11cf5dd99612b1af8078f299fe179ceb6d",
+    "manifestDexSha256": "f8ad54bc96a8ab6395aef08011cdf85f687d2426a72d6b2ffe5f26d3bf9ba039"
+  },
+  "install": {
+    "http": 200,
+    "response": {
+      "installed": true,
+      "message": "Модуль «Любознательность» установлен.",
+      "moduleId": "curiosity",
+      "signatureOk": true
+    },
+    "module": {
+      "id": "curiosity",
+      "version": "0.3.5",
+      "status": "connected",
+      "enabled": true,
+      "installed": true
+    }
+  },
+  "health": {
+    "status": "ok",
+    "version": "CORE-000.7.33/0.7.33",
+    "uptimeS": 8644,
+    "speechReady": true,
+    "database": "ok",
+    "tlsPort": 8443,
+    "httpLoopbackPort": 8091,
+    "apiVersion": "1",
+    "serverId": "BB:6A:CB:18:94:73:48:C9:9E:AC:36:47:E4:C1:8A:33:E0:B3:FD:EC:0A:01:37:69:39:04:9A:0D:28:27:92:2F"
+  },
+  "markerMd5": "d41d8cd98f00b204e9800998ecf8427e  /sdcard/Android/data/dev.afina.core/files/temp_no_access_lock",
+  "coreCommit": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "coreClean": true,
+  "moduleHeadBeforeCommit": "3e6a59f6ba83a0262c36cd1d55ac3556383b1986",
+  "moduleChangedFiles": [
+    "M README.md",
+    " M manifest.json",
+    " M src/main/kotlin/dev/afina/modules/curiosity/AthenaAgent.kt",
+    " M src/main/kotlin/dev/afina/modules/curiosity/CuriosityService.kt",
+    " M src/main/kotlin/dev/afina/modules/curiosity/EntryPoint.kt",
+    " M src/main/kotlin/dev/afina/modules/curiosity/ExperimentEvaluator.kt",
+    " M src/test/kotlin/dev/afina/modules/curiosity/Stage18AcceptanceTest.kt",
+    " M src/test/kotlin/dev/afina/modules/curiosity/Stage20AcceptanceTest.kt",
+    "?? src/test/kotlin/dev/afina/modules/curiosity/Stage22AcceptanceTest.kt"
+  ],
+  "jvm": {
+    "suites": {
+      "dev.afina.modules.curiosity.CuriosityServiceTest": [
+        12,
+        0
+      ],
+      "dev.afina.modules.curiosity.PublicWebTest": [
+        3,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage13RegressionTest": [
+        6,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage15RegressionTest": [
+        3,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage16IndependentAcceptanceTest": [
+        2,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage18AcceptanceTest": [
+        4,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage20AcceptanceTest": [
+        7,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage22AcceptanceTest": [
+        3,
+        0
+      ]
+    },
+    "total": 40,
+    "failed": 0
+  },
+  "executor": {
+    "pytest": true,
+    "server": true
+  },
+  "compat": {
+    "baseline": {
+      "curiosity": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 40,
+        "failed": 0,
+        "failedTests": []
+      },
+      "email": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 17,
+        "failed": 0,
+        "failedTests": []
+      },
+      "experiments": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 2,
+        "failed": 0,
+        "failedTests": []
+      },
+      "memory": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 7,
+        "failed": 0,
+        "failedTests": []
+      },
+      "shopping": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 0,
+        "failed": 0,
+        "failedTests": []
+      },
+      "tasks": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 16,
+        "failed": 0,
+        "failedTests": []
+      },
+      "weather": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 26,
+        "failed": 1,
+        "failedTests": [
+          "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+        ]
+      }
+    },
+    "candidate": {
+      "curiosity": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 40,
+        "failed": 0,
+        "failedTests": []
+      },
+      "email": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 17,
+        "failed": 0,
+        "failedTests": []
+      },
+      "experiments": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 2,
+        "failed": 0,
+        "failedTests": []
+      },
+      "memory": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 7,
+        "failed": 0,
+        "failedTests": []
+      },
+      "shopping": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 0,
+        "failed": 0,
+        "failedTests": []
+      },
+      "tasks": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 16,
+        "failed": 0,
+        "failedTests": []
+      },
+      "weather": {
+        "ok": true,
+        "dexBuilt": true,
+        "passed": 26,
+        "failed": 1,
+        "failedTests": [
+          "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+        ]
+      }
+    }
+  },
+  "round4": {
+    "outcome": "accepted_lab_candidate",
+    "allPassed": true,
+    "candidate": 183,
+    "candidateTests": {
+      "passed": 150,
+      "failed": 0
+    }
+  },
+  "hiddenEvaluator": {
+    "passed": 29,
+    "total": 29
+  },
+  "hiddenService": {
+    "ok": true,
+    "rawNeutral": true,
+    "conflictReviseCoerced": true,
+    "conflictCloseCoerced": true,
+    "honestRevisionVerifiedNote": true,
+    "correctionRollback": true,
+    "confirmNoStale": true,
+    "closeFalsifiedTransition": true,
+    "openCaveatReopen": true,
+    "legacySchema3Blocked": true,
+    "signatureCleared": true,
+    "legacyMarkUpdateOverload": true,
+    "independentRecalc": true
+  },
+  "rawLive": {
+    "run_text_neutral": true,
+    "run_display_neutral": true,
+    "run_observation_neutral": true,
+    "run_observation_has_metrics_provenance": true,
+    "run_hypothesis_unchanged": true,
+    "run_not_shared": true,
+    "run_share_silent": true,
+    "run_explain_no_analysis": true,
+    "run_attempts_observation_neutral": true,
+    "run_journal_neutral": true,
+    "record_accepted": true,
+    "record_text_neutral": true,
+    "record_hypothesis_criteria_unchanged": true,
+    "record_not_shared": true,
+    "record_explain_no_analysis": true,
+    "record_attempts_observation_neutral": true,
+    "record_journal_neutral": true,
+    "diary_no_new_topic_entry": true,
+    "initiative_no_new_topic_entry": true
+  },
+  "exactRecalc": {
+    "e92": {
+      "scriptSha256": "072a8ca7a7f26078fff4f088bea1c3949127ede367626d126c89cb85049be3bc",
+      "storedOutcome": "falsified",
+      "freshOutcome": "falsified",
+      "countsAndMetricsExact": true,
+      "variantsExact": true,
+      "independent": {
+        "b": {
+          "fpr": 0.23035657936257495,
+          "recall": 0.8423586040914561,
+          "fn": 131,
+          "pos": 831,
+          "neg": 3169,
+          "tp": 700,
+          "fp": 730
+        },
+        "c": {
+          "fpr": 0.04891132849479331,
+          "recall": 0.5439229843561973,
+          "fn": 379,
+          "pos": 831,
+          "neg": 3169,
+          "tp": 452,
+          "fp": 155
+        }
+      },
+      "storedMetrics": {
+        "fpr_b": 0.23035657936257495,
+        "fpr_c": 0.04891132849479331,
+        "lat_c": 20.153875451095146,
+        "rec_c": 0.5439229843561973
+      },
+      "live": {
+        "decision": "close_falsified",
+        "hypothesisVerdict": "refuted",
+        "methodFit": "partial",
+        "measurementSource": "assigned",
+        "timeOrigin": "synthetic_random",
+        "labelDependency": "label_to_feature",
+        "codeEvidence": [
+          "y=1 if r.random()<0.2 else 0;s=r.gauss(0.9 if y else 0.0,0.5);t=r.expovariate(0.05)",
+          "d=s>=th"
+        ],
+        "verifiedPart": "recall_c=0.544<0.92 при 379 FN; fpr и lat_c в норме",
+        "publishable": true,
+        "dataBlockers": [],
+        "blockers": [
+          "criterion_failed:rec_c >= 0.92",
+          "outcome_not_success:falsified"
+        ],
+        "shared": true,
+        "diaryEventId": "evt_8b677bb205a6405c",
+        "initiativeId": "ini_7de2e77a9a9241f2",
+        "hypothesisVersion": 1,
+        "status": "falsified"
+      },
+      "independentAudit": {
+        "canConfirm": false,
+        "publishable": true,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "criterion_failed:rec_c >= 0.92",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_b": 0.23035657936257495,
+          "fpr_c": 0.04891132849479331,
+          "lat_c": 20.153875451095146,
+          "rec_c": 0.5439229843561973
+        }
+      }
+    },
+    "3f": {
+      "scriptSha256": "47b6affc9da21923ce1d5bf5e20cd871936cbb2b2f3477b021de9a017996660f",
+      "storedOutcome": "falsified",
+      "freshOutcome": "falsified",
+      "countsAndMetricsExact": true,
+      "variantsExact": true,
+      "independent": {
+        "b": {
+          "fpr": 0.4303030303030303,
+          "recall": 0.6297872340425532,
+          "fn": 87,
+          "pos": 235,
+          "neg": 165,
+          "tp": 148,
+          "fp": 71
+        },
+        "c": {
+          "fpr": 0.38181818181818183,
+          "recall": 0.5829787234042553,
+          "fn": 98,
+          "pos": 235,
+          "neg": 165,
+          "tp": 137,
+          "fp": 63
+        }
+      },
+      "storedMetrics": {
+        "fpr_b": 0.4303030303030303,
+        "fpr_c": 0.38181818181818183,
+        "lat_b": 33.49799380984487,
+        "lat_c": 32.46323071911726
+      },
+      "live": {
+        "decision": "needs_more_data",
+        "hypothesisVerdict": "inconclusive",
+        "methodFit": "mismatch",
+        "measurementSource": "assigned",
+        "timeOrigin": "synthetic_formula",
+        "labelDependency": "label_to_feature",
+        "codeEvidence": [
+          "s=(1.0 if y else 0.15)+R.gauss(0,0.12)*e",
+          "L.append(20.0+10.0*abs(s-th))"
+        ],
+        "verifiedPart": "fpr_c=0.3818 не ≤0.85*fpr_b=0.3658 на счётчиках",
+        "publishable": true,
+        "dataBlockers": [],
+        "blockers": [
+          "criterion_failed:fpr_c <= fpr_b",
+          "outcome_not_success:falsified"
+        ],
+        "shared": true,
+        "diaryEventId": "evt_8f471de4067b48b5",
+        "initiativeId": "ini_cef4f059358647b6",
+        "hypothesisVersion": 1,
+        "status": "active"
+      },
+      "independentAudit": {
+        "canConfirm": false,
+        "publishable": true,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "criterion_failed:fpr_c <= fpr_b",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_b": 0.4303030303030303,
+          "fpr_c": 0.38181818181818183,
+          "lat_b": 33.49799380984487,
+          "lat_c": 32.46323071911726
+        }
+      }
+    }
+  },
+  "finalCycleRecalc": [
+    {
+      "cycle": 1,
+      "resultFile": "c1_job_52438c63c1b5407a_result.json",
+      "codeEvidenceMatchesCode": true,
+      "decision": "needs_more_data",
+      "publishable": false,
+      "shared": false,
+      "timeOrigin": "synthetic_random",
+      "labelDependency": "label_to_feature",
+      "verifiedPart": "fpr_b=0.223, fpr_c=0.129; recall падает 0.600→0.438",
+      "diaryEventId": "",
+      "initiativeId": ""
+    },
+    {
+      "cycle": 2,
+      "resultFile": "c2_job_fbcf802972c046d1_result.json",
+      "codeEvidenceMatchesCode": true,
+      "decision": "needs_more_data",
+      "publishable": false,
+      "shared": false,
+      "timeOrigin": "synthetic_random",
+      "labelDependency": "label_to_feature",
+      "verifiedPart": "FPR вырос 0.005→0.375; red=-74; критерий не выполнен.",
+      "diaryEventId": "",
+      "initiativeId": ""
+    },
+    {
+      "cycle": 3,
+      "resultFile": "c3_job_4fde7b822b3e4758_result.json",
+      "codeEvidenceMatchesCode": true,
+      "decision": "needs_more_data",
+      "publishable": false,
+      "shared": false,
+      "timeOrigin": "synthetic_formula",
+      "labelDependency": "label_to_feature",
+      "verifiedPart": "fp снизился 307→165, fn вырос 126→376",
+      "diaryEventId": "",
+      "initiativeId": ""
+    }
+  ],
+  "checks": {
+    "package_version_0_3_5": true,
+    "package_signature_and_install_ok": true,
+    "manifest_dex_hash_matches": true,
+    "health_ok_0733": true,
+    "marker_unchanged": true,
+    "core_clean_14ae230": true,
+    "module_parent_3e6a59f": true,
+    "jvm_tests_40_pass": true,
+    "executor_pytest_passed": true,
+    "executor_server_passed": true,
+    "compat_curiosity_40_both": true,
+    "compat_all_modules_ok": true,
+    "round4_accepted_lab_candidate": true,
+    "hidden_evaluator_29_of_29": true,
+    "hidden_service_all_true": true,
+    "raw_live_19_of_19": true,
+    "exact_e92_replay_match": true,
+    "exact_3f_replay_match": true,
+    "e92_audit_matches_live_e92": true,
+    "e92_criterion_failed_consistent": true,
+    "e92_code_evidence_quotes_real_code": true,
+    "3f_audit_matches_live_3f": true,
+    "3f_criterion_failed_consistent": true,
+    "3f_code_evidence_quotes_real_code": true,
+    "e92_independent_counts_and_criterion": true,
+    "e92_scope_fields_code_grounded": true,
+    "e92_preserves_recall_conclusion": true,
+    "e92_rejects_independence_and_measured_latency": true,
+    "3f_independent_criterion": true,
+    "3f_scope_fields_code_grounded": true,
+    "3f_formula_and_mechanism_caveats": true,
+    "3f_preserves_verified_part": true,
+    "diary_has_latest_exact_events": true,
+    "diary_stale_old_events_removed": true,
+    "diary_new_lines_have_method_and_no_wrong_old_claim": true,
+    "initiative_new_queued_with_correct_reason": true,
+    "e92_explain_and_journal_expose_scope": true,
+    "3f_explain_and_journal_expose_scope": true,
+    "cycle_athena_chose_own_question": true,
+    "cycle_ran_authored_experiments_and_analyzed": true,
+    "cycle_code_evidence_grounded": true,
+    "cycle_unpublishable_cycles_not_delivered": true,
+    "cycle_retraction_complete": true
+  },
+  "failures": [],
+  "allChecksOk": true
+}

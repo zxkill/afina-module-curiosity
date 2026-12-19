@@ -1,0 +1,79 @@
+{
+  "cycles": [
+    {
+      "cycle": 1,
+      "resultFile": "c1_job_52438c63c1b5407a_result.json",
+      "codeEvidenceMatchesCode": true,
+      "decision": "needs_more_data",
+      "publishable": false,
+      "shared": false,
+      "timeOrigin": "synthetic_random",
+      "labelDependency": "label_to_feature",
+      "verifiedPart": "fpr_b=0.223, fpr_c=0.129; recall падает 0.600→0.438",
+      "diaryEventId": "",
+      "initiativeId": ""
+    },
+    {
+      "cycle": 2,
+      "resultFile": "c2_job_fbcf802972c046d1_result.json",
+      "codeEvidenceMatchesCode": true,
+      "decision": "needs_more_data",
+      "publishable": false,
+      "shared": false,
+      "timeOrigin": "synthetic_random",
+      "labelDependency": "label_to_feature",
+      "verifiedPart": "FPR вырос 0.005→0.375; red=-74; критерий не выполнен.",
+      "diaryEventId": "",
+      "initiativeId": ""
+    },
+    {
+      "cycle": 3,
+      "resultFile": "c3_job_4fde7b822b3e4758_result.json",
+      "codeEvidenceMatchesCode": true,
+      "decision": "needs_more_data",
+      "publishable": false,
+      "shared": false,
+      "timeOrigin": "synthetic_formula",
+      "labelDependency": "label_to_feature",
+      "verifiedPart": "fp снизился 307→165, fn вырос 126→376",
+      "diaryEventId": "",
+      "initiativeId": ""
+    }
+  ],
+  "retraction": {
+    "topicId": "top_c79479a3be2046fd",
+    "projectId": "prj_09fb53f3d8fc4f30",
+    "experimentDiaryInitiativeIds": [
+      {
+        "cycle": "explore",
+        "diaryEventId": "evt_1a31b2f4286c44ec",
+        "initiativeId": "ini_fbbe3cd1bb7a48ef"
+      }
+    ],
+    "forgetOk": true,
+    "forgetText": "Тема и зависимые материалы отозваны; повторно без вашей явной просьбы она не появится. Исполнитель подтвердил удалённых операций: 3.",
+    "diaryBeforeContainsAny": true,
+    "diaryAfterContainsAny": false,
+    "initiativeBeforeContainsAny": true,
+    "initiativeAfterOpenAny": false,
+    "initiativeAfterStatuses": {
+      "ini_fbbe3cd1bb7a48ef": [
+        "closed"
+      ]
+    },
+    "explainAfterText": "Проект не найден.",
+    "journalAfterText": "Записей проекта нет.",
+    "sourcesAfterText": "Источников нет."
+  },
+  "chosen": {
+    "id": "top_c79479a3be2046fd",
+    "title": "Порог детектора конца реплики при двойном говорящем и узкополосной тональной помехе 1 кГц",
+    "question": "Можно ли на синтетическом потоке с двумя одновременно говорящими и узкополосной тональной помехой 1 кГц подобрать порог детектора конца реплики, который снижает число ложных завершений при умеренном росте задержки по сравнению с потоком без тональной помехи?",
+    "hypothesis": "При двойном говорящем и тональной помехе 1 кГц порог, подобранный на чистом потоке, даёт больше ложных завершений, чем порог, подобранный с помехой, при росте средней задержки не более 20 мс.",
+    "successCriteria": "Число ложных завершений снижается не менее чем на 15% относительно порога с чистого потока при росте средней задержки не более 20 мс.",
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash",
+    "requestSha256": "0ebe8b693eee76bb4b49af52538ddaa82a660ee17c86021c6c5d285be22d50df",
+    "responseSha256": "92d1a1f3a9d8d2b898aeccf8dc044b99ee325eebbf6e395b4954c9637e115613"
+  }
+}

@@ -139,6 +139,10 @@ data class ResearchAttempt(
     val analysisObservation: String = "",
     val analysisAuditJson: String = "",
     val analysisReviewJson: String = "",
+    /** Signature of the last successfully delivered diary/initiative payload for this attempt. */
+    val publishedDiarySignature: String = "",
+    val publishedInitiativeSignature: String = "",
+    val publishedAt: Long = 0L,
     /** experiment (requires deterministic audit before publication) or literature (deterministic review step). */
     val kind: String = "experiment",
     val createdAt: Long,
@@ -1200,6 +1204,9 @@ class CuriosityService(
         val aIdx = p.attempts.indexOfFirst { it.id == attemptId }
         if (aIdx < 0) return CuriosityResult(false, "attempt_not_found", "Попытка не найдена.") to null
         val attempt = p.attempts[aIdx]
+        val previousDecision = attempt.analysisDecision
+        val previousObservation = attempt.analysisObservation
+        val previousWasClosure = previousDecision in setOf("close_falsified", "close_inconclusive")
         val auditSafe = audit ?: ExperimentEvaluator.audit(JsonObject(emptyMap()))
         if (decision !in setOf("confirm", "revise_hypothesis", "needs_more_data", "close_falsified", "close_inconclusive")) {
             return CuriosityResult(false, "bad_decision", "Неизвестное решение анализа: «$decision».") to null
@@ -1214,19 +1221,48 @@ class CuriosityService(
             return CuriosityResult(false, "falsification_not_supported",
                 "Опровержение отклонено: критерий не опровергнут согласованными доказательствами ($reasons). Нужен пересмотр вывода или дополнительные данные.") to null
         }
+        val auditContradictory = auditSafe.conflictDetected || !auditSafe.publishable || auditSafe.criterionPassed == null
+        // Contradictory data cannot justify revising the hypothesis or closing the question;
+        // unpublishable/incomplete data cannot close the question. Keep it open as needs_more_data.
+        val effectiveDecision = when {
+            auditSafe.conflictDetected && decision == "revise_hypothesis" -> "needs_more_data"
+            auditContradictory && decision == "close_inconclusive" -> "needs_more_data"
+            else -> decision
+        }
         val attempts = p.attempts.toMutableList()
         attempts[aIdx] = attempt.copy(
             observation = observation.trim().ifBlank { attempt.observation },
-            analysisDecision = decision,
+            analysisDecision = effectiveDecision,
             analysisObservation = observation.trim().take(3000),
             analysisAuditJson = auditSafe.toJson().take(6000),
             analysisReviewJson = reviewJson.take(6000),
         )
-        var updatedProject = p.copy(attempts = attempts, updatedAt = now)
+        var updatedProject = p.copy(
+            attempts = attempts, updatedAt = now,
+            lastSharedAttemptId = if (p.lastSharedAttemptId == attempt.id) "" else p.lastSharedAttemptId,
+        )
         val next = nextStep?.trim().orEmpty()
         if (next.isNotBlank()) updatedProject = updatedProject.copy(nextStep = next)
+        // If a previous revision was produced by this same attempt and the corrected analysis is now
+        // insufficient/open, roll that unverified revision back to the previous hypothesis.
+        val priorOwnRevision = updatedProject.revisions.lastOrNull { it.status == "active" && it.attemptId == attempt.id }
+        if (effectiveDecision == "needs_more_data" && priorOwnRevision != null) {
+            val revisions = updatedProject.revisions.toMutableList()
+            val ownIdx = revisions.indexOfLast { it.version == priorOwnRevision.version }
+            if (ownIdx >= 0) revisions[ownIdx] = revisions[ownIdx].copy(status = "superseded")
+            val prevIdx = revisions.indexOfLast { it.version < priorOwnRevision.version && it.status != "deleted" }
+            if (prevIdx >= 0) {
+                revisions[prevIdx] = revisions[prevIdx].copy(status = "active")
+                updatedProject = updatedProject.copy(
+                    hypothesis = revisions[prevIdx].hypothesis,
+                    hypothesisVersion = revisions[prevIdx].version,
+                    revisions = revisions,
+                )
+            }
+            state.journal.removeAll { it.projectId == projectId && it.kind == "hypothesis_changed" && it.refId == attempt.id }
+        }
         // Insufficient grounds keep the original question/hypothesis open; do not silently replace it.
-        val revisionText = if (decision == "needs_more_data") "" else newHypothesis?.trim().orEmpty()
+        val revisionText = if (effectiveDecision == "needs_more_data") "" else newHypothesis?.trim().orEmpty()
         val revised = revisionText.isNotBlank() && revisionText != updatedProject.hypothesis
         if (revised) {
             val revisions = updatedProject.revisions.toMutableList()
@@ -1239,21 +1275,36 @@ class CuriosityService(
             addJournal(state, userId, updatedProject.topicId, projectId, "hypothesis_changed",
                 "Гипотеза изменена (версия $nextVersion) по анализу реальных метрик: $revisionText. Причина: ${reason.take(600)}. Прежний результат попытки ${attempt.id} сохранён.", attempt.id, now)
         }
-        val conclusion = when (decision) {
+        val conclusion = when (effectiveDecision) {
             "close_falsified" -> "falsified"
             "close_inconclusive" -> "inconclusive"
             else -> ""
         }
         if (conclusion.isNotBlank()) {
+            state.journal.removeAll { it.projectId == projectId && it.kind == "conclusion" }
             updatedProject = updatedProject.copy(status = conclusion, conclusion = observation.take(1500), updatedAt = now)
             addJournal(state, userId, updatedProject.topicId, projectId, "conclusion",
                 "Проект завершён ($conclusion) по анализу метрик: ${observation.take(1000)}", projectId, now)
+        } else if (previousWasClosure && updatedProject.status in setOf("falsified", "inconclusive")) {
+            updatedProject = updatedProject.copy(status = "active", conclusion = "", updatedAt = now)
+            state.journal.removeAll { it.projectId == projectId && it.kind == "conclusion" }
         }
         state.projects[pIdx] = updatedProject
+        // Reanalysis replaces this attempt's previous analysis note instead of leaving both visible.
+        state.journal.removeAll { it.projectId == projectId && it.kind == "analysis" && it.refId == attempt.id }
+        val reviewObj = runCatching { Json.parseToJsonElement(reviewJson).jsonObject }.getOrNull()
+        fun reviewStr(name: String): String =
+            (reviewObj?.get(name) as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+        val scopeParts = buildList {
+            reviewStr("timeOrigin").takeIf { it.isNotBlank() }?.let { add("время=$it") }
+            reviewStr("labelDependency").takeIf { it.isNotBlank() }?.let { add("метки=$it") }
+            reviewStr("measurementSource").takeIf { it.isNotBlank() }?.let { add("источник=$it") }
+        }
+        val scopeJournal = if (scopeParts.isEmpty()) "" else " Методика: ${scopeParts.joinToString(", ")}."
         addJournal(state, userId, updatedProject.topicId, projectId, "analysis",
-            "Анализ Афины (${decision}): ${observation.trim().take(1000)}${if (next.isNotBlank()) " Следующий шаг: ${next.take(300)}" else ""}", attempt.id, now)
+            "Анализ Афины (${effectiveDecision}): ${observation.trim().take(1000)}${if (next.isNotBlank()) " Следующий шаг: ${next.take(300)}" else ""}$scopeJournal", attempt.id, now)
         save(userId, state, now)
-        return CuriosityResult(true, "Анализ записан (${decision}); гипотеза v${updatedProject.hypothesisVersion}.") to updatedProject
+        return CuriosityResult(true, "Анализ записан (${effectiveDecision}); гипотеза v${updatedProject.hypothesisVersion}.") to updatedProject
     }
 
     // ------------------------------------------------------------ 4.3 isolated home computation
@@ -1959,15 +2010,17 @@ class CuriosityService(
             analysisTopicLine(p, confirmed)
         }
         val flawsText = analysisLimitations(confirmed)
-        val initiativeReason = if (!isLiteratureAttempt(confirmed) && flawsText.isNotBlank()) {
-            ("${analysisShareLabel(confirmed)} — ${confirmed.analysisObservation.ifBlank { confirmed.observation }}.$flawsText " +
+        val verifiedText = analysisVerifiedNote(confirmed)
+        val scopeCompact = analysisScopeNote(confirmed, compact = true)
+        val initiativeReason = if (!isLiteratureAttempt(confirmed) && (flawsText.isNotBlank() || verifiedText.isNotBlank())) {
+            ("${analysisShareLabel(confirmed)} — ${confirmed.analysisObservation.ifBlank { confirmed.observation }}.$scopeCompact$verifiedText$flawsText " +
                 "Новое по проекту «${p.question}»: ${confirmed.analysisObservation.ifBlank { confirmed.observation }}. " +
                 "Следующий шаг: ${p.nextStep.ifBlank { "уточнить план" }}").take(500)
         } else text.take(500)
         // Core diary digests cap each line (240 chars in memory 0.5.x), so keep the verified verdict/caveat and
-        // its limitations at the beginning instead of a long project question.
+        // its compact methodology/limitations at the beginning instead of a long project question.
         val diaryContent = if (isLiteratureAttempt(confirmed)) text.take(3500) else {
-            ("${analysisShareLabel(confirmed)}. ${confirmed.analysisObservation.ifBlank { confirmed.observation }}.$flawsText " +
+            ("${analysisShareLabel(confirmed)}. ${confirmed.analysisObservation.ifBlank { confirmed.observation }}.$scopeCompact$flawsText$verifiedText " +
                 "Следующий шаг: ${p.nextStep.ifBlank { "уточнить план" }}. Вопрос: ${p.question}").take(3500)
         }
         return mapOf(
@@ -2081,7 +2134,17 @@ class CuriosityService(
         val current = p.revisions.lastOrNull { it.status == "active" } ?: p.revisions.lastOrNull()
         val changedBy = p.revisions.lastOrNull { it.version == p.hypothesisVersion }
         val lastAnalysis = p.attempts.lastOrNull { it.analysisDecision.isNotBlank() || it.analysisObservation.isNotBlank() }
-        val analysisFlaws = lastAnalysis?.let { extractAnalysisFlaws(it) } ?: emptyList()
+        val displayable = lastAnalysis != null && (isLiteratureAttempt(lastAnalysis) || analysisDisplayable(lastAnalysis))
+        val unverified = lastAnalysis != null && lastAnalysis.analysisDecision.isNotBlank() && !displayable
+        val lastDecision = if (displayable) lastAnalysis?.analysisDecision ?: "" else ""
+        val lastObs = if (displayable) lastAnalysis?.analysisObservation?.ifBlank { lastAnalysis.observation } ?: "" else ""
+        val analysisFlaws = if (displayable) lastAnalysis?.let { extractAnalysisFlaws(it) } ?: emptyList() else emptyList()
+        val lastVerifiedPart = if (displayable) lastAnalysis?.let { extractReviewString(it, "verifiedPart") } ?: "" else ""
+        val lastTimeOrigin = if (displayable) lastAnalysis?.let { extractReviewString(it, "timeOrigin") } ?: "" else ""
+        val lastLabelDependency = if (displayable) lastAnalysis?.let { extractReviewString(it, "labelDependency") } ?: "" else ""
+        val lastMethodFit = if (displayable) lastAnalysis?.let { extractReviewString(it, "methodFit") } ?: "" else ""
+        val lastMeasurementSource = if (displayable) lastAnalysis?.let { extractReviewString(it, "measurementSource") } ?: "" else ""
+        val lastCodeEvidence = if (displayable) lastAnalysis?.let { extractReviewList(it, "codeEvidence") } ?: emptyList() else emptyList()
         return mapOf(
             "projectId" to p.id, "question" to p.question, "status" to p.status,
             "oldHypothesis" to (old?.hypothesis ?: ""), "oldVersion" to (old?.version ?: 1),
@@ -2095,19 +2158,32 @@ class CuriosityService(
             "stopCondition" to p.stopCondition,
             "nextStep" to p.nextStep, "resumeFrom" to p.resumeFromAttemptId,
             "attempts" to p.attempts.map {
-                mapOf("id" to it.id, "step" to it.step, "status" to it.status, "observation" to it.observation,
-                    "analysisDecision" to it.analysisDecision, "analysisObservation" to it.analysisObservation,
+                val attDisplay = isLiteratureAttempt(it) || analysisDisplayable(it)
+                val rawObservation = if (it.kind == "literature" || attDisplay) it.observation
+                    else "Сырой результат ожидает проверенного анализа Афины."
+                mapOf("id" to it.id, "step" to it.step, "status" to it.status, "observation" to rawObservation,
+                    "analysisDecision" to (if (attDisplay) it.analysisDecision else ""),
+                    "analysisObservation" to (if (attDisplay) it.analysisObservation else ""),
+                    "analysisVerified" to attDisplay,
+                    "analysisUnverified" to (it.analysisDecision.isNotBlank() && !attDisplay),
                     "analysisPublishable" to (if (isLiteratureAttempt(it)) it.status in setOf("success", "falsified", "insufficient_data") else analysisAuditForShare(it) != null),
-                    "analysisFlaws" to (runCatching {
-                        val r = Json.parseToJsonElement(it.analysisReviewJson).jsonObject
-                        (r["flaws"] as? JsonArray)?.mapNotNull { x -> (x as? JsonPrimitive)?.contentOrNull }
-                    }.getOrDefault(null)))
+                    "analysisVerifiedPart" to (if (attDisplay) extractReviewString(it, "verifiedPart") else ""),
+                    "analysisTimeOrigin" to (if (attDisplay) extractReviewString(it, "timeOrigin") else ""),
+                    "analysisLabelDependency" to (if (attDisplay) extractReviewString(it, "labelDependency") else ""),
+                    "analysisFlaws" to (if (attDisplay) extractAnalysisFlaws(it) else emptyList()))
             },
             "revisions" to p.revisions.map { mapOf("version" to it.version, "hypothesis" to it.hypothesis, "reason" to it.reason, "status" to it.status) },
             "conclusion" to p.conclusion,
-            "lastAnalysisDecision" to (lastAnalysis?.analysisDecision ?: ""),
-            "lastAnalysisObservation" to (lastAnalysis?.analysisObservation?.ifBlank { lastAnalysis.observation } ?: ""),
+            "lastAnalysisDecision" to lastDecision,
+            "lastAnalysisObservation" to lastObs,
             "lastAnalysisFlaws" to analysisFlaws,
+            "lastAnalysisVerifiedPart" to lastVerifiedPart,
+            "lastAnalysisTimeOrigin" to lastTimeOrigin,
+            "lastAnalysisLabelDependency" to lastLabelDependency,
+            "lastAnalysisMethodFit" to lastMethodFit,
+            "lastAnalysisMeasurementSource" to lastMeasurementSource,
+            "lastAnalysisCodeEvidence" to lastCodeEvidence,
+            "lastAnalysisUnverified" to unverified,
             "lastAnalysisPublishable" to (lastAnalysis?.let { if (isLiteratureAttempt(it)) true else analysisAuditForShare(it) != null } ?: false),
             "phoneChecksPending" to true, // lab/synthetic measurements do not claim device measurement
         )
@@ -2116,13 +2192,35 @@ class CuriosityService(
     private fun isLiteratureAttempt(attempt: ResearchAttempt): Boolean =
         attempt.kind == "literature" || (attempt.kind == "experiment" && attempt.attemptKey.startsWith("lit_") && attempt.status == "insufficient_data")
 
-    private fun analysisAuditForShare(attempt: ResearchAttempt): JsonObject? {
-        if (attempt.analysisDecision !in setOf("confirm", "revise_hypothesis", "close_falsified", "close_inconclusive", "needs_more_data")) return null
+    private fun analysisAuditCurrent(attempt: ResearchAttempt): JsonObject? {
         val obj = runCatching { Json.parseToJsonElement(attempt.analysisAuditJson).jsonObject }.getOrNull() ?: return null
-        // Only audits produced by the current versioned provenance evaluator may be shared.
-        // Legacy stored audits (pre-schema) stay silent and must be re-analyzed.
         if ((obj["audit_schema"] as? JsonPrimitive)?.intOrNull != ExperimentAudit.AUDIT_SCHEMA_VERSION) return null
         if (obj["verified_metrics"] !is JsonObject || obj["metric_checks"] !is JsonObject) return null
+        return obj
+    }
+
+    /** Only current-schema, coherent analyses may surface in owner-facing explanation/journal. */
+    private fun analysisDisplayable(attempt: ResearchAttempt): Boolean {
+        if (attempt.analysisDecision.isBlank()) return false
+        val obj = analysisAuditCurrent(attempt) ?: return false
+        if ((obj["conflict_detected"] as? JsonPrimitive)?.booleanOrNull == true) return false
+        if (attempt.analysisDecision == "needs_more_data") return true
+        return analysisAuditForShare(attempt) != null
+    }
+
+    private fun reviewObj(attempt: ResearchAttempt): JsonObject? =
+        runCatching { Json.parseToJsonElement(attempt.analysisReviewJson).jsonObject }.getOrNull()
+
+    private fun extractReviewString(attempt: ResearchAttempt, field: String): String =
+        (reviewObj(attempt)?.get(field) as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+
+    private fun extractReviewList(attempt: ResearchAttempt, field: String): List<String> =
+        (reviewObj(attempt)?.get(field) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { s -> s.isNotBlank() } } ?: emptyList()
+
+    private fun analysisAuditForShare(attempt: ResearchAttempt): JsonObject? {
+        if (attempt.analysisDecision !in setOf("confirm", "revise_hypothesis", "close_falsified", "close_inconclusive", "needs_more_data")) return null
+        val obj = analysisAuditCurrent(attempt) ?: return null
+        if ((obj["conflict_detected"] as? JsonPrimitive)?.booleanOrNull == true) return null
         val publishable = (obj["publishable"] as? JsonPrimitive)?.booleanOrNull == true
         val evidencePresent = (obj["evidence_present"] as? JsonPrimitive)?.booleanOrNull == true
         val dataBlockers = obj["data_blockers"] as? JsonArray ?: return null
@@ -2156,6 +2254,42 @@ class CuriosityService(
         return if (flaws.isEmpty()) "" else " Ограничения: ${flaws.joinToString("; ").take(300)}."
     }
 
+    private fun analysisVerifiedNote(attempt: ResearchAttempt): String {
+        val v = extractReviewString(attempt, "verifiedPart")
+        return if (v.isBlank()) "" else " Проверено: ${v.take(260)}."
+    }
+
+    /** Compact code-grounded methodology caveat shown with verified verdicts/limitations. */
+    private fun analysisScopeNote(attempt: ResearchAttempt, compact: Boolean = false): String {
+        val t = extractReviewString(attempt, "timeOrigin")
+        val l = extractReviewString(attempt, "labelDependency")
+        val m = extractReviewString(attempt, "measurementSource")
+        if (t.isBlank() && l.isBlank() && m.isBlank()) return ""
+        if (compact) {
+            val parts = buildList {
+                if (t.isNotBlank()) add("время=$t")
+                if (l.isNotBlank()) add("метки=$l")
+                if (m.isNotBlank()) add("источник=$m")
+            }
+            return " [методика: ${parts.joinToString(", ")}]"
+        }
+        val tRus = when (t) {
+            "measured" -> "измерено"
+            "synthetic_random" -> "случайное, не измерено"
+            "synthetic_constant" -> "константа, не измерено"
+            "synthetic_formula" -> "формула, не измерено"
+            "missing" -> "нет данных"
+            "unclear" -> "неясно"
+            else -> ""
+        }
+        val parts = buildList {
+            if (t.isNotBlank()) add("время=$t" + if (tRus.isNotBlank()) " ($tRus)" else "")
+            if (l.isNotBlank()) add("метки=$l")
+            if (m.isNotBlank()) add("источник=$m")
+        }
+        return " Методика: ${parts.joinToString("; ")}."
+    }
+
     private fun analysisTopicLine(project: ResearchProject, attempt: ResearchAttempt): String {
         val obs = attempt.analysisObservation.ifBlank { attempt.observation }.ifBlank { attempt.step }
         return when (attempt.analysisDecision) {
@@ -2183,18 +2317,53 @@ class CuriosityService(
         }
         val label = if (isLiteratureAttempt(confirmed)) outcomeLabel(confirmed.status) else analysisShareLabel(confirmed)
         val obs = confirmed.analysisObservation.ifBlank { confirmed.observation }.ifBlank { confirmed.step }
-        return "Новое по проекту «${p.question}»: $label — $obs.${analysisLimitations(confirmed)} Следующий шаг: ${p.nextStep.ifBlank { "уточнить план" }}."
+        return "Новое по проекту «${p.question}»: $label — $obs.${analysisScopeNote(confirmed)}${analysisVerifiedNote(confirmed)}${analysisLimitations(confirmed)} Следующий шаг: ${p.nextStep.ifBlank { "уточнить план" }}."
     }
 
-    fun markUpdateShared(userId: String, projectId: String, now: Long = now()): String? {
+    @JvmOverloads
+    fun markUpdateShared(
+        userId: String, projectId: String, now: Long = now(),
+        diarySignature: String = "", initiativeSignature: String = "",
+    ): String? {
         val state = store.load(userId)
         val idx = state.projects.indexOfFirst { it.id == projectId }
         if (idx < 0) return null
         val p = state.projects[idx]
-        val confirmed = p.attempts.lastOrNull { it.status in setOf("success", "falsified", "insufficient_data") } ?: return null
-        state.projects[idx] = p.copy(lastSharedAttemptId = confirmed.id, updatedAt = now)
+        val aIdx = p.attempts.indexOfLast { it.status in setOf("success", "falsified", "insufficient_data") }
+        if (aIdx < 0) return null
+        val confirmed = p.attempts[aIdx]
+        val attempts = p.attempts.toMutableList()
+        attempts[aIdx] = confirmed.copy(
+            publishedDiarySignature = diarySignature.ifBlank { confirmed.publishedDiarySignature },
+            publishedInitiativeSignature = initiativeSignature.ifBlank { confirmed.publishedInitiativeSignature },
+            publishedAt = now,
+        )
+        state.projects[idx] = p.copy(attempts = attempts, lastSharedAttemptId = confirmed.id, updatedAt = now)
         save(userId, state, now)
         return confirmed.id
+    }
+
+    /** Clear stored delivery signatures for one attempt after its old diary/initiative publication was retracted. */
+    fun clearAttemptPublication(userId: String, projectId: String, attemptId: String, now: Long = now()): Boolean {
+        val state = store.load(userId)
+        val pIdx = state.projects.indexOfFirst { it.id == projectId }
+        if (pIdx < 0) return false
+        val p = state.projects[pIdx]
+        val aIdx = p.attempts.indexOfFirst { it.id == attemptId }
+        if (aIdx < 0) return false
+        val a = p.attempts[aIdx]
+        val changed = a.publishedDiarySignature.isNotBlank() || a.publishedInitiativeSignature.isNotBlank() ||
+            p.lastSharedAttemptId == attemptId
+        if (!changed) return false
+        val attempts = p.attempts.toMutableList()
+        attempts[aIdx] = a.copy(publishedDiarySignature = "", publishedInitiativeSignature = "", publishedAt = now)
+        state.projects[pIdx] = p.copy(
+            attempts = attempts,
+            lastSharedAttemptId = if (p.lastSharedAttemptId == attemptId) "" else p.lastSharedAttemptId,
+            updatedAt = now,
+        )
+        save(userId, state, now)
+        return true
     }
 
     fun activeReport(userId: String): String {
@@ -2218,8 +2387,28 @@ class CuriosityService(
         return lines.joinToString("\n")
     }
 
-    fun projectJournal(userId: String, projectId: String): List<JournalEntry> =
-        store.load(userId).journal.filter { it.projectId == projectId }.sortedBy { it.createdAt }
+    private fun journalVisible(state: CuriosityState, entry: JournalEntry): Boolean {
+        val project = state.projects.firstOrNull { it.id == entry.projectId } ?: return false
+        return when (entry.kind) {
+            "analysis" -> project.attempts.firstOrNull { it.id == entry.refId }?.let { isLiteratureAttempt(it) || analysisDisplayable(it) } ?: false
+            "hypothesis_changed" -> {
+                val att = project.attempts.firstOrNull { it.id == entry.refId }
+                if (att != null && att.kind != "literature" &&
+                    (att.analysisDecision.isBlank() || !analysisDisplayable(att))) false else true
+            }
+            "conclusion" -> {
+                val closes = project.attempts.filter { it.analysisDecision in setOf("close_falsified", "close_inconclusive") }
+                if (closes.isNotEmpty()) analysisDisplayable(closes.last())
+                else project.status in setOf("falsified", "inconclusive", "completed")
+            }
+            else -> true
+        }
+    }
+
+    fun projectJournal(userId: String, projectId: String): List<JournalEntry> {
+        val state = store.load(userId)
+        return state.journal.filter { it.projectId == projectId && journalVisible(state, it) }.sortedBy { it.createdAt }
+    }
 
     fun journalDigest(userId: String, topicId: String, now: Long = now()): String? {
         val state = store.load(userId)
@@ -2230,7 +2419,7 @@ class CuriosityService(
             if (entry.kind == "result") {
                 val attempt = state.projects.firstOrNull { it.id == entry.projectId }?.attempts?.firstOrNull { it.id == entry.refId }
                 attempt != null && (isLiteratureAttempt(attempt) || analysisAuditForShare(attempt) != null)
-            } else true
+            } else journalVisible(state, entry)
         }
         if (entries.isEmpty()) return null
         return "Дневник Афины (${topic.title}):\n" + entries.takeLast(5).joinToString("\n") { "— ${it.text}" }

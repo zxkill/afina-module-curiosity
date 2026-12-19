@@ -7,6 +7,7 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -65,7 +66,8 @@ class Stage18AcceptanceTest {
         val lie = audit("success", goodMetrics.replace("\"fpr_cold_batch\":0.15", "\"fpr_cold_batch\":0.0"),
             variants, units, protocol, goodCriterion, definitions)
         assertFalse(lie.canConfirm)
-        assertFalse(lie.criterionPassed ?: true)
+        assertNull("contradictory data cannot yield a verdict", lie.criterionPassed)
+        assertTrue(lie.conflictDetected)
         assertTrue(lie.blockers.any { it.startsWith("metric_inconsistent_with_counts:fpr_cold_batch:cold_batch:0.15") })
         assertTrue(lie.blockers.contains("criterion_failed:fpr_cold_batch <= fpr_warm_batch"))
         assertTrue(lie.dataBlockers.isNotEmpty())
@@ -84,15 +86,18 @@ class Stage18AcceptanceTest {
         assertFalse(tamperBase.canConfirm)
         assertTrue(tamperBase.blockers.any { it.startsWith("metric_inconsistent_with_counts:fpr_warm_batch:warm_batch:0.2") })
         assertEquals(0.2, tamperBase.verifiedMetrics["fpr_warm_batch"]!!, 1e-12)
-        assertTrue("recomputed comparison still evaluates true even though declared baseline was falsified", tamperBase.criterionPassed == true)
+        assertTrue(tamperBase.conflictDetected)
+        assertNull("contradictory declared baseline cannot yield a verdict", tamperBase.criterionPassed)
+        assertTrue("computed comparison still evaluates 0.1 <= 0.2", tamperBase.criterionFailures.isEmpty())
 
         val candVariants = """{"warm_batch":{"positives":40,"negatives":120,"tp":40,"fn":0,"fp":6,"tn":114,"latency_measured_n":40,"latency_imputed_n":0},"cold_batch":{"positives":40,"negatives":120,"tp":40,"fn":0,"fp":18,"tn":102,"latency_measured_n":40,"latency_imputed_n":0}}"""
         val tamperCand = audit("success", """{"fpr_warm_batch":0.05,"fpr_cold_batch":0.0,"recall_cold_batch":1.0,"latency_cold_batch":30}""",
             candVariants, baseUnits, protocol, baseCrit, definitions)
         assertFalse(tamperCand.canConfirm)
         assertTrue(tamperCand.blockers.any { it.startsWith("metric_inconsistent_with_counts:fpr_cold_batch:cold_batch:0.15") })
+        assertTrue(tamperCand.conflictDetected)
+        assertNull("contradictory declared candidate cannot yield a verdict", tamperCand.criterionPassed)
         assertTrue(tamperCand.blockers.contains("criterion_failed:fpr_cold_batch <= fpr_warm_batch"))
-        assertTrue(tamperCand.criterionPassed == false)
 
         // Criterion with other_metric supports explicit factor/offset and rejects ambiguous om+value.
         val scaledCrit = """{"all":[{"m":"fpr_cold_batch","o":"<=","om":"fpr_warm_batch","fc":0.8}],"so":"success","fo":"falsified"}"""

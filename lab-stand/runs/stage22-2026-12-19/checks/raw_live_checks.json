@@ -1,0 +1,21 @@
+{
+  "run_text_neutral": true,
+  "run_display_neutral": true,
+  "run_observation_neutral": true,
+  "run_observation_has_metrics_provenance": true,
+  "run_hypothesis_unchanged": true,
+  "run_not_shared": true,
+  "run_share_silent": true,
+  "run_explain_no_analysis": true,
+  "run_attempts_observation_neutral": true,
+  "run_journal_neutral": true,
+  "record_accepted": true,
+  "record_text_neutral": true,
+  "record_hypothesis_criteria_unchanged": true,
+  "record_not_shared": true,
+  "record_explain_no_analysis": true,
+  "record_attempts_observation_neutral": true,
+  "record_journal_neutral": true,
+  "diary_no_new_topic_entry": true,
+  "initiative_no_new_topic_entry": true
+}

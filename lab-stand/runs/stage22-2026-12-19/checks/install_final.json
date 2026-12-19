@@ -1,0 +1,17 @@
+{
+  "http": 200,
+  "response": {
+    "installed": true,
+    "message": "Модуль «Любознательность» установлен.",
+    "moduleId": "curiosity",
+    "signatureOk": true
+  },
+  "health": "{\"status\":\"ok\",\"version\":\"CORE-000.7.33/0.7.33\",\"uptimeS\":7684,\"speechReady\":true,\"database\":\"ok\",\"tlsPort\":8443,\"httpLoopbackPort\":8091,\"apiVersion\":\"1\",\"serverId\":\"BB:6A:CB:18:94:73:48:C9:9E:AC:36:47:E4:C1:8A:33:E0:B3:FD:EC:0A:01:37:69:39:04:9A:0D:28:27:92:2F\"}",
+  "module": {
+    "id": "curiosity",
+    "version": "0.3.5",
+    "status": "connected",
+    "enabled": true,
+    "installed": true
+  }
+}

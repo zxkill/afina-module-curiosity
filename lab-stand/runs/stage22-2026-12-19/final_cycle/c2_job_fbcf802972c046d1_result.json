@@ -1,0 +1,113 @@
+{
+  "duplicate": false,
+  "elapsedSec": 0.466,
+  "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "isolation": "docker",
+  "job": {
+    "cpu": 1,
+    "diskMb": 32,
+    "elapsedSec": 0.466,
+    "finishedAt": 1797684394995,
+    "input": "exp_input_e9282439fb8c45a9.json",
+    "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "isolation": "docker",
+    "jobId": "job_fbcf802972c046d1",
+    "limitUnits": 20,
+    "memoryMb": 256,
+    "outcome": "falsified",
+    "requestFingerprint": "11d45914b75042b42f1647d8a65cc4c288da013d502798609875be6659ef3d2a",
+    "reservedUnits": 3,
+    "script": "exp_e9282439fb8c45a9.py",
+    "scriptSha256": "a07f796300376fea43a50c0ec4926dbf3bbd03435578de136a18502677f9525e",
+    "startedAt": 1797684394521,
+    "status": "done",
+    "timeoutSec": 30,
+    "workspace": "isolated/job_fbcf802972c046d1"
+  },
+  "metrics": {
+    "evidence": {
+      "applicability": "synthetic dual-talker tone only",
+      "counterexamples": [
+        "zero fpr edge"
+      ],
+      "criterion": {
+        "all_of": [
+          {
+            "metric": "red",
+            "op": ">=",
+            "value": 0.15
+          },
+          {
+            "metric": "dl",
+            "op": "<=",
+            "value": 20
+          }
+        ],
+        "failure_outcome": "falsified",
+        "success_outcome": "success"
+      },
+      "hypothesis_check": "tone threshold reduces fpr vs clean with latency growth <=20ms",
+      "label_independence": false,
+      "measurement_protocol": {
+        "feature": "signal amplitude vs threshold",
+        "label": "synthetic talker truth",
+        "latency_imputed_on": "fn",
+        "latency_measured_on": "tp",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only",
+        "split": "single fixed synthetic stream"
+      },
+      "metric_definitions": {
+        "dl": "latency difference ms",
+        "fpr": "fp/(fp+tn) fraction",
+        "lat": "mean detection latency ms on tp",
+        "red": "relative fpr reduction fraction"
+      },
+      "tradeoffs": [
+        "latency may increase"
+      ],
+      "units": {
+        "dl": "ms",
+        "fpr": "fraction",
+        "lat": "ms",
+        "red": "fraction"
+      },
+      "variants": {
+        "b": {
+          "fn": 44,
+          "fp": 1,
+          "li": 44,
+          "lm": 156,
+          "neg": 200,
+          "pos": 200,
+          "tn": 199,
+          "tp": 156
+        },
+        "c": {
+          "fn": 0,
+          "fp": 75,
+          "li": 0,
+          "lm": 200,
+          "neg": 200,
+          "pos": 200,
+          "tn": 125,
+          "tp": 200
+        }
+      }
+    },
+    "metrics": {
+      "dl": -0.8534951765211574,
+      "fpr_b": 0.005,
+      "fpr_c": 0.375,
+      "lat_b": 28.420856613601437,
+      "lat_c": 27.56736143708028,
+      "red": -74.0
+    },
+    "observation": "tone threshold tested",
+    "outcome": "falsified"
+  },
+  "ok": true,
+  "requestFingerprint": "11d45914b75042b42f1647d8a65cc4c288da013d502798609875be6659ef3d2a",
+  "resultSha256": "70c2b32a0243f46fa7ae974fe6df2656ffc20ae01930b64f53a0800fdb37d15c",
+  "scriptSha256": "a07f796300376fea43a50c0ec4926dbf3bbd03435578de136a18502677f9525e"
+}

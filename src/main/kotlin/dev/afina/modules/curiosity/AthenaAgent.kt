@@ -52,6 +52,10 @@ data class ExperimentAnalysis(
     val independence: String = "", val counterexamples: List<String> = emptyList(),
     val tradeoffs: List<String> = emptyList(), val flaws: List<String> = emptyList(),
     val methodFit: String = "unclear", val measurementSource: String = "unclear",
+    // Defaults preserve source compatibility of older callers/tests; analyzeExperiment parses missing model
+    // fields explicitly as "unclear".
+    val timeOrigin: String = "measured", val labelDependency: String = "label_to_feature",
+    val codeEvidence: List<String> = emptyList(), val verifiedPart: String = "",
 )
 
 data class Counterexample(val transcript: String, val answer: String, val expected: Boolean, val why: String)
@@ -370,34 +374,33 @@ object AthenaAgent {
         plan: String, method: String, code: String, inputJson: String,
         resultJson: String, auditSummary: String,
     ): PromptText {
-        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй фактический код, данные и доказательства, а не доверяй outcome, plan/method или полям evidence. Не выдумывай измерения. " +
+        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй фактический код, данные и доказательства, а не доверяй outcome, plan/method или полям evidence. Не выдумывай измерения, формулы и зависимости. Если что-то не видно из кода — пиши unclear/не определено. " +
             "Формат ответа ЖЁСТКИЙ: ровно один валидный JSON-объект одной строкой, первый символ {, последний }; ЗАПРЕЩЕНЫ Markdown, заголовки, списки, код-блоки и любой текст вне JSON."
         val user = buildString {
             append("Вопрос: ").append(question.take(600)).append("\nГипотеза: ").append(hypothesis.take(900)).append("\nКритерии: ").append(criteria.take(600)).append("\n")
             append("План: ").append(plan.take(700)).append("\nМетод: ").append(method.take(500)).append("\n")
-            append("Код эксперимента:\n").append(code.take(6000)).append("\n")
-            append("Входные данные эксперимента (JSON): ").append(inputJson.take(1000)).append("\n")
-            append("Фактический результат контейнера (JSON): ").append(resultJson.take(3200)).append("\n")
-            append("Детерминированный аудит доказательств: ").append(auditSummary.take(2500)).append("\n\n")
-            append("Мысленно проверь и кратко отрази в полях JSON (не выводи рассуждения текстом): ")
-            append("1) соответствие outcome, hypothesis и criterion реальным metrics/коду; 2) meaning и what the metric measures, units, числители/знаменатели/диапазоны, пересчёт чисел, abs(y-s) без единиц времени — не задержка; ")
-            append("2a) согласованность units и measurement_protocol (feature/label/split, latency_measured_on=tp, latency_imputed_on=fn, latency_measured_unit=ms, latency_metric_basis) с кодом и измерениями; ")
-            append("3) пропущенные FN и recall, отрицательные счётчики, суммы tp/fn/fp/tn; 4) знаменатель задержки: измеренные tp отдельно от вменённых fn, latency_measured_n=tp, latency_imputed_n=fn; ")
-            append("5) независимы ли метки/истина от признака/метода и как они реально порождаются в коде; 6) контрпримеры; 7) применимость, ограничения, компромисс между метриками. ")
+            append("Код эксперимента:\n").append(code.take(10000)).append("\n")
+            append("Входные данные эксперимента (JSON): ").append(inputJson.take(2000)).append("\n")
+            append("Фактический результат контейнера (JSON): ").append(resultJson.take(7000)).append("\n")
+            append("Детерминированный аудит доказательств: ").append(auditSummary.take(4000)).append("\n\n")
             append("Сверь исходные критерии проекта выше с evidence.criterion и кодом: если проверена только часть или критерий изменён, перечисли это в flaws, укажи, какие условия не проверены, и не называй провал конкретного варианта опровержением всей гипотезы. ")
-            append("Сопоставь фактический код и данные с исходным вопросом и гипотезой: реализованы ли в коде существенные условия, объекты и механизм вопроса или они заменены упрощённой имитацией, независимыми случайными метками/признаками, константами, заданными заранее числами. Если в коде метки/истина порождаются случайно независимо от признака/сигнала (общий RNG не создаёт зависимость метки и признака) или проверяемый механизм вопроса не реализован, детектор не использует смоделированный сигнал, то это не прямая проверка вопроса: ставь method_fit=partial или mismatch, meas_source=assigned/mixed/unclear, hypothesis_verdict=inconclusive, decision=needs_more_data, new_hypothesis пусто, вопрос остаётся открытым. Не ставь method_fit=direct и не закрывай вопрос, если метки не зависят от признака/сигнала или механизм вопроса отсутствует в коде. ") 
-            append("Оцени происхождение измерений: метрики/задержка вычислены из реально моделируемых событий или назначены константами/независимыми величинами. Не считай доказательством заявление в evidence, совпадение численных порогов или красивую формулу без проверки кода и данных. ")
-            append("Если фактический опыт не проверяет исходный вопрос или измерения недостоверны (method_fit=partial/mismatch или meas_source=assigned/mixed/unclear), то это ограниченная имитация: напиши в outcome_review/observation, что имитация не подтверждает и не опровергает исходную гипотезу, hypothesis_verdict=inconclusive, decision=needs_more_data, new_hypothesis пусто, вопрос остаётся открытым; в flaws перечисли ограничения, в next_step — что проверить или измерить дальше. ")
-            append("Если method_fit=direct и meas_source=measured, опыт действительно проверяет сформулированную гипотезу (в том числе синтетическую, если вопрос именно о синтетической модели): можно сделать ограниченный вывод confirm/close_falsified/revise_hypothesis, указав границы применимости. ")
-            append("В observation и latency_accounting явно назови знаменатель, единицы, измеренные tp, пропущенные fn и вменённые значения; при расхождении метаданных с расчётом не подтверждай; отметь синтетику/seed/уровни шума. ")
-            append("decision=confirm только если evidence полно/согласовано, units/measurement_protocol/criterion согласованы с кодом, method_fit=direct, meas_source=measured, нет пропусков при success, средняя задержка не включает вменённые значения, recall>0 и нет компромисса; иначе revise_hypothesis/close_falsified/needs_more_data. ")
-            append("Не обещай проверку на телефоне как выполненную. Не выбирай confirm при противоречиях.\n")
-            append("ВЕРНИ ТОЛЬКО ОДИН JSON-ОБЪЕКТ (одна строка, без Markdown и без текста до/после, <=1200 символов), заполнив шаблон: ")
-            append("{\"outcome_review\":\"<=20 слов\",\"observation\":\"<=35 слов: что показали метрики\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",")
+            append("Проверяй meaning/what the metric measures, units и measurement_protocol (latency_measured_on=tp, latency_imputed_on=fn, latency_measured_unit, latency_metric_basis), числитель/знаменатель, пропущенные FN и recall; вменённые значения задержки не входят в среднее по tp (latency_measured_n=tp, latency_imputed_n=fn), abs(...) без единиц времени — не измеренная задержка. ") 
+            append("Разбери именно код, а не пересказ: ")
+            append("(A) label_dependency — как порождаются метка/истина и признак/сигнал: если признак/сигнал зависит от метки (разные средние/параметры/добавки при разных y) => label_to_feature; если метка вычисляется из признака/порога => feature_to_label; если генерации независимы => independent; смешанно => mixed; не видно => unclear. Общий генератор случайных чисел сам по себе не доказывает ни зависимости, ни независимости — смотри, входят ли переменные в формулы друг друга. ")
+            append("(B) time_origin — откуда реально берутся значения времени/задержки: если моделируется время события/обнаружения и задержка вычисляется из него (например время шага/таймер минус начало события) => measured; если случайное число/распределение, взятое независимо или до применения порога => synthetic_random; если константа/литерал => synthetic_constant; если формула из признака/зазора/других значений без моделирования времени (например A + B*abs(s-th)) => synthetic_formula; если время не используется => missing; не видно => unclear. Не называй случайное, константное или формульное время измеренным. ")
+            append("(C) code_evidence — массив из 0–2 дословных коротких фрагментов кода (как в коде), подтверждающих label_dependency и time_origin; не пересказывай и не придумывай формулы. Если утверждение не подтверждается кодом — пусто и unclear. ")
+            append("(D) meas_source: measured только если time_origin=measured и метрики/задержка происходят из измеренных событий; synthetic_random/synthetic_constant/synthetic_formula => assigned; mixed — если часть измерена, часть назначена; unclear — если не установлено. ")
+            append("(E) method_fit: direct — код реализует существенные условия и механизм исходного вопроса (для вопроса о синтетической модели — моделирует её); partial — реализована только часть/упрощение; mismatch — механизм вопроса отсутствует или заменён другим. Замена механизма независимым шумом/метками, константами или отсутствие существенных объектов => partial/mismatch. ")
+            append("(F) verified_part — что доказано проверенными счётчиками/критерием независимо от оговорок (<=20 слов), например нарушение recall/FPR на счётчиках; если проверенных частей нет — пусто. Не выдумывай отсутствующие зависимости/формулы: если причина не установлена, оставляй её неопределённой. ")
+            append("(G) decision: confirm только если evidence полно/согласовано, criterion выполнен на проверенных метриках, method_fit=direct, meas_source=measured, time_origin=measured, label_dependency не independent/feature_to_label, нет пропусков при success и компромисса. close_falsified допустим, если проверенная часть (verified_part) опровергает критерий/гипотезу для проверенного варианта и метод в целом проверяет вопрос (direct или partial без подмены механизма); если опыт подменяет механизм исходного вопроса (mismatch, независимые метки, отсутствие существенных условий), не закрывай исходный вопрос: decision=needs_more_data, hypothesis_verdict=inconclusive, new_hypothesis пусто, а verified_part сохрани как отдельный ограниченный результат. needs_more_data — если данных/проверяемости не хватает; new_hypothesis пусто. Не называй независимые метки или имитацию подтверждением/опровержением исходного вопроса. ")
+            append("(H) flaws — до 3 коротких конкретных замечаний строго по коду/числам; не пиши формулу или зависимость, которых нет в коде. Укажи counterexamples/контрпримеры и tradeoffs/компромисс, если они есть, в соответствующих полях. Не считай доказательством заявление в evidence, совпадение численных порогов или красивую формулу без проверки кода и данных. ")
+            append("Верни ТОЛЬКО ОДИН JSON-ОБЪЕКТ одной строкой (<=1500 символов, без Markdown и текста вокруг): ")
+            append("{\"outcome_review\":\"<=18 слов\",\"observation\":\"<=30 слов: метрики и что реально следует\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",")
             append("\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"method_fit\":\"direct|partial|mismatch\",\"meas_source\":\"measured|assigned|mixed|unclear\",")
-            append("\"flaws\":[\"<=3 по 8 слов\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",")
+            append("\"time_origin\":\"measured|synthetic_random|synthetic_constant|synthetic_formula|missing|unclear\",\"label_dependency\":\"label_to_feature|feature_to_label|independent|mixed|unclear\",")
+            append("\"code_evidence\":[\"<=2 дословных фрагмента кода\"],\"verified_part\":\"<=20 слов или пусто\",\"flaws\":[\"<=3 по 8 слов\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",")
             append("\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2 по 8 слов\"],\"tradeoffs\":[\"<=2 по 6 слов\"]}. ")
-            append("Первый символ ответа — {, последний — }. Не пиши Markdown/списки/заголовки/текст вне JSON; если не хватает места — сокращай формулировки, но верни цельный JSON.")
+            append("Первый символ ответа — {, последний — }. Если не хватает места — сокращай формулировки, но верни цельный JSON.")
         }
         return PromptText(system, user)
     }
@@ -415,7 +418,7 @@ object AthenaAgent {
         var lastRespSha = ""
         var lastRaw = ""
         var lastReqText = ""
-        val repairSchema = "{\"outcome_review\":\"<=20 слов\",\"observation\":\"<=35 слов\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"method_fit\":\"direct|partial|mismatch\",\"meas_source\":\"measured|assigned|mixed|unclear\",\"flaws\":[\"<=3\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2\"],\"tradeoffs\":[\"<=2\"]}"
+        val repairSchema = "{\"outcome_review\":\"<=18 слов\",\"observation\":\"<=30 слов\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"method_fit\":\"direct|partial|mismatch\",\"meas_source\":\"measured|assigned|mixed|unclear\",\"time_origin\":\"measured|synthetic_random|synthetic_constant|synthetic_formula|missing|unclear\",\"label_dependency\":\"label_to_feature|feature_to_label|independent|mixed|unclear\",\"code_evidence\":[\"<=2\"],\"verified_part\":\"<=20 слов или пусто\",\"flaws\":[\"<=3\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2\"],\"tradeoffs\":[\"<=2\"]}"
         var userForCall = prompt.user
         var lastFailed = false
         for (round in 0 until 2) {
@@ -442,8 +445,12 @@ object AthenaAgent {
                 objStr(o, "independence"), objStrList(o, "counterexamples"), objStrList(o, "tradeoffs"), objStrList(o, "flaws"),
                 objStr(o, "method_fit").ifBlank { objStr(o, "methodFit") },
                 objStr(o, "meas_source").ifBlank { objStr(o, "measurement_source") }.ifBlank { objStr(o, "measSource") },
+                objStr(o, "time_origin").ifBlank { objStr(o, "timeOrigin") }.ifBlank { "unclear" },
+                objStr(o, "label_dependency").ifBlank { objStr(o, "labelDependency") }.ifBlank { "unclear" },
+                objStrList(o, "code_evidence").ifEmpty { objStrList(o, "codeEvidence") },
+                objStr(o, "verified_part").ifBlank { objStr(o, "verifiedPart") },
             )
-            val a = enforceAnalysisScope(parsed)
+            val a = enforceAnalysisScope(parsed, audit)
             if (a.observation.isNotBlank()) {
                 return AgentResult(true, a, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
             }
@@ -457,27 +464,72 @@ object AthenaAgent {
         return AgentResult(false, errorCode = if (lastFailed) "bad_model_json" else "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
     }
 
+    private fun normalizeTimeOrigin(raw: String): String = when (raw.trim().lowercase()) {
+        "measured", "measured_simulation", "simulated_measured", "измерено" -> "measured"
+        "synthetic_random", "random", "random_before_threshold" -> "synthetic_random"
+        "synthetic_constant", "constant", "assigned_constant" -> "synthetic_constant"
+        "synthetic_formula", "formula", "formula_from_feature" -> "synthetic_formula"
+        "missing", "absent", "нет" -> "missing"
+        else -> "unclear"
+    }
+
+    private fun normalizeLabelDependency(raw: String): String = when (raw.trim().lowercase()) {
+        "label_to_feature", "label->feature", "label→feature" -> "label_to_feature"
+        "feature_to_label", "feature->label", "feature→label" -> "feature_to_label"
+        "independent", "независимы" -> "independent"
+        "mixed", "mixed_dependency", "смешанно" -> "mixed"
+        else -> "unclear"
+    }
+
     /** Normalize the model's self-critique fields and refuse scientific closure when methodology/measurements do not test the question. */
-    fun enforceAnalysisScope(analysis: ExperimentAnalysis): ExperimentAnalysis {
-        val method = when (analysis.methodFit.trim().lowercase()) {
+    fun enforceAnalysisScope(analysis: ExperimentAnalysis, audit: ExperimentAudit? = null): ExperimentAnalysis {
+        var method = when (analysis.methodFit.trim().lowercase()) {
             "direct", "прямой" -> "direct"
             "partial", "частичный", "частично" -> "partial"
             "mismatch", "несоответствие", "не соответствует" -> "mismatch"
             else -> "unclear"
         }
-        val meas = when (analysis.measurementSource.trim().lowercase()) {
+        var meas = when (analysis.measurementSource.trim().lowercase()) {
             "measured", "измерено", "измерения" -> "measured"
             "assigned", "assigned_constants", "константы", "задано" -> "assigned"
             "mixed", "смешанно" -> "mixed"
             else -> "unclear"
         }
-        val scoped = analysis.copy(methodFit = method, measurementSource = meas)
-        if (method == "direct" && meas == "measured") return scoped
-        // A simplified/assigned simulation cannot close the original question or silently replace its hypothesis.
-        return scoped.copy(
-            decision = "needs_more_data",
-            hypothesisVerdict = "inconclusive",
-            newHypothesis = "",
+        val timeOrigin = normalizeTimeOrigin(analysis.timeOrigin)
+        val labelDep = normalizeLabelDependency(analysis.labelDependency)
+        if (timeOrigin in setOf("synthetic_random", "synthetic_constant", "synthetic_formula")) meas = "assigned"
+        else if (timeOrigin in setOf("missing", "unclear") && meas == "measured") meas = "unclear"
+        val badLabel = labelDep in setOf("independent", "feature_to_label")
+        if (badLabel && method == "direct") method = "partial"
+        val knownLabel = labelDep in setOf("label_to_feature", "mixed")
+        val fullyMeasured = method == "direct" && meas == "measured" && timeOrigin == "measured" && knownLabel
+        val verifiedPart = analysis.verifiedPart.trim()
+        val verifiedCountFailure = audit?.countVerifiedFailures?.isNotEmpty() == true
+        val boundedClosure = knownLabel && method in setOf("direct", "partial") && verifiedPart.isNotBlank() &&
+            (verifiedCountFailure || fullyMeasured)
+        var decision = analysis.decision.lowercase().takeIf { it in setOf("confirm", "revise_hypothesis", "needs_more_data", "close_falsified", "close_inconclusive") }
+            ?: "needs_more_data"
+        when (decision) {
+            "confirm", "revise_hypothesis", "close_inconclusive" -> if (!fullyMeasured) decision = "needs_more_data"
+            "close_falsified" -> if (!boundedClosure) decision = "needs_more_data"
+            "needs_more_data" -> {}
+        }
+        var verdict = analysis.hypothesisVerdict.trim().lowercase().takeIf { it in setOf("supported", "refuted", "inconclusive", "tradeoff") } ?: "inconclusive"
+        var newHyp = analysis.newHypothesis
+        if (decision == "needs_more_data") {
+            verdict = "inconclusive"
+            newHyp = ""
+        } else if (decision == "confirm") {
+            verdict = "supported"
+        } else if (decision == "close_falsified") {
+            if (verdict != "tradeoff") verdict = "refuted"
+        } else if (decision == "close_inconclusive") {
+            verdict = "inconclusive"
+        }
+        return analysis.copy(
+            methodFit = method, measurementSource = meas, decision = decision,
+            hypothesisVerdict = verdict, newHypothesis = newHyp,
+            timeOrigin = timeOrigin, labelDependency = labelDep, verifiedPart = verifiedPart,
         )
     }
 
