@@ -1,6 +1,7 @@
 package dev.afina.modules.curiosity
 
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -119,7 +120,7 @@ object ExperimentEvaluator {
         val metrics = extractMetrics(scriptResult)
         val metricTokens = extractMetricTokens(scriptResult)
         val effectiveMetrics = metrics.toMutableMap()
-        val evidence = scriptResult["evidence"] as? JsonObject
+        val evidence = (scriptResult["evidence"] as? JsonObject)?.let { normalizeEvidence(it) }
         val blockers = mutableListOf<String>()
         val notes = mutableListOf<String>()
         val missing = mutableListOf<String>()
@@ -760,6 +761,72 @@ object ExperimentEvaluator {
             if (hasCounts) out["default"] = evidence
         }
         return out
+    }
+
+    private fun normalizeEvidence(raw: JsonObject): JsonObject {
+        val mapping = listOf(
+            "hypothesis_check" to listOf("hypothesis_check", "hc"),
+            "metric_definitions" to listOf("metric_definitions", "md"),
+            "units" to listOf("units", "un"),
+            "measurement_protocol" to listOf("measurement_protocol", "mp"),
+            "variants" to listOf("variants", "v"),
+            "criterion" to listOf("criterion", "cr"),
+            "comparisons" to listOf("comparisons", "cp"),
+            "label_independence" to listOf("label_independence", "li"),
+            "counterexamples" to listOf("counterexamples", "ce"),
+            "applicability" to listOf("applicability", "ap"),
+            "tradeoffs" to listOf("tradeoffs", "tr"),
+        )
+        val out = linkedMapOf<String, JsonElement>()
+        val used = mutableSetOf<String>()
+        for ((canon, aliases) in mapping) {
+            val found = aliases.firstNotNullOfOrNull { raw[it] }
+            if (found != null) { out[canon] = found; used += aliases }
+        }
+        for ((k, v) in raw) if (k !in used) out[k] = v
+        (out["measurement_protocol"] as? JsonObject)?.let { out["measurement_protocol"] = normalizeProtocol(it) }
+        (out["criterion"] as? JsonObject)?.let { out["criterion"] = normalizeCriterion(it) }
+        return JsonObject(out)
+    }
+
+    private fun normalizeProtocol(raw: JsonObject): JsonObject {
+        val mapping = listOf(
+            "feature" to listOf("feature", "f"),
+            "label" to listOf("label", "l"),
+            "split" to listOf("split", "s"),
+            "latency_measured_on" to listOf("latency_measured_on", "mo"),
+            "latency_imputed_on" to listOf("latency_imputed_on", "io"),
+            "latency_measured_unit" to listOf("latency_measured_unit", "mu"),
+            "latency_metric_basis" to listOf("latency_metric_basis", "b"),
+        )
+        val out = linkedMapOf<String, JsonElement>()
+        val used = mutableSetOf<String>()
+        for ((canon, aliases) in mapping) {
+            val found = aliases.firstNotNullOfOrNull { raw[it] }
+            if (found != null) { out[canon] = found; used += aliases }
+        }
+        for ((k, v) in raw) if (k !in used) out[k] = v
+        return JsonObject(out)
+    }
+
+    private fun normalizeCriterion(raw: JsonObject): JsonObject {
+        val out = linkedMapOf<String, JsonElement>()
+        val conditionEl = raw["all_of"] ?: raw["all"]
+        if (conditionEl is JsonArray) {
+            out["all_of"] = JsonArray(conditionEl.map { el ->
+                val c = el as? JsonObject ?: return@map el
+                val co = linkedMapOf<String, JsonElement>()
+                (c["metric"] ?: c["m"])?.let { co["metric"] = it }
+                (c["op"] ?: c["o"])?.let { co["op"] = it }
+                (c["other_metric"] ?: c["om"])?.let { co["other_metric"] = it }
+                (c["value"] ?: c["v"])?.let { co["value"] = it }
+                JsonObject(co)
+            })
+        }
+        (raw["success_outcome"] ?: raw["so"])?.let { out["success_outcome"] = it }
+        (raw["failure_outcome"] ?: raw["fo"])?.let { out["failure_outcome"] = it }
+        for ((k, v) in raw) if (k !in setOf("all_of", "all", "success_outcome", "so", "failure_outcome", "fo")) out[k] = v
+        return JsonObject(out)
     }
 
     private fun extractMetricTokens(scriptResult: JsonObject): Map<String, String> {
