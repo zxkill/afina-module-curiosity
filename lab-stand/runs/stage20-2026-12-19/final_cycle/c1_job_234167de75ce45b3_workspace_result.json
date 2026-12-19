@@ -1,0 +1,86 @@
+{
+  "evidence": {
+    "applicability": "synthetic only",
+    "counterexamples": [
+      "edge"
+    ],
+    "criterion": {
+      "all_of": [
+        {
+          "factor": 0.85,
+          "metric": "fpr_c",
+          "op": "<=",
+          "other_metric": "fpr_b"
+        },
+        {
+          "metric": "lat_c",
+          "offset": 20,
+          "op": "<=",
+          "other_metric": "lat_b"
+        },
+        {
+          "metric": "rec_c",
+          "op": ">=",
+          "value": 0.9
+        }
+      ],
+      "failure_outcome": "falsified",
+      "success_outcome": "success"
+    },
+    "hypothesis_check": "fpr_c<=0.85*fpr_b, lat diff<=20ms, rec_c>=0.9",
+    "label_independence": false,
+    "measurement_protocol": {
+      "feature": "abs signal threshold",
+      "label": "talker burst label",
+      "latency_imputed_on": "fn",
+      "latency_measured_on": "tp",
+      "latency_measured_unit": "ms",
+      "latency_metric_basis": "detected_only",
+      "split": "single shared stream"
+    },
+    "metric_definitions": {
+      "fpr_b": "fp/neg fraction",
+      "fpr_c": "fp/neg fraction",
+      "lat_b": "mean tp time ms",
+      "lat_c": "mean tp time ms",
+      "rec_c": "tp/pos fraction"
+    },
+    "tradeoffs": [],
+    "units": {
+      "fpr": "fraction",
+      "lat": "ms",
+      "rec": "fraction"
+    },
+    "variants": {
+      "b": {
+        "fn": 116,
+        "fp": 80,
+        "li": 116,
+        "lm": 84,
+        "neg": 200,
+        "pos": 200,
+        "tn": 120,
+        "tp": 84
+      },
+      "c": {
+        "fn": 116,
+        "fp": 80,
+        "li": 116,
+        "lm": 84,
+        "neg": 200,
+        "pos": 200,
+        "tn": 120,
+        "tp": 84
+      }
+    }
+  },
+  "metrics": {
+    "fpr_b": 0.4,
+    "fpr_c": 0.4,
+    "lat_b": 0.0,
+    "lat_c": 0.0,
+    "rec_c": 0.42
+  },
+  "observation": "threshold checked on shared stream",
+  "outcome": "falsified"
+}

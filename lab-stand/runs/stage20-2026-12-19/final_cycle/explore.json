@@ -1,0 +1,39 @@
+{
+  "response": {
+    "ok": true,
+    "text": "Тема «Порог детектора конца реплики при двойном говорящем и медленном дрейфе частоты дискретизации» (вопрос сформирован Афиной): свободный выбор Афины (собственный выбор Афины (сформирован ею с помощью модели opencode-go/deepseek-v4.1-flash)); это её собственный интерес, не приписанный владельцу. Оригинал с датой: https://doi.org/10.48550/arxiv.2603.17187 (2026-03-17). Подтверждённых пересказов: 0, связь не подтверждена у 1; цитирований: 2; противоречие: не подтверждено. Если данных мало, это отмечено как неопределённость, а не как подтверждение.",
+    "data": {
+      "topicId": "top_2fba7ee24c844e2b",
+      "title": "Порог детектора конца реплики при двойном говорящем и медленном дрейфе частоты дискретизации",
+      "originExplanation": "свободный выбор Афины (собственный выбор Афины (сформирован ею с помощью модели opencode-go/deepseek-v4.1-flash)); это её собственный интерес, не приписанный владельцу",
+      "generated": true,
+      "projectId": "prj_629c9b3337b040da",
+      "attemptId": "att_b5961168b36e41d3",
+      "queryUsed": "double-talk endpoint detection sample rate drift asynchronous channels",
+      "wikiQuery": "Порог детектора конца реплики при двойном говорящем и медленном дрейфе частоты дискретизации",
+      "contraQuery": "double-talk endpoint detection sample rate drift asynchronous channels critique OR rebuttal OR \"failure to replicate\" OR contradiction",
+      "originalId": "src_72f64da752ff4285",
+      "originalUrl": "https://doi.org/10.48550/arxiv.2603.17187",
+      "originalDate": 1773705600000,
+      "retellingVerified": 0,
+      "retellingUnclear": 1,
+      "citingCount": 2,
+      "contradictionStatus": "not_established",
+      "contradictionId": "",
+      "relationAgent": "opencode-go/deepseek-v4.1-flash",
+      "sourceIds": [
+        "src_72f64da752ff4285",
+        "src_df4195cd5ed74d2a",
+        "src_593e85ece0a04551",
+        "src_a13cb9534ea84326",
+        "src_305d50b01c4c42e7",
+        "src_8658af1d53df419e"
+      ],
+      "diaryEventId": "evt_ec801472e6504668",
+      "initiativeId": "ini_de7a5edfe91b418c",
+      "shared": true,
+      "warning": "подтверждённых пересказов: 0 (связь не подтверждена у 1); содержательное противоречие не подтверждено (связь отмечена как неопределённая)"
+    },
+    "needsConfirmation": false
+  }
+}

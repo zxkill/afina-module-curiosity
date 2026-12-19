@@ -39,6 +39,7 @@ data class ExperimentAudit(
     val publishable: Boolean get() = evidencePresent && dataBlockers.isEmpty()
     val recommendedDecision: String
         get() = when {
+            criterionPassed == null && blockers.any { isEvaluabilityBlocker(it) } -> "needs_more_data"
             blockers.any { it.startsWith("zero_recall") || it == "missed_events_with_success" } -> "close_falsified"
             tradeoffDetected || criterionPassed == false -> "revise_hypothesis"
             blockers.isNotEmpty() -> "needs_more_data"
@@ -63,6 +64,7 @@ data class ExperimentAudit(
     }
 
     fun toJson(): String = buildJsonObject {
+        put("audit_schema", AUDIT_SCHEMA_VERSION)
         put("evidence_present", evidencePresent)
         put("can_confirm", canConfirm)
         put("publishable", publishable)
@@ -88,6 +90,11 @@ data class ExperimentAudit(
     }.toString()
 
     private fun rounded(v: Double): String = if (v == v.toLong().toDouble()) v.toLong().toString() else "%.4f".format(v)
+
+    companion object {
+        /** Versioned audit JSON schema; gates publication of legacy/unverified stored audits. */
+        const val AUDIT_SCHEMA_VERSION = 2
+    }
 }
 
 private fun isDataBlocker(blocker: String): Boolean {
@@ -103,6 +110,22 @@ private fun isDataBlocker(blocker: String): Boolean {
     if (allowedNegative) return false
     return true
 }
+
+private fun isEvaluabilityBlocker(blocker: String): Boolean =
+    blocker.startsWith("criterion_metric_unverifiable:") ||
+        blocker.startsWith("criterion_metric_missing:") ||
+        blocker.startsWith("criterion_incomplete") ||
+        blocker.startsWith("criterion_condition_") ||
+        blocker == "criterion_missing" ||
+        blocker.startsWith("metric_definition_missing:") ||
+        blocker.startsWith("metric_not_computable:") ||
+        blocker.startsWith("metric_variant_") ||
+        blocker.startsWith("derived_") ||
+        blocker.startsWith("metric_provenance_") ||
+        blocker.startsWith("metric_unit_") ||
+        blocker.startsWith("unit_missing:") ||
+        blocker.startsWith("unit_invalid:") ||
+        blocker == "units_missing"
 
 object ExperimentEvaluator {
     private val latencyThresholdMetric = Regex("^latency_ms_([0-9]+(?:\\.[0-9]+)?)$", RegexOption.IGNORE_CASE)
@@ -130,6 +153,7 @@ object ExperimentEvaluator {
         val metricChecks = linkedMapOf<String, String>()
         val latencyChecks = linkedMapOf<String, String>()
         val variantRates = linkedMapOf<String, MutableMap<String, Double>>()
+        val invalidVariants = mutableSetOf<String>()
         val unverifiableMetrics = mutableSetOf<String>()
         val tradeoffLines = mutableListOf<String>()
         val criterionFailures = mutableListOf<String>()
@@ -176,7 +200,12 @@ object ExperimentEvaluator {
                     missing += "units"
                 }
             }
-            validateTopLevelMetrics(metrics, parsedUnits, unitsObj != null && parsedUnits.isNotEmpty(), blockers, notes, missing)
+            val earlyDefs = evidence["metric_definitions"] as? JsonObject
+            val derivedLike = metrics.keys.filter { key ->
+                val text = (earlyDefs?.get(key) as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+                text.isNotBlank() && parseExpression(text) is ExprParseResult.Ok
+            }.toSet()
+            validateTopLevelMetrics(metrics, parsedUnits, unitsObj != null && parsedUnits.isNotEmpty(), blockers, notes, missing, derivedLike)
 
             // ---- measurement protocol
             val proto = evidence["measurement_protocol"] as? JsonObject
@@ -239,6 +268,7 @@ object ExperimentEvaluator {
                 if (!allCounts) {
                     blockers += "evidence_counts_incomplete"
                     missing += "confusion_matrix:$name"
+                    invalidVariants += name
                 } else {
                     val negativeNames = listOf("tp" to tp, "fn" to fn, "fp" to fp, "tn" to tn, "positives" to positives, "negatives" to negatives)
                         .filter { it.second != null && it.second!! < 0 }.map { it.first }
@@ -280,6 +310,13 @@ object ExperimentEvaluator {
                     if (declMissed != null && declMissed != fnv) {
                         blockers += "inconsistent_missed_events:$name"
                         notes += "Вариант $name: missed=$declMissed не совпадает с fn=$fnv."
+                    }
+                    if (negativeNames.isNotEmpty() || tpv + fnv != posv || tpv > posv || fnv > posv ||
+                        fpv + tnv != negv || fpv > negv || tnv > negv ||
+                        (total != null && posv + negv != total) || posv + negv <= 0 ||
+                        (posv >= 0 && posv == 0) || (negv >= 0 && negv == 0) ||
+                        (declMissed != null && declMissed != fnv)) {
+                        invalidVariants += name
                     }
                     if (fnv >= 0) missed[name] = fnv.toDouble()
                     val rates = linkedMapOf<String, Double>()
@@ -368,8 +405,19 @@ object ExperimentEvaluator {
                 }
             }
 
-            // ---- link every computable top-level rate to its variant, raw counts and calculation
+            // ---- link every top-level rate / derived quantity / primary measurement to verified provenance
             val variantNames = variants.keys.toList()
+            val definitions = evidence["metric_definitions"] as? JsonObject
+            val criterionMetricRefs = mutableSetOf<String>()
+            ((evidence["criterion"] as? JsonObject)?.get("all_of") as? JsonArray)?.forEach { el ->
+                val c = el as? JsonObject ?: return@forEach
+                str(c, "metric").takeIf { it.isNotBlank() }?.let { criterionMetricRefs += it }
+                str(c, "other_metric").takeIf { it.isNotBlank() }?.let { criterionMetricRefs += it }
+            }
+            val directValues = mutableMapOf<String, Double>()
+            val directBad = mutableSetOf<String>()
+            val directProcessed = mutableSetOf<String>()
+            val metricDims = mutableMapOf<String, Dim>()
             for ((metricName, declared) in metrics) {
                 val kind = measureKind(metricName) ?: continue
                 val link = resolveMetricVariant(metricName, variantNames)
@@ -377,18 +425,11 @@ object ExperimentEvaluator {
                     blockers += "metric_variant_ambiguous:$metricName"
                     metricChecks[metricName] = "ambiguous_variant"
                     unverifiableMetrics += metricName
+                    directProcessed += metricName
                     continue
                 }
-                if (link.variant == null) {
-                    if (isAggregateMetricName(metricName)) {
-                        metricChecks[metricName] = "aggregate_custom_declared"
-                        continue
-                    }
-                    blockers += "metric_variant_missing:$metricName"
-                    metricChecks[metricName] = "variant_missing"
-                    unverifiableMetrics += metricName
-                    continue
-                }
+                if (link.variant == null) continue // derived expression or explicit missing-variant blocker handled below
+                directProcessed += metricName
                 val computed = variantRates[link.variant]?.get(kind)
                 if (computed == null) {
                     blockers += "metric_not_computable:$metricName"
@@ -404,6 +445,113 @@ object ExperimentEvaluator {
                     metricChecks[metricName] = "variant=${link.variant};verified=$computed"
                 }
                 effectiveMetrics[metricName] = computed
+                directValues[metricName] = computed
+                metricDims[metricName] = Dim.FRACTION
+                if (link.variant in invalidVariants) directBad += metricName
+            }
+
+            val primaryValues = mutableMapOf<String, Qty>()
+            val derivedResolver = DerivedResolver(
+                metrics, definitions, parsedUnits, directValues, directBad, primaryValues,
+            )
+            // Pre-resolve primary measurements (protocol-validated latency/count values, not arithmetic formulas)
+            // so derived expressions can reference them regardless of JSON field order.
+            for ((metricName, declared) in metrics) {
+                if (metricName in directProcessed || measureKind(metricName) != null) continue
+                val defText = derivedResolver.exactDefinition(metricName)
+                val parsed = defText?.let { derivedResolver.parseExpressionCached(metricName, it) }
+                if (parsed !is ExprParseResult.Ok) {
+                    val pd = classifyPrimaryMetric(metricName, parsedUnits)
+                    if (pd != null && declared.isFinite()) {
+                        primaryValues[metricName] = Qty(declared, pd)
+                        metricDims[metricName] = pd
+                    }
+                }
+            }
+            val derivedApplied = mutableSetOf<String>()
+            val allCandidateNames = (metrics.keys + criterionMetricRefs).distinct()
+            for (metricName in allCandidateNames) {
+                if (metricName in directProcessed || metricName in derivedApplied) continue
+                val declared = metrics[metricName]
+                val kind = measureKind(metricName)
+                val exactDef = derivedResolver.exactDefinition(metricName)
+                val parsedDef = exactDef?.let { derivedResolver.parseExpressionCached(metricName, it) }
+                val hasParsedExpression = parsedDef is ExprParseResult.Ok
+                val primaryDim = if (kind == null) classifyPrimaryMetric(metricName, parsedUnits) else null
+                if (hasParsedExpression || (exactDef != null && primaryDim == null && (kind != null || looksLikeExpression(exactDef)))) {
+                    // A metric with an explicit arithmetic definition is verified only by evaluating it
+                    // with the closed arithmetic contract; free-form text is never executed.
+                    derivedApplied += metricName
+                    if (parsedDef is ExprParseResult.Fail) {
+                        blockers += "derived_expression_invalid:$metricName:${parsedDef.detail}"
+                        metricChecks[metricName] = "derived_invalid_expression"
+                        unverifiableMetrics += metricName
+                        continue
+                    }
+                    val outcome = derivedResolver.resolve(metricName)
+                    when (outcome) {
+                        is QuantityOutcome.Fail -> {
+                            addDerivedBlocker(blockers, metricName, outcome)
+                            metricChecks[metricName] = "derived_unverifiable:${outcome.reason}"
+                            unverifiableMetrics += metricName
+                            notes += "Производная метрика $metricName не проверена: ${outcome.reason}${if (outcome.detail.isNotBlank()) " (${outcome.detail})" else ""}."
+                        }
+                        is QuantityOutcome.Ok -> {
+                            val qty = outcome.qty
+                            val unitRaw = parsedUnits[metricName] ?: resolveUnit(metricName, parsedUnits)
+                            val unit = unitRaw?.trim().orEmpty()
+                            if (unit.isBlank()) {
+                                blockers += "derived_unit_unverifiable:$metricName"
+                                metricChecks[metricName] = "derived_unverifiable:unit_missing"
+                                unverifiableMetrics += metricName
+                            } else if (!dimMatchesUnit(qty.dim, unit)) {
+                                blockers += "derived_unit_mismatch:$metricName:declared=$unit,computed=${qty.dim}"
+                                metricChecks[metricName] = "derived_unit_mismatch"
+                                unverifiableMetrics += metricName
+                            } else if (declared != null) {
+                                val match = roundedMatch(declared, metricTokens[metricName], qty.value)
+                                if (!match) {
+                                    blockers += "derived_inconsistent_with_declared:$metricName:declared=$declared,computed=${qty.value}"
+                                    notes += "Производная метрика $metricName заявлена $declared, но по формуле от проверенных данных равна ${qty.value}."
+                                    metricChecks[metricName] = "derived;inconsistent:declared=$declared,computed=${qty.value}"
+                                } else {
+                                    metricChecks[metricName] = "derived;verified=${qty.value}"
+                                }
+                                effectiveMetrics[metricName] = qty.value
+                                metricDims[metricName] = qty.dim
+                            } else {
+                                // Derived quantity referenced by the criterion but not separately declared:
+                                // still verified from its formula and verified dependencies.
+                                metricChecks[metricName] = "derived;verified=${qty.value}"
+                                effectiveMetrics[metricName] = qty.value
+                                metricDims[metricName] = qty.dim
+                            }
+                        }
+                    }
+                    continue
+                }
+                if (kind != null) {
+                    // Unlinked rate-like metric without a supported arithmetic definition.
+                    unverifiableMetrics += metricName
+                    if (isAggregateMetricName(metricName)) {
+                        blockers += if (exactDef != null) "derived_expression_invalid:$metricName" else "derived_definition_missing:$metricName"
+                        metricChecks[metricName] = if (exactDef != null) "derived_invalid_expression" else "derived_definition_missing"
+                    } else {
+                        blockers += "metric_variant_missing:$metricName"
+                        metricChecks[metricName] = "variant_missing"
+                    }
+                    continue
+                }
+                if (primaryDim != null && declared != null && declared.isFinite()) {
+                    primaryValues[metricName] = Qty(declared, primaryDim)
+                    metricDims[metricName] = primaryDim
+                    continue
+                }
+                if (metricName in metrics.keys && metricName in criterionMetricRefs) {
+                    blockers += "metric_provenance_unverified:$metricName"
+                    metricChecks[metricName] = "unverified_primary"
+                    unverifiableMetrics += metricName
+                }
             }
 
             // ---- evidence completeness (do not allow confirm on bare numbers).
@@ -504,6 +652,13 @@ object ExperimentEvaluator {
                         }
                         if (baseRight == null || !baseRight.isFinite()) {
                             blockers += "criterion_metric_missing:${rightName.ifBlank { "value" }}"
+                            evaluable = false
+                            continue
+                        }
+                        val leftDim = metricDims[leftName]
+                        val rightDim = if (rightName.isNotBlank()) metricDims[rightName] else null
+                        if (leftDim != null && rightDim != null && !dimsCompatible(leftDim, rightDim)) {
+                            blockers += "criterion_unit_mismatch:$leftName:$op:$rightName:$leftDim!=${rightDim}"
                             evaluable = false
                             continue
                         }
@@ -626,6 +781,7 @@ object ExperimentEvaluator {
     private fun validateTopLevelMetrics(
         metrics: Map<String, Double>, units: Map<String, String>, hasUnits: Boolean,
         blockers: MutableList<String>, notes: MutableList<String>, missing: MutableList<String>,
+        derivedLike: Set<String> = emptySet(),
     ) {
         for ((key, value) in metrics) {
             if (!value.isFinite()) {
@@ -646,6 +802,7 @@ object ExperimentEvaluator {
                 notes += "Метрика $key имеет единицу «$rawUnit», несовместимую с ожидаемым типом $expectedKind."
                 continue
             }
+            if (key in derivedLike) continue // derived ratios may legitimately lie outside 0..1
             val effectiveKind = expectedKind ?: unitKind(unit)
             when (effectiveKind) {
                 "fraction" -> if (value < 0.0 || value > 1.0) blockers += "metric_out_of_range:$key"
@@ -944,6 +1101,9 @@ object ExperimentEvaluator {
         return tokenize(metric).any { it in aggregate }
     }
 
+    private fun looksLikeExpression(text: String): Boolean =
+        Regex("[+*/()]|[0-9]|\\s-\\s|^-").containsMatchIn(text)
+
     private fun roundedMatch(declared: Double, token: String?, computed: Double): Boolean {
         if (!declared.isFinite() || !computed.isFinite()) return false
         val diff = kotlin.math.abs(declared - computed)
@@ -973,6 +1133,356 @@ object ExperimentEvaluator {
             if (mKind != null && kKind == mKind) return true
         }
         return false
+    }
+
+    private enum class Dim { FRACTION, COUNT, MS, SEC, SCALAR, UNKNOWN }
+
+    private data class Qty(val value: Double, val dim: Dim)
+
+    private sealed class QuantityOutcome {
+        data class Ok(val qty: Qty) : QuantityOutcome()
+        data class Fail(val reason: String, val detail: String = "") : QuantityOutcome()
+    }
+
+    private sealed class DimExpr {
+        data class Num(val value: Double) : DimExpr()
+        data class Var(val name: String) : DimExpr()
+        data class Unary(val op: Char, val operand: DimExpr) : DimExpr()
+        data class Binary(val op: Char, val left: DimExpr, val right: DimExpr) : DimExpr()
+        data class Call(val name: String, val args: List<DimExpr>) : DimExpr()
+    }
+
+    private sealed class ExprParseResult {
+        data class Ok(val expr: DimExpr) : ExprParseResult()
+        data class Fail(val detail: String) : ExprParseResult()
+    }
+
+    private fun parseExpression(raw: String): ExprParseResult {
+        if (raw.length > 2000) return ExprParseResult.Fail("expression_too_long")
+        return try {
+            ExprParseResult.Ok(ExpressionParser(raw).parse())
+        } catch (e: IllegalArgumentException) {
+            ExprParseResult.Fail(e.message ?: "syntax_error")
+        }
+    }
+
+    private class ExpressionParser(private val src: String) {
+        private var pos = 0
+        private var depth = 0
+
+        fun parse(): DimExpr {
+            skip()
+            if (pos >= src.length) throw IllegalArgumentException("empty_expression")
+            val expr = parseAdd()
+            skip()
+            if (pos != src.length) throw IllegalArgumentException("unexpected:'${src.substring(pos).take(12)}'")
+            return expr
+        }
+
+        private fun skip() { while (pos < src.length && src[pos].isWhitespace()) pos++ }
+
+        private fun parseAdd(): DimExpr {
+            var left = parseMul()
+            while (true) {
+                skip()
+                val op = src.getOrNull(pos) ?: break
+                if (op != '+' && op != '-') break
+                pos++
+                left = DimExpr.Binary(op, left, parseMul())
+            }
+            return left
+        }
+
+        private fun parseMul(): DimExpr {
+            var left = parseUnary()
+            while (true) {
+                skip()
+                val op = src.getOrNull(pos) ?: break
+                if (op != '*' && op != '/') break
+                pos++
+                left = DimExpr.Binary(op, left, parseUnary())
+            }
+            return left
+        }
+
+        private fun parseUnary(): DimExpr {
+            skip()
+            val op = src.getOrNull(pos)
+            if (op == '+' || op == '-') {
+                pos++
+                depth++
+                if (depth > 64) throw IllegalArgumentException("too_deep")
+                val operand = parseUnary()
+                depth--
+                return DimExpr.Unary(op, operand)
+            }
+            return parsePrimary()
+        }
+
+        private fun parsePrimary(): DimExpr {
+            skip()
+            val c = src.getOrNull(pos) ?: throw IllegalArgumentException("unexpected_end")
+            if (c == '(') {
+                pos++
+                depth++
+                if (depth > 64) throw IllegalArgumentException("too_deep")
+                val inner = parseAdd()
+                depth--
+                skip()
+                if (src.getOrNull(pos) != ')') throw IllegalArgumentException("missing_rparen")
+                pos++
+                return inner
+            }
+            if (c.isDigit() || (c == '.' && src.getOrNull(pos + 1)?.isDigit() == true)) {
+                val start = pos
+                while (pos < src.length && (src[pos].isDigit() || src[pos] == '.')) pos++
+                val text = src.substring(start, pos)
+                if (text.count { it == '.' } > 1) throw IllegalArgumentException("bad_number:$text")
+                val value = text.toDoubleOrNull() ?: throw IllegalArgumentException("bad_number:$text")
+                if (!value.isFinite()) throw IllegalArgumentException("non_finite_number")
+                return DimExpr.Num(value)
+            }
+            if (c.isLetter() || c == '_') {
+                val start = pos
+                while (pos < src.length && (src[pos].isLetterOrDigit() || src[pos] == '_' || src[pos] == '.')) pos++
+                val id = src.substring(start, pos)
+                skip()
+                if (src.getOrNull(pos) == '(') {
+                    pos++
+                    val args = mutableListOf<DimExpr>()
+                    skip()
+                    if (src.getOrNull(pos) == ')') {
+                        pos++
+                        return DimExpr.Call(id, args)
+                    }
+                    while (true) {
+                        args += parseAdd()
+                        skip()
+                        val next = src.getOrNull(pos) ?: throw IllegalArgumentException("missing_rparen_call")
+                        if (next == ',') { pos++; continue }
+                        if (next == ')') { pos++; break }
+                        throw IllegalArgumentException("unexpected_call_char:$next")
+                    }
+                    return DimExpr.Call(id, args)
+                }
+                return DimExpr.Var(id)
+            }
+            throw IllegalArgumentException("unexpected:'${c}'")
+        }
+    }
+
+    private class DerivedResolver(
+        private val metrics: Map<String, Double>,
+        private val definitions: JsonObject?,
+        private val parsedUnits: Map<String, String>,
+        private val directValues: Map<String, Double>,
+        private val directBad: Set<String>,
+        private val primaryValues: MutableMap<String, Qty>,
+    ) {
+        private val parsedCache = mutableMapOf<String, ExprParseResult>()
+        private val resolvedCache = mutableMapOf<String, QuantityOutcome>()
+        private val visiting = mutableSetOf<String>()
+
+        fun exactDefinition(name: String): String? =
+            (definitions?.get(name) as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotBlank() }
+
+        fun parseExpressionCached(name: String, text: String): ExprParseResult =
+            parsedCache.getOrPut(name) { parseExpression(text) }
+
+        fun resolve(name: String): QuantityOutcome {
+            if (name in directBad) return QuantityOutcome.Fail("dependency_unverifiable", name)
+            directValues[name]?.let { return QuantityOutcome.Ok(Qty(it, Dim.FRACTION)) }
+            primaryValues[name]?.let { return QuantityOutcome.Ok(it) }
+            resolvedCache[name]?.let { return it }
+            if (name in visiting) return QuantityOutcome.Fail("cycle", name)
+            val def = exactDefinition(name)
+            if (def == null) {
+                return QuantityOutcome.Fail(if (metrics.containsKey(name)) "dependency_unverifiable" else "missing_dependency", name)
+            }
+            val parsed = parseExpressionCached(name, def)
+            if (parsed is ExprParseResult.Fail) return QuantityOutcome.Fail("invalid_expression", parsed.detail)
+            if (!expressionHasVar((parsed as ExprParseResult.Ok).expr)) {
+                return QuantityOutcome.Fail("constant_expression", name)
+            }
+            visiting += name
+            val out = evalExpr((parsed as ExprParseResult.Ok).expr)
+            visiting -= name
+            if (out is QuantityOutcome.Ok) resolvedCache[name] = out
+            return out
+        }
+
+        private fun expressionHasVar(expr: DimExpr): Boolean = when (expr) {
+            is DimExpr.Num -> false
+            is DimExpr.Var -> true
+            is DimExpr.Unary -> expressionHasVar(expr.operand)
+            is DimExpr.Binary -> expressionHasVar(expr.left) || expressionHasVar(expr.right)
+            is DimExpr.Call -> expr.args.any { expressionHasVar(it) }
+        }
+
+        private fun evalExpr(expr: DimExpr): QuantityOutcome {
+            return when (expr) {
+                is DimExpr.Num -> QuantityOutcome.Ok(Qty(expr.value, Dim.SCALAR))
+                is DimExpr.Var -> {
+                    val r = resolve(expr.name)
+                    when {
+                        r is QuantityOutcome.Ok -> r
+                        r is QuantityOutcome.Fail && r.reason == "cycle" -> r
+                        r is QuantityOutcome.Fail -> QuantityOutcome.Fail("dependency_unverifiable", "${expr.name}:${r.reason}")
+                        else -> r
+                    }
+                }
+                is DimExpr.Unary -> {
+                    val r = evalExpr(expr.operand)
+                    if (r is QuantityOutcome.Fail) r
+                    else {
+                        val q = (r as QuantityOutcome.Ok).qty
+                        val v = if (expr.op == '-') -q.value else q.value
+                        if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "unary") else QuantityOutcome.Ok(Qty(v, q.dim))
+                    }
+                }
+                is DimExpr.Binary -> {
+                    val l = evalExpr(expr.left)
+                    if (l is QuantityOutcome.Fail) return l
+                    val r = evalExpr(expr.right)
+                    if (r is QuantityOutcome.Fail) return r
+                    val a = (l as QuantityOutcome.Ok).qty
+                    val b = (r as QuantityOutcome.Ok).qty
+                    when (expr.op) {
+                        '+', '-' -> {
+                            val dim = addDims(a.dim, b.dim)
+                                ?: return QuantityOutcome.Fail("unit_mismatch", "${a.dim}${expr.op}${b.dim}")
+                            val v = if (expr.op == '+') a.value + b.value else a.value - b.value
+                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim))
+                        }
+                        '*' -> {
+                            val dim = mulDims(a.dim, b.dim)
+                                ?: return QuantityOutcome.Fail("unit_mismatch", "${a.dim}*${b.dim}")
+                            val v = a.value * b.value
+                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim))
+                        }
+                        '/' -> {
+                            if (b.value == 0.0 || !b.value.isFinite()) return QuantityOutcome.Fail("division_by_zero", "denominator=0")
+                            val dim = divDims(a.dim, b.dim)
+                                ?: return QuantityOutcome.Fail("unit_mismatch", "${a.dim}/${b.dim}")
+                            val v = a.value / b.value
+                            if (!v.isFinite()) QuantityOutcome.Fail("non_finite", "binary") else QuantityOutcome.Ok(Qty(v, dim))
+                        }
+                        else -> QuantityOutcome.Fail("unknown_operation", expr.op.toString())
+                    }
+                }
+                is DimExpr.Call -> evalCall(expr)
+            }
+        }
+
+        private fun evalCall(call: DimExpr.Call): QuantityOutcome {
+            val fn = call.name.lowercase()
+            if (fn !in setOf("abs", "min", "max", "mean", "avg", "sum")) {
+                return QuantityOutcome.Fail("unknown_operation", call.name)
+            }
+            if (call.args.isEmpty()) return QuantityOutcome.Fail("invalid_operation", "${call.name}()")
+            val values = mutableListOf<Qty>()
+            for (arg in call.args) {
+                val r = evalExpr(arg)
+                if (r is QuantityOutcome.Fail) return r
+                values += (r as QuantityOutcome.Ok).qty
+            }
+            if (fn == "abs" && values.size != 1) return QuantityOutcome.Fail("invalid_operation", "abs_arity")
+            var dim = values.first().dim
+            for (i in 1 until values.size) {
+                dim = mergeDims(dim, values[i].dim) ?: return QuantityOutcome.Fail("unit_mismatch", "${call.name}:$dim!=${values[i].dim}")
+            }
+            val v = when (fn) {
+                "abs" -> kotlin.math.abs(values.first().value)
+                "min" -> values.minOf { it.value }
+                "max" -> values.maxOf { it.value }
+                "sum" -> values.sumOf { it.value }
+                else -> values.sumOf { it.value } / values.size
+            }
+            return if (!v.isFinite()) QuantityOutcome.Fail("non_finite", call.name) else QuantityOutcome.Ok(Qty(v, dim))
+        }
+    }
+
+    private fun addDims(a: Dim, b: Dim): Dim? = when {
+        a == Dim.UNKNOWN || b == Dim.UNKNOWN -> null
+        a == Dim.SCALAR && b == Dim.SCALAR -> Dim.SCALAR
+        a == Dim.SCALAR && b == Dim.FRACTION -> Dim.FRACTION
+        b == Dim.SCALAR && a == Dim.FRACTION -> Dim.FRACTION
+        a == b -> a
+        else -> null
+    }
+
+    private fun mulDims(a: Dim, b: Dim): Dim? = when {
+        a == Dim.UNKNOWN || b == Dim.UNKNOWN -> null
+        a == Dim.SCALAR && b == Dim.SCALAR -> Dim.SCALAR
+        a == Dim.SCALAR -> b
+        b == Dim.SCALAR -> a
+        a == Dim.FRACTION -> b
+        b == Dim.FRACTION -> a
+        else -> null
+    }
+
+    private fun divDims(a: Dim, b: Dim): Dim? = when {
+        a == Dim.UNKNOWN || b == Dim.UNKNOWN -> null
+        a == Dim.SCALAR && b == Dim.SCALAR -> Dim.SCALAR
+        b == Dim.SCALAR -> a
+        a == Dim.FRACTION && b == Dim.FRACTION -> Dim.FRACTION
+        a == b -> Dim.FRACTION
+        b == Dim.FRACTION -> a
+        a == Dim.COUNT && b == Dim.FRACTION -> Dim.COUNT
+        else -> null
+    }
+
+    private fun mergeDims(a: Dim, b: Dim): Dim? = when {
+        a == Dim.UNKNOWN || b == Dim.UNKNOWN -> null
+        a == b -> a
+        a == Dim.SCALAR && b == Dim.FRACTION -> Dim.FRACTION
+        b == Dim.SCALAR && a == Dim.FRACTION -> Dim.FRACTION
+        else -> null
+    }
+
+    private fun dimsCompatible(a: Dim, b: Dim): Boolean =
+        a == b || ((a == Dim.SCALAR || a == Dim.FRACTION) && (b == Dim.SCALAR || b == Dim.FRACTION))
+
+    private fun dimMatchesUnit(dim: Dim, rawUnit: String): Boolean {
+        val u = normUnit(rawUnit)
+        return when (dim) {
+            Dim.FRACTION, Dim.SCALAR -> u in fractionUnits
+            Dim.COUNT -> u in countUnits
+            Dim.MS -> u in msUnits
+            Dim.SEC -> u in secUnits
+            Dim.UNKNOWN -> false
+        }
+    }
+
+    private fun classifyPrimaryMetric(metric: String, units: Map<String, String>): Dim? {
+        val rawUnit = units[metric] ?: resolveUnit(metric, units) ?: return null
+        val u = normUnit(rawUnit)
+        val lower = metric.lowercase()
+        if (latencyName.containsMatchIn(lower) || lower.endsWith("_ms") || lower.endsWith("_sec")) {
+            return when (normalizeTimeUnit(rawUnit)) {
+                "ms" -> Dim.MS
+                "sec" -> Dim.SEC
+                else -> null
+            }
+        }
+        if (countName.containsMatchIn(lower) && u in countUnits) return Dim.COUNT
+        return null
+    }
+
+    private fun addDerivedBlocker(blockers: MutableList<String>, name: String, fail: QuantityOutcome.Fail) {
+        blockers += when (fail.reason) {
+            "missing_dependency" -> "derived_dependency_missing:$name:${fail.detail}"
+            "cycle" -> "derived_cycle:$name"
+            "unknown_operation" -> "derived_unknown_operation:$name:${fail.detail}"
+            "division_by_zero" -> "derived_division_by_zero:$name"
+            "unit_mismatch" -> "derived_unit_mismatch:$name:${fail.detail}"
+            "non_finite" -> "derived_non_finite:$name"
+            "invalid_expression" -> "derived_expression_invalid:$name:${fail.detail}"
+            "dependency_unverifiable" -> "derived_dependency_unverifiable:$name:${fail.detail}"
+            "invalid_operation" -> "derived_invalid_operation:$name:${fail.detail}"
+            "constant_expression" -> "derived_constant_expression:$name"
+            else -> "derived_${fail.reason}:$name"
+        }
     }
 
     private fun int(o: JsonObject, vararg names: String): Int? {

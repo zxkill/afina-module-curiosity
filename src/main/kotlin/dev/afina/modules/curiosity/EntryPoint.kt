@@ -758,15 +758,17 @@ private class CuriosityModule(
         )
         if (!res.ok) return ToolCallResult(false, res.message,
             buildJsonObject { put("jobId", job.id); put("status", "unknown") }, errorCode = res.errorCode.ifBlank { "failed" })
-        val pub = if (publish && outcome in setOf("success", "falsified", "insufficient_data")) {
-            publishFinding(userId, projectId, at)
-        } else PublishOutcome(false)
+        // Raw experiment results do not become findings before Athena's analysis and audit.
+        // Literature reviews are recorded separately through recordLiteratureReview.
+        val pub = PublishOutcome(false)
         val hypothesisLine = if (newHypothesis != null) " Гипотеза пересмотрена до версии ${updatedProject?.hypothesisVersion ?: "?"}." else ""
-        val shareLine = if (pub.shared) " Результат записан в дневник и поставлен в инициативы." else if (publish && outcome in setOf("success", "falsified", "insufficient_data")) " Публикация тихая: рассказ владельцу запрещён или новых данных нет." else ""
+        val shareLine = if (publish && outcome in setOf("success", "falsified", "insufficient_data")) {
+            " Результат ожидает анализа Афины; до проверки он не передаётся как находка."
+        } else ""
         val spoken = when (outcome) {
-            "success" -> "Опыт подтверждён."
-            "falsified" -> "Опыт показал компромисс; исходная гипотеза опровергнута."
-            "insufficient_data" -> "Данных недостаточно."
+            "success" -> "Опыт завершён; результат ожидает анализа Афины."
+            "falsified" -> "Опыт завершён; результат и интерпретация ожидают анализа Афины."
+            "insufficient_data" -> "Опыт завершён; данных может быть недостаточно, результат ожидает анализа Афины."
             "execution_failure" -> "Опыт завершился сбоем выполнения."
             else -> "Результат опыта неизвестен."
         }
@@ -1131,6 +1133,7 @@ private class CuriosityModule(
             put("newHypothesis", a.newHypothesis); put("nextStep", a.nextStep); put("nextExperimentIdea", a.nextExperimentIdea)
             put("hypothesisVerdict", a.hypothesisVerdict); put("missedEvents", a.missedEvents)
             put("latencyAccounting", a.latencyAccounting); put("independence", a.independence)
+            put("methodFit", a.methodFit); put("measurementSource", a.measurementSource)
             put("flaws", buildJsonArray { a.flaws.forEach { add(it) } })
             put("counterexamples", buildJsonArray { a.counterexamples.forEach { add(it) } })
             put("tradeoffs", buildJsonArray { a.tradeoffs.forEach { add(it) } })
@@ -1151,14 +1154,17 @@ private class CuriosityModule(
             publishFinding(userId, projectId, at)
         } else PublishOutcome(false)
         val gateNote = if (!audit.publishable) " Находка не передана в дневник и инициативу: детерминированный аудит выявил неполные или противоречивые доказательства." else ""
-        val text = "Анализ Афины (${agent.provider}/${agent.model}): ${a.observation}. Решение: ${a.decision}. " +
-            "Гипотеза v${updated?.hypothesisVersion ?: 0}. Следующий шаг: ${a.nextStep.ifBlank { updated?.nextStep.orEmpty() }}." +
-            (if (pub.shared) " Находка передана в дневник и инициативу." else gateNote)
+        val limitations = if (a.flaws.isNotEmpty()) " Ограничения: ${a.flaws.joinToString("; ")}." else ""
+        val openNote = if (a.decision == "needs_more_data") " Вопрос остаётся открытым." else ""
+        val text = "Анализ Афины (${agent.provider}/${agent.model}): ${a.observation}. Решение: ${a.decision}.$openNote " +
+            "Гипотеза v${updated?.hypothesisVersion ?: 0}. Следующий шаг: ${a.nextStep.ifBlank { updated?.nextStep.orEmpty() }}.$limitations" +
+            (if (pub.shared) " Результат проверки передан в дневник и инициативу." else gateNote)
         return ToolCallResult(true, text, buildJsonObject {
             put("projectId", projectId); put("jobId", job.id); put("experimentId", spec.id); put("attemptId", job.attemptId)
             put("decision", a.decision); put("outcomeReview", a.outcomeReview); put("observation", a.observation)
             put("newHypothesis", a.newHypothesis); put("nextStep", a.nextStep); put("nextExperimentIdea", a.nextExperimentIdea)
-            put("hypothesisVerdict", a.hypothesisVerdict); put("flaws", buildJsonArray { a.flaws.forEach { add(it) } })
+            put("hypothesisVerdict", a.hypothesisVerdict); put("methodFit", a.methodFit); put("measurementSource", a.measurementSource)
+            put("flaws", buildJsonArray { a.flaws.forEach { add(it) } })
             put("missedEvents", a.missedEvents); put("latencyAccounting", a.latencyAccounting); put("independence", a.independence)
             put("counterexamples", buildJsonArray { a.counterexamples.forEach { add(it) } })
             put("tradeoffs", buildJsonArray { a.tradeoffs.forEach { add(it) } })
@@ -1429,12 +1435,23 @@ private class CuriosityModule(
                 context.args.stringArg("conclusion").orEmpty(), context.args.stringArg("status") ?: "completed")) {}
             "explain" -> {
                 val p = service.explainPosition(userId, context.args.stringArg("projectId").orEmpty()) ?: return ToolCallResult.failure("not_found", "Проект не найден.")
-                ToolCallResult(true, "Проект «${p["question"]}»: было v${p["oldVersion"]} «${p["oldHypothesis"]}», сейчас v${p["version"]} «${p["currentHypothesis"]}». Причина: ${p["changedByObservation"]}. Следующий шаг: ${p["nextStep"]}. Проверка на телефоне ещё предстоит.", buildJsonObject {
+                val lastDecision = p["lastAnalysisDecision"]?.toString().orEmpty()
+                val lastObs = p["lastAnalysisObservation"]?.toString().orEmpty()
+                val lastFlaws = (p["lastAnalysisFlaws"] as? List<*>)?.map { it.toString() }.orEmpty()
+                val analysisText = if (lastDecision.isNotBlank()) {
+                    " Последний анализ: $lastDecision — $lastObs." +
+                        (if (lastFlaws.isNotEmpty()) " Ограничения: ${lastFlaws.joinToString("; ")}." else "") +
+                        (if (lastDecision == "needs_more_data") " Вопрос остаётся открытым." else "")
+                } else ""
+                ToolCallResult(true, "Проект «${p["question"]}»: было v${p["oldVersion"]} «${p["oldHypothesis"]}», сейчас v${p["version"]} «${p["currentHypothesis"]}». Причина: ${p["changedByObservation"]}. Следующий шаг: ${p["nextStep"]}. Проверка на телефоне ещё предстоит.$analysisText", buildJsonObject {
                     put("projectId", p["projectId"].toString()); put("oldHypothesis", p["oldHypothesis"].toString())
                     put("oldVersion", p["oldVersion"]?.toString() ?: "1"); put("hypothesis", p["currentHypothesis"].toString())
                     put("version", p["version"]?.toString() ?: "1"); put("changedByObservation", p["changedByObservation"].toString())
                     put("nextStep", p["nextStep"].toString()); put("phoneChecksPending", true)
                     put("status", p["status"]?.toString() ?: "")
+                    put("lastAnalysisDecision", lastDecision); put("lastAnalysisObservation", lastObs)
+                    put("lastAnalysisPublishable", p["lastAnalysisPublishable"] == true)
+                    put("lastAnalysisFlaws", buildJsonArray { lastFlaws.forEach { add(it) } })
                 })
             }
             "share" -> {

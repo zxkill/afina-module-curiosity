@@ -1,0 +1,286 @@
+{
+  "checks": {
+    "installed_zip_matches_final_build": true,
+    "installed_dex_matches_final_build": true,
+    "installed_manifest_matches_final_build": true,
+    "installed_jar_matches_final_build": true,
+    "module_version_034_connected": true,
+    "self_chosen_generated": true,
+    "choose_hashes_present": true,
+    "explore_project_created": true,
+    "retraction_ok": true,
+    "final_cycle_all_boolean_checks": true
+  },
+  "all_checks_ok": true,
+  "cycles": [
+    {
+      "cycle": 1,
+      "experimentId": "exp_0c9b412991c64564",
+      "jobId": "job_234167de75ce45b3",
+      "script_sha_matches": true,
+      "saved_result_equals_recalc": true,
+      "recalc_result_sha256": "80b8b9acb2dbf7195114c0170b9aba45272ed6fb8bdccd2758623fe4214a7457",
+      "recorded_result_sha256": "80b8b9acb2dbf7195114c0170b9aba45272ed6fb8bdccd2758623fe4214a7457",
+      "result_sha_matches_executor_canonical": true,
+      "variant_sums_and_counts_ok": true,
+      "direct_rates_match_counters": true,
+      "criterion_conditions": [
+        {
+          "metric": "fpr_c",
+          "op": "<=",
+          "left": 0.4,
+          "right": 0.34,
+          "evaluable": true,
+          "passed": false
+        },
+        {
+          "metric": "lat_c",
+          "op": "<=",
+          "left": 0.0,
+          "right": 20.0,
+          "evaluable": true,
+          "passed": true
+        },
+        {
+          "metric": "rec_c",
+          "op": ">=",
+          "left": 0.42,
+          "right": 0.9,
+          "evaluable": true,
+          "passed": false
+        }
+      ],
+      "criterion_all_pass": false,
+      "criterion_evaluable": true,
+      "outcome_matches_criterion": true,
+      "audit_data_blockers": [],
+      "audit_publishable": true,
+      "publishable_expected": true,
+      "shared_actual": true,
+      "shared_expected": true,
+      "publishable_field_matches": true,
+      "shared_matches_expected": true,
+      "decision": "needs_more_data",
+      "methodFit": "mismatch",
+      "measurementSource": "assigned",
+      "hypothesisVerdict": "inconclusive",
+      "newHypothesis": "",
+      "hypothesisVersion": 1,
+      "status": "active",
+      "open_or_scoped": true,
+      "input_sha_matches": true,
+      "author_request_sha_matches": true,
+      "author_response_sha_matches": true,
+      "analyze_request_sha_matches": true,
+      "analyze_response_sha_matches": true,
+      "gate_consistent": true,
+      "diary_event_present": true,
+      "limits_in_diary_when_shared": true,
+      "caveat_in_diary": true,
+      "initiative_present": true,
+      "limits_in_initiative_when_shared": true,
+      "all_bool_checks_ok": true
+    },
+    {
+      "cycle": 2,
+      "experimentId": "exp_58f3553a01854b35",
+      "jobId": "job_f522d0b035e24dbd",
+      "script_sha_matches": true,
+      "saved_result_equals_recalc": true,
+      "recalc_result_sha256": "0bf1b16d95f3cd42bec7b8c8f85bf7f2c2ce0a80d1425e09087f08d9efa26d73",
+      "recorded_result_sha256": "0bf1b16d95f3cd42bec7b8c8f85bf7f2c2ce0a80d1425e09087f08d9efa26d73",
+      "result_sha_matches_executor_canonical": true,
+      "variant_sums_and_counts_ok": true,
+      "direct_rates_match_counters": true,
+      "criterion_conditions": [
+        {
+          "metric": "fpr_c",
+          "op": "<=",
+          "left": 0.035897435897435895,
+          "right": null,
+          "evaluable": false,
+          "passed": false
+        },
+        {
+          "metric": "lat_c-lat_b",
+          "op": "<=",
+          "left": null,
+          "right": null,
+          "evaluable": false,
+          "passed": false
+        },
+        {
+          "metric": "rec_c",
+          "op": ">=",
+          "left": 0.9219512195121952,
+          "right": null,
+          "evaluable": false,
+          "passed": false
+        },
+        {
+          "metric": "rec_b",
+          "op": ">=",
+          "left": 0.9361702127659575,
+          "right": null,
+          "evaluable": false,
+          "passed": false
+        }
+      ],
+      "criterion_all_pass": false,
+      "criterion_evaluable": false,
+      "outcome_matches_criterion": true,
+      "audit_data_blockers": [
+        "missed_events_with_success:b",
+        "missed_events_with_success:c",
+        "criterion_incomplete",
+        "success_without_criterion",
+        "evidence_incomplete:counterexamples,tradeoffs,criterion_all_of/outcomes,label_independence_flag"
+      ],
+      "audit_publishable": false,
+      "publishable_expected": false,
+      "shared_actual": false,
+      "shared_expected": false,
+      "publishable_field_matches": true,
+      "shared_matches_expected": true,
+      "decision": "needs_more_data",
+      "methodFit": "partial",
+      "measurementSource": "mixed",
+      "hypothesisVerdict": "inconclusive",
+      "newHypothesis": "",
+      "hypothesisVersion": 1,
+      "status": "active",
+      "open_or_scoped": true,
+      "input_sha_matches": true,
+      "author_request_sha_matches": true,
+      "author_response_sha_matches": true,
+      "analyze_request_sha_matches": true,
+      "analyze_response_sha_matches": true,
+      "gate_consistent": true,
+      "no_diary_event_when_unshared": true,
+      "all_bool_checks_ok": true
+    },
+    {
+      "cycle": 3,
+      "experimentId": "exp_376b19e618834a80",
+      "jobId": "job_db084c64a576421c",
+      "script_sha_matches": true,
+      "saved_result_equals_recalc": true,
+      "recalc_result_sha256": "31f568805fa88582e07afac89eff28da4a663ce8e96cfbb44d22246997d75fa5",
+      "recorded_result_sha256": "31f568805fa88582e07afac89eff28da4a663ce8e96cfbb44d22246997d75fa5",
+      "result_sha_matches_executor_canonical": true,
+      "variant_sums_and_counts_ok": true,
+      "direct_rates_match_counters": true,
+      "criterion_conditions": [
+        {
+          "metric": "fpr_c",
+          "op": "<=",
+          "left": 0.0575,
+          "right": 0.031166666666666665,
+          "evaluable": true,
+          "passed": false
+        },
+        {
+          "metric": "lat_c",
+          "op": "<=",
+          "left": 20.0,
+          "right": 40.0,
+          "evaluable": true,
+          "passed": true
+        },
+        {
+          "metric": "rec_c",
+          "op": ">=",
+          "left": 0.93875,
+          "right": 0.9,
+          "evaluable": true,
+          "passed": true
+        }
+      ],
+      "criterion_all_pass": false,
+      "criterion_evaluable": true,
+      "outcome_matches_criterion": true,
+      "audit_data_blockers": [
+        "evidence_incomplete:counterexamples,applicability,tradeoffs,label_independence,label_independence_flag"
+      ],
+      "audit_publishable": false,
+      "publishable_expected": false,
+      "shared_actual": false,
+      "shared_expected": false,
+      "publishable_field_matches": true,
+      "shared_matches_expected": true,
+      "decision": "needs_more_data",
+      "methodFit": "partial",
+      "measurementSource": "mixed",
+      "hypothesisVerdict": "inconclusive",
+      "newHypothesis": "",
+      "hypothesisVersion": 1,
+      "status": "active",
+      "open_or_scoped": true,
+      "input_sha_matches": true,
+      "author_request_sha_matches": true,
+      "author_response_sha_matches": true,
+      "analyze_request_sha_matches": true,
+      "analyze_response_sha_matches": true,
+      "gate_consistent": true,
+      "no_diary_event_when_unshared": true,
+      "all_bool_checks_ok": true
+    }
+  ],
+  "retraction": {
+    "topicId": "top_2fba7ee24c844e2b",
+    "projectId": "prj_629c9b3337b040da",
+    "experimentDiaryInitiativeIds": [
+      {
+        "cycle": "explore",
+        "diaryEventId": "evt_ec801472e6504668",
+        "initiativeId": "ini_de7a5edfe91b418c"
+      },
+      {
+        "cycle": 1,
+        "diaryEventId": "evt_d08f0b2654634ec8",
+        "initiativeId": "ini_b8a81bbdcd7e43f9"
+      }
+    ],
+    "forgetOk": true,
+    "forgetText": "Тема и зависимые материалы отозваны; повторно без вашей явной просьбы она не появится. Исполнитель подтвердил удалённых операций: 3.",
+    "diaryBeforeContainsAny": true,
+    "diaryAfterContainsAny": false,
+    "initiativeBeforeContainsAny": true,
+    "initiativeAfterOpenAny": false,
+    "initiativeAfterStatuses": {
+      "ini_de7a5edfe91b418c": [
+        "closed"
+      ],
+      "ini_b8a81bbdcd7e43f9": [
+        "closed"
+      ]
+    },
+    "explainAfterText": "Проект не найден.",
+    "journalAfterText": "Записей проекта нет.",
+    "sourcesAfterText": "Источников нет."
+  },
+  "install": {
+    "installHttp": 200,
+    "install": {
+      "installed": true,
+      "message": "Модуль «Любознательность» установлен.",
+      "moduleId": "curiosity",
+      "signatureOk": true
+    },
+    "integrationsHttp": 200,
+    "module": [
+      {
+        "id": "curiosity",
+        "version": "0.3.4",
+        "status": "connected",
+        "enabled": true
+      }
+    ],
+    "moduleZipSha256": "bd0ef1ef31783ceaff61f08bd1ef5cc384749523046013eeda0664bca4b6d251",
+    "dexSha256": "64d9391393a602725dc02c599c5ae606d68d8088534ea7d5573e91716a200a30",
+    "manifestSha256": "be5cf1d3e9fc8e4e28b9a3c39c7f1000f00fb75eec52e3036cb2f49c7cbb3b26",
+    "jarSha256": "ebb12ebdff9fbc38f4539ca4aeb1706690f47e18c13fdfc283b5d1b380779edd"
+  },
+  "topicId": "top_2fba7ee24c844e2b",
+  "projectId": "prj_629c9b3337b040da"
+}

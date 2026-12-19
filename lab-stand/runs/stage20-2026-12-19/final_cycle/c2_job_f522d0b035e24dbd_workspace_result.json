@@ -1,0 +1,85 @@
+{
+  "evidence": {
+    "applicability": "synthetic dual talker drift",
+    "counterexamples": "none observed",
+    "criterion": {
+      "all_of": [
+        {
+          "metric": "fpr_c",
+          "op": "<=",
+          "ref": "0.85*fpr_b"
+        },
+        {
+          "metric": "lat_c-lat_b",
+          "op": "<=",
+          "ref": "20"
+        },
+        {
+          "metric": "rec_c",
+          "op": ">=",
+          "ref": "0.90"
+        },
+        {
+          "metric": "rec_b",
+          "op": ">=",
+          "ref": "0.90"
+        }
+      ]
+    },
+    "failure_outcome": "falsified",
+    "hypothesis_check": "fpr_c<=0.85*fpr_b and lat_c-lat_b<=20 and rec>=0.90",
+    "label_independence": "labels random independent of signal",
+    "measurement_protocol": {
+      "feature": "signal amplitude vs threshold",
+      "label": "talker activity 0/1",
+      "latency_imputed_on": "fn",
+      "latency_measured_on": "tp",
+      "latency_measured_unit": "ms",
+      "latency_metric_basis": "detected_only",
+      "split": "single synthetic run"
+    },
+    "metric_definitions": {
+      "fpr": "fp/(fp+tn) fraction",
+      "lat": "mean detection delay ms on tp",
+      "rec": "tp/(tp+fn) fraction"
+    },
+    "success_outcome": "adaptive reduces fpr with bounded latency and high recall",
+    "tradeoffs": "adaptive may add latency",
+    "units": {
+      "fpr": "fraction",
+      "lat": "ms",
+      "rec": "fraction"
+    },
+    "variants": {
+      "b": {
+        "fn": 15,
+        "fp": 8,
+        "li": 15,
+        "lm": 220,
+        "neg": 165,
+        "pos": 235,
+        "tn": 157,
+        "tp": 220
+      },
+      "c": {
+        "fn": 16,
+        "fp": 7,
+        "li": 16,
+        "lm": 189,
+        "neg": 195,
+        "pos": 205,
+        "tn": 188,
+        "tp": 189
+      }
+    }
+  },
+  "metrics": {
+    "fpr_b": 0.048484848484848485,
+    "fpr_c": 0.035897435897435895,
+    "lat_b": 5.109258090982825,
+    "lat_c": 4.6999400527955,
+    "rec_b": 0.9361702127659575,
+    "rec_c": 0.9219512195121952
+  },
+  "outcome": "success"
+}

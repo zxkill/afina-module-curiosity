@@ -1,0 +1,22 @@
+{
+  "installHttp": 200,
+  "install": {
+    "installed": true,
+    "message": "Модуль «Любознательность» установлен.",
+    "moduleId": "curiosity",
+    "signatureOk": true
+  },
+  "integrationsHttp": 200,
+  "module": [
+    {
+      "id": "curiosity",
+      "version": "0.3.4",
+      "status": "connected",
+      "enabled": true
+    }
+  ],
+  "moduleZipSha256": "bd0ef1ef31783ceaff61f08bd1ef5cc384749523046013eeda0664bca4b6d251",
+  "dexSha256": "64d9391393a602725dc02c599c5ae606d68d8088534ea7d5573e91716a200a30",
+  "manifestSha256": "be5cf1d3e9fc8e4e28b9a3c39c7f1000f00fb75eec52e3036cb2f49c7cbb3b26",
+  "jarSha256": "ebb12ebdff9fbc38f4539ca4aeb1706690f47e18c13fdfc283b5d1b380779edd"
+}

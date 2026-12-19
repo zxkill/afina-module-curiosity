@@ -1,0 +1,76 @@
+{
+  "evidence": {
+    "applicability": "synthetic only",
+    "counterexamples": [
+      "edge"
+    ],
+    "criterion": {
+      "all_of": [
+        {
+          "factor": 0.85,
+          "metric": "fpr_c",
+          "op": "<=",
+          "other_metric": "fpr_b"
+        },
+        {
+          "factor": 1.2,
+          "metric": "lat_c",
+          "op": "<=",
+          "other_metric": "lat_b"
+        }
+      ],
+      "failure_outcome": "falsified",
+      "success_outcome": "success"
+    },
+    "hypothesis_check": "compare fpr and latency dry vs reverb",
+    "label_independence": false,
+    "measurement_protocol": {
+      "feature": "energy threshold",
+      "label": "true end time",
+      "latency_imputed_on": "fn",
+      "latency_measured_on": "tp",
+      "latency_measured_unit": "ms",
+      "latency_metric_basis": "detected_only",
+      "split": "none"
+    },
+    "metric_definitions": {
+      "fpr": "false end rate fp/neg",
+      "lat": "mean end latency ms"
+    },
+    "tradeoffs": [],
+    "units": {
+      "fpr": "fraction",
+      "lat": "ms"
+    },
+    "variants": {
+      "b": {
+        "fn": 0,
+        "fp": 0,
+        "li": 400,
+        "lm": 15.656200000000014,
+        "neg": 400,
+        "pos": 400,
+        "tn": 0,
+        "tp": 400
+      },
+      "c": {
+        "fn": 0,
+        "fp": 0,
+        "li": 400,
+        "lm": 15.656200000000014,
+        "neg": 400,
+        "pos": 400,
+        "tn": 0,
+        "tp": 400
+      }
+    }
+  },
+  "metrics": {
+    "fpr_b": 0.0,
+    "fpr_c": 0.0,
+    "lat_b": 39.14050000000004,
+    "lat_c": 39.14050000000004
+  },
+  "observation": "threshold tuned on reverb reduces false ends",
+  "outcome": "success"
+}

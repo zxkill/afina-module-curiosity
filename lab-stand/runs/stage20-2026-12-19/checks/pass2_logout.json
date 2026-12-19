@@ -1,0 +1,31 @@
+{
+  "user_token": {
+    "http": 200,
+    "ok": true
+  },
+  "device_token": {
+    "http": 200,
+    "ok": true
+  },
+  "post_logout_integrations_http": 401,
+  "post_logout_error": {
+    "code": "unauthorized",
+    "message": "invalid or revoked token",
+    "retryable": false,
+    "details": {}
+  },
+  "executor_stop_pid": 33168,
+  "docker_removed": {
+    "ids": []
+  },
+  "docker_afina_after": "",
+  "port_8444_after": "",
+  "markerMd5": "d41d8cd98f00b204e9800998ecf8427e  /sdcard/Android/data/dev.afina.core/files/temp_no_access_lock",
+  "health": "{\"status\":\"ok\",\"version\":\"CORE-000.7.33/0.7.33\",\"uptimeS\":1436,\"speechReady\":true,\"database\":\"ok\",\"tlsPort\":8443,\"httpLoopbackPort\":8091,\"apiVersion\":\"1\",\"serverId\":\"BB:6A:CB:18:94:73:48:C9:9E:AC:36:47:E4:C1:8A:33:E0:B3:FD:EC:0A:01:37:69:39:04:9A:0D:28:27:92:2F\"}",
+  "qaScrubbed": {
+    "userId": "qa004f_1797606432",
+    "device_id": "dev_D17wuWALN1z-",
+    "scrubbed": true,
+    "note": "PIN and bearer tokens removed by final section-20 cleanup"
+  }
+}

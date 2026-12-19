@@ -1,0 +1,1622 @@
+{
+  "honest_nested_true": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "ratio_nested": 0.167,
+        "drop_frac": 0.833,
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.25
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "drop_frac": "(fpr_alpha - fpr_beta) / fpr_alpha",
+          "ratio_nested": "fpr_beta / fpr_alpha"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "drop_frac",
+              "op": ">=",
+              "value": 0.8
+            },
+            {
+              "metric": "ratio_nested",
+              "op": "<=",
+              "value": 0.17
+            },
+            {
+              "metric": "rec_beta",
+              "op": ">=",
+              "value": 0.95
+            },
+            {
+              "metric": "lat_beta",
+              "op": "<=",
+              "value": 50
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": true,
+      "publishable": true,
+      "criterionPassed": true,
+      "recommendedDecision": "confirm",
+      "blockersPrefix": [
+        "derived",
+        "metric"
+      ],
+      "verified": {
+        "drop_frac": 0.8333333333333334,
+        "ratio_nested": 0.16666666666666666
+      },
+      "dataBlockersEmpty": true
+    }
+  },
+  "inflated_nested_false": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "ratio_nested": 0.0,
+        "drop_frac": 1.0,
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.25
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "drop_frac": "(fpr_alpha - fpr_beta) / fpr_alpha",
+          "ratio_nested": "fpr_beta / fpr_alpha"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "drop_frac",
+              "op": ">=",
+              "value": 0.8
+            },
+            {
+              "metric": "ratio_nested",
+              "op": "<=",
+              "value": 0.17
+            },
+            {
+              "metric": "rec_beta",
+              "op": ">=",
+              "value": 0.95
+            },
+            {
+              "metric": "lat_beta",
+              "op": "<=",
+              "value": 50
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": true,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_inconsistent_with_declared:drop_frac",
+        "derived_inconsistent_with_declared:ratio_nested"
+      ],
+      "verified": {
+        "drop_frac": 0.8333333333333334,
+        "ratio_nested": 0.16666666666666666
+      },
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "nested_negative_honest": {
+    "result": {
+      "outcome": "falsified",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.5,
+        "drop_frac": -15.667,
+        "ratio_nested": 16.667,
+        "rec_beta": 1.0,
+        "lat_beta": 30.0
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "drop_frac": "(fpr_alpha - fpr_beta) / fpr_alpha",
+          "ratio_nested": "fpr_beta / fpr_alpha"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 100,
+            "tn": 100,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "drop_frac",
+              "op": ">=",
+              "value": 0.8
+            },
+            {
+              "metric": "ratio_nested",
+              "op": "<=",
+              "value": 0.17
+            },
+            {
+              "metric": "rec_beta",
+              "op": ">=",
+              "value": 0.95
+            },
+            {
+              "metric": "lat_beta",
+              "op": "<=",
+              "value": 50
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": true,
+      "criterionPassed": false,
+      "recommendedDecision": "revise_hypothesis",
+      "blockerContains": [
+        "criterion_failed:drop_frac",
+        "criterion_failed:ratio_nested"
+      ],
+      "verified": {
+        "drop_frac": -15.666666666666666,
+        "ratio_nested": 16.666666666666668
+      },
+      "dataBlockersEmpty": true
+    }
+  },
+  "unknown_op_success": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.0,
+        "mystery": 0.02
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "mystery": "median(fpr_alpha, fpr_beta)"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "mystery",
+              "op": ">=",
+              "value": 0.01
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_unknown_operation:mystery"
+      ],
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "unknown_op_falsified": {
+    "result": {
+      "outcome": "falsified",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.0,
+        "mystery": 0.02
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "mystery": "median(fpr_alpha, fpr_beta)"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "mystery",
+              "op": ">=",
+              "value": 0.01
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_unknown_operation:mystery"
+      ],
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "constant_only": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.0,
+        "const_gain": 0.5
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "const_gain": "abs(-0.5)"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "const_gain",
+              "op": ">=",
+              "value": 0.1
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_constant_expression:const_gain"
+      ],
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "zero_denominator": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.0,
+        "zero_gain": 0.0
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "zero_gain": "(fpr_alpha + 1) / (fpr_alpha - fpr_alpha)"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "zero_gain",
+              "op": ">=",
+              "value": 0.0
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_division_by_zero:zero_gain"
+      ],
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "cycle_block": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.0,
+        "cyc_x": 0.4,
+        "cyc_y": 0.6
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "cyc_x": "cyc_y + 0.1",
+          "cyc_y": "cyc_x * 0.5"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "cyc_x",
+              "op": ">=",
+              "value": 0.1
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_cycle:cyc_x"
+      ],
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "formula_unit_mismatch": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.0,
+        "bad_mix": 44.03
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "bad_mix": "fpr_alpha + lat_beta"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "bad_mix",
+              "op": ">=",
+              "value": 0.1
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_unit_mismatch:bad_mix"
+      ],
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "criterion_unit_mismatch": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.0
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "fpr_alpha",
+              "op": "<=",
+              "other_metric": "lat_beta"
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "criterion_unit_mismatch:fpr_alpha"
+      ],
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "missing_dependency": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.03,
+        "fpr_beta": 0.005,
+        "rec_beta": 1.0,
+        "lat_beta": 44.0,
+        "derived_missing": 1.1
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "derived_missing": "fpr_unknown + 1.0"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 6,
+            "tn": 194,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 80,
+            "negatives": 200,
+            "tp": 80,
+            "fn": 0,
+            "fp": 1,
+            "tn": 199,
+            "latency_measured_n": 80,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "derived_missing",
+              "op": ">=",
+              "value": 0.1
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_dependency_unverifiable:derived_missing"
+      ],
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "rounding_ok": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.333,
+        "fpr_beta": 0.333,
+        "mean_fpr": 0.333,
+        "rec_beta": 1.0,
+        "lat_beta": 30.0
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "mean_fpr": "(fpr_alpha + fpr_beta) / 2"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 40,
+            "negatives": 30,
+            "tp": 40,
+            "fn": 0,
+            "fp": 10,
+            "tn": 20,
+            "latency_measured_n": 40,
+            "latency_imputed_n": 0
+          },
+          "beta": {
+            "positives": 40,
+            "negatives": 30,
+            "tp": 40,
+            "fn": 0,
+            "fp": 10,
+            "tn": 20,
+            "latency_measured_n": 40,
+            "latency_imputed_n": 0
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "mean_fpr",
+              "op": "<=",
+              "value": 0.334
+            },
+            {
+              "metric": "rec_beta",
+              "op": ">=",
+              "value": 0.95
+            },
+            {
+              "metric": "lat_beta",
+              "op": "<=",
+              "value": 50
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": true,
+      "publishable": true,
+      "criterionPassed": true,
+      "recommendedDecision": "confirm",
+      "verified": {
+        "mean_fpr": 0.3333333333333333
+      },
+      "dataBlockersEmpty": true
+    }
+  },
+  "rounding_bad": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.333,
+        "fpr_beta": 0.333,
+        "mean_fpr": 0.34,
+        "rec_beta": 1.0,
+        "lat_beta": 30.0
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp",
+          "mean_fpr": "(fpr_alpha + fpr_beta) / 2"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 40,
+            "negatives": 30,
+            "tp": 40,
+            "fn": 0,
+            "fp": 10,
+            "tn": 20,
+            "latency_measured_n": 40,
+            "latency_imputed_n": 0
+          },
+          "beta": {
+            "positives": 40,
+            "negatives": 30,
+            "tp": 40,
+            "fn": 0,
+            "fp": 10,
+            "tn": 20,
+            "latency_measured_n": 40,
+            "latency_imputed_n": 0
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "mean_fpr",
+              "op": "<=",
+              "value": 0.334
+            },
+            {
+              "metric": "rec_beta",
+              "op": ">=",
+              "value": 0.95
+            },
+            {
+              "metric": "lat_beta",
+              "op": "<=",
+              "value": 50
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": true,
+      "recommendedDecision": "needs_more_data",
+      "blockerContains": [
+        "derived_inconsistent_with_declared:mean_fpr"
+      ],
+      "verified": {
+        "mean_fpr": 0.3333333333333333
+      },
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "forged_direct_rate": {
+    "result": {
+      "outcome": "success",
+      "metrics": {
+        "fpr_alpha": 0.04,
+        "fpr_beta": 0.01,
+        "rec_beta": 1.0,
+        "lat_beta": 30.0
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 50,
+            "negatives": 100,
+            "tp": 50,
+            "fn": 0,
+            "fp": 4,
+            "tn": 96,
+            "latency_measured_n": 50,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 50,
+            "negatives": 100,
+            "tp": 50,
+            "fn": 0,
+            "fp": 40,
+            "tn": 60,
+            "latency_measured_n": 50,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "fpr_beta",
+              "op": "<=",
+              "other_metric": "fpr_alpha",
+              "factor": 0.8
+            },
+            {
+              "metric": "rec_beta",
+              "op": ">=",
+              "value": 0.95
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": false,
+      "recommendedDecision": "revise_hypothesis",
+      "blockerContains": [
+        "metric_inconsistent_with_counts:fpr_beta",
+        "criterion_failed:fpr_beta"
+      ],
+      "verified": {
+        "fpr_beta": 0.4
+      },
+      "dataBlockersNonEmpty": true
+    }
+  },
+  "honest_direct_negative": {
+    "result": {
+      "outcome": "falsified",
+      "metrics": {
+        "fpr_alpha": 0.04,
+        "fpr_beta": 0.08,
+        "rec_beta": 1.0,
+        "lat_beta": 30.0
+      },
+      "observation": "independent hidden case",
+      "evidence": {
+        "hypothesis_check": "predeclared numeric criterion against counts and formula",
+        "metric_definitions": {
+          "fpr": "fp/(fp+tn)",
+          "rec": "tp/(tp+fn)",
+          "lat": "mean measured ms on tp"
+        },
+        "units": {
+          "fpr_alpha": "fraction",
+          "fpr_beta": "fraction",
+          "rec_beta": "fraction",
+          "lat_beta": "ms",
+          "drop_frac": "fraction",
+          "ratio_nested": "fraction",
+          "mean_fpr": "fraction",
+          "bad_gain": "fraction",
+          "mystery": "fraction",
+          "const_gain": "fraction",
+          "zero_gain": "fraction",
+          "cyc_x": "fraction",
+          "cyc_y": "fraction",
+          "bad_mix": "fraction",
+          "derived_missing": "fraction"
+        },
+        "measurement_protocol": {
+          "feature": "independent synthetic score",
+          "label": "hidden truth",
+          "split": "fresh holdout",
+          "latency_measured_on": "tp",
+          "latency_imputed_on": "fn",
+          "latency_measured_unit": "ms",
+          "latency_metric_basis": "detected_only"
+        },
+        "variants": {
+          "alpha": {
+            "positives": 50,
+            "negatives": 100,
+            "tp": 50,
+            "fn": 0,
+            "fp": 4,
+            "tn": 96,
+            "latency_measured_n": 50,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          },
+          "beta": {
+            "positives": 50,
+            "negatives": 100,
+            "tp": 50,
+            "fn": 0,
+            "fp": 8,
+            "tn": 92,
+            "latency_measured_n": 50,
+            "latency_imputed_n": 0,
+            "latency_imputation_rule": "measured tp only"
+          }
+        },
+        "criterion": {
+          "all_of": [
+            {
+              "metric": "fpr_beta",
+              "op": "<=",
+              "other_metric": "fpr_alpha",
+              "factor": 0.8
+            },
+            {
+              "metric": "rec_beta",
+              "op": ">=",
+              "value": 0.95
+            },
+            {
+              "metric": "lat_beta",
+              "op": "<=",
+              "value": 50
+            }
+          ],
+          "success_outcome": "success",
+          "failure_outcome": "falsified"
+        },
+        "comparisons": [],
+        "label_independence": false,
+        "counterexamples": [
+          "boundary",
+          "zero denominator"
+        ],
+        "applicability": "synthetic hidden only",
+        "tradeoffs": []
+      }
+    },
+    "expect": {
+      "canConfirm": false,
+      "publishable": true,
+      "criterionPassed": false,
+      "recommendedDecision": "revise_hypothesis",
+      "blockerContains": [
+        "criterion_failed:fpr_beta"
+      ],
+      "verified": {
+        "fpr_beta": 0.08
+      },
+      "dataBlockersEmpty": true
+    }
+  }
+}

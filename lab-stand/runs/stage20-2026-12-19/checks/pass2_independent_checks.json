@@ -1,0 +1,269 @@
+{
+  "install": {
+    "installHttp": 200,
+    "install": {
+      "installed": true,
+      "message": "Модуль «Любознательность» установлен.",
+      "moduleId": "curiosity",
+      "signatureOk": true
+    },
+    "integrationsHttp": 200,
+    "module": [
+      {
+        "id": "curiosity",
+        "version": "0.3.4",
+        "status": "connected",
+        "enabled": true
+      }
+    ],
+    "moduleZipSha256": "bd0ef1ef31783ceaff61f08bd1ef5cc384749523046013eeda0664bca4b6d251",
+    "dexSha256": "64d9391393a602725dc02c599c5ae606d68d8088534ea7d5573e91716a200a30",
+    "manifestSha256": "be5cf1d3e9fc8e4e28b9a3c39c7f1000f00fb75eec52e3036cb2f49c7cbb3b26",
+    "jarSha256": "ebb12ebdff9fbc38f4539ca4aeb1706690f47e18c13fdfc283b5d1b380779edd"
+  },
+  "hashes_match_files": true,
+  "manifest_version_034": true,
+  "install_signature_ok": true,
+  "jvm_tests": {
+    "suites": {
+      "dev.afina.modules.curiosity.CuriosityServiceTest": [
+        12,
+        0
+      ],
+      "dev.afina.modules.curiosity.PublicWebTest": [
+        3,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage13RegressionTest": [
+        6,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage15RegressionTest": [
+        3,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage16IndependentAcceptanceTest": [
+        2,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage18AcceptanceTest": [
+        4,
+        0
+      ],
+      "dev.afina.modules.curiosity.Stage20AcceptanceTest": [
+        7,
+        0
+      ]
+    },
+    "total_passed": 37,
+    "total_failed": 0
+  },
+  "executor_pytest_passed": true,
+  "executor_server_passed": true,
+  "compat_baseline": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 37,
+      "failed": 0,
+      "failedTests": []
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 17,
+      "failed": 0,
+      "failedTests": []
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 2,
+      "failed": 0,
+      "failedTests": []
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 7,
+      "failed": 0,
+      "failedTests": []
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 0,
+      "failed": 0,
+      "failedTests": []
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 16,
+      "failed": 0,
+      "failedTests": []
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 26,
+      "failed": 1,
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ]
+    }
+  },
+  "compat_candidate": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 37,
+      "failed": 0,
+      "failedTests": []
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 17,
+      "failed": 0,
+      "failedTests": []
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 2,
+      "failed": 0,
+      "failedTests": []
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 7,
+      "failed": 0,
+      "failedTests": []
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 0,
+      "failed": 0,
+      "failedTests": []
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 16,
+      "failed": 0,
+      "failedTests": []
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "passed": 26,
+      "failed": 1,
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ]
+    }
+  },
+  "compat_fresh_ok": true,
+  "round4_finalize": {
+    "outcome": "accepted_lab_candidate",
+    "all_passed": true,
+    "candidate_tests": {
+      "passed": 150,
+      "failed": 0
+    },
+    "candidate_behavior": "183/183",
+    "old_round3": "61/61",
+    "counterexamples_passed": 4,
+    "module_compat_all_ok": true,
+    "patchSha256": "9f4511ca03f44736c2945a6fb812a8d03d28f06d9a0372915a7bd9ccad547214"
+  },
+  "final_cycle_recalc": true,
+  "pass2_hidden_evaluator": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0
+  },
+  "pass2_hidden_service": {
+    "ok": true,
+    "rawNeutral": true,
+    "rejectedConfirm": true,
+    "honestRevisionShared": true,
+    "openCaveatKeepsHypothesis": true,
+    "openCaveatLimitsInDiaryAndInitiative": true,
+    "positiveControlShared": true,
+    "legacySchemaBlocked": true,
+    "literatureShared": true,
+    "noTellSilenceAndResumeOnce": true,
+    "validCloseFalsifiedAccepted": true,
+    "blockedCloseFalsifiedRejected": true
+  },
+  "share_boundary_no_premature_delivery": true,
+  "live5_reanalysis": {
+    "decision": "needs_more_data",
+    "hypothesisVerdict": "inconclusive",
+    "methodFit": "mismatch",
+    "measurementSource": "assigned",
+    "newHypothesis": "",
+    "hypothesisVersion": 1,
+    "status": "active",
+    "publishable": true,
+    "open": true
+  },
+  "pass2_hidden_live": {
+    "decision": "close_falsified",
+    "hypothesisVerdict": "refuted",
+    "observation": "fpr_c 0.0489 против fpr_b 0.2304 (снижение ~79%), recall_c 0.544, lat_c 20.15 мс по 452 TP; 379 FN исключены",
+    "outcomeReview": "Falsified верен для порога 0.85: recall 0.544<0.92; FPR снижен, но гипотеза не подтверждена",
+    "methodFit": "direct",
+    "measurementSource": "measured",
+    "flaws": [
+      "Метки и сигнал из общего RNG, но независимы",
+      "Задержка только по TP, 379 FN не учтены",
+      "Один seed, нет отложенной выборки"
+    ],
+    "newHypothesis": "",
+    "nextStep": "Повторить с несколькими seed и учётом FN",
+    "publishable": true,
+    "dataBlockers": [],
+    "initiativeId": "ini_8fbf9447090b4113",
+    "diaryEventId": "evt_560aeba454624e36",
+    "hypothesisVersion": 1,
+    "status": "falsified",
+    "shared": true,
+    "requestSha256": "d383021e045b8b4e18cba222520608f18ef8c4a7b2a3e3d3bf2f0ace4290ad11",
+    "responseSha256": "92a6cdaf853595ef790adfa71396e9dcaa7b60e36fba6801471c3f73ed6d178a",
+    "bounded_direct_measured": true
+  },
+  "health": {
+    "status": "ok",
+    "version": "CORE-000.7.33/0.7.33",
+    "uptimeS": 1378,
+    "speechReady": true,
+    "database": "ok",
+    "tlsPort": 8443,
+    "httpLoopbackPort": 8091,
+    "apiVersion": "1",
+    "serverId": "BB:6A:CB:18:94:73:48:C9:9E:AC:36:47:E4:C1:8A:33:E0:B3:FD:EC:0A:01:37:69:39:04:9A:0D:28:27:92:2F"
+  },
+  "core_commit": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "core_status_clean": true,
+  "module_head_before_commit": "f3f3d566b0a6ae1d4f11d1a365086bf0c0f0ed2c",
+  "marker_unchanged": true,
+  "markerMd5": "d41d8cd98f00b204e9800998ecf8427e  /sdcard/Android/data/dev.afina.core/files/temp_no_access_lock",
+  "module_changed_files": [
+    "M README.md",
+    "M manifest.json",
+    "M src/main/kotlin/dev/afina/modules/curiosity/AthenaAgent.kt",
+    "M src/main/kotlin/dev/afina/modules/curiosity/CuriosityService.kt",
+    "M src/main/kotlin/dev/afina/modules/curiosity/EntryPoint.kt",
+    "M src/main/kotlin/dev/afina/modules/curiosity/ExperimentEvaluator.kt",
+    "M src/test/kotlin/dev/afina/modules/curiosity/CuriosityServiceTest.kt",
+    "M src/test/kotlin/dev/afina/modules/curiosity/Stage15RegressionTest.kt",
+    "?? lab-stand/runs/review20-compat/",
+    "?? src/test/kotlin/dev/afina/modules/curiosity/Stage20AcceptanceTest.kt"
+  ],
+  "all_checks_ok": true
+}

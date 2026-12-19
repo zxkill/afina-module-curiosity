@@ -3,6 +3,7 @@ package dev.afina.modules.curiosity
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -61,6 +62,29 @@ class CuriosityServiceTest {
         val bound = artifact?.let { sha256(it) } ?: ""
         f.writeText("""{"passed":$passed,"failed":$failed,"artifactSha256":"$bound"}""")
         return f
+    }
+
+    private fun sampleAudit(good: Boolean = false): ExperimentAudit {
+        val fpCandidate = if (good) 0 else 70
+        val outcome = if (good) "success" else "falsified"
+        val declared = if (good) 0.0 else 0.5
+        val result = Json.parseToJsonElement("""
+            {"outcome":"$outcome","metrics":{"fpr_control":0.0214,"fpr_candidate":$declared,"rec_candidate":1.0,"lat_candidate":42.5},
+             "observation":"synthetic share control",
+             "evidence":{
+               "hypothesis_check":"predeclared criterion",
+               "metric_definitions":{"fpr":"fp/(fp+tn)","rec":"tp/(tp+fn)","lat":"mean measured ms on tp"},
+               "units":{"fpr_control":"fraction","fpr_candidate":"fraction","rec_candidate":"fraction","lat_candidate":"ms"},
+               "measurement_protocol":{"feature":"score","label":"truth","split":"holdout","latency_measured_on":"tp","latency_imputed_on":"fn","latency_measured_unit":"ms","latency_metric_basis":"detected_only"},
+               "variants":{
+                 "control":{"positives":60,"negatives":140,"tp":60,"fn":0,"fp":3,"tn":137,"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"},
+                 "candidate":{"positives":60,"negatives":140,"tp":60,"fn":0,"fp":$fpCandidate,"tn":${140 - fpCandidate},"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"}
+               },
+               "criterion":{"all_of":[{"metric":"fpr_candidate","op":"<=","other_metric":"fpr_control"},{"metric":"rec_candidate","op":">=","value":0.95},{"metric":"lat_candidate","op":"<=","value":50}],"success_outcome":"success","failure_outcome":"falsified"},
+               "comparisons":[],"label_independence":false,"counterexamples":["boundary"],"applicability":"synthetic","tradeoffs":[]
+             }}
+        """.trimIndent()).jsonObject
+        return ExperimentEvaluator.audit(result)
     }
 
     @Test fun stage41_ownInterestOriginAndOwnerBoundariesDiffer() {
@@ -263,7 +287,11 @@ class CuriosityServiceTest {
         assertEquals("active", afterResume.status)
         assertEquals(att2.id, afterResume.resumeFromAttemptId)
         assertEquals(3, afterResume.attempts.size)
-        // Share update once; no new result -> silence.
+        // Experiment results silence until analyzed; after a verified analysis one share is allowed.
+        assertNull(restarted.sharePayload("u", pid, now + 7500))
+        val analysis = restarted.recordAnalysis("u", pid, att2!!.id, "partial follow-up", "Обрывов меньше, но задержка выросла: компромисс.",
+            "revise_hypothesis", null, "Проверить на телефоне", now + 7600, audit = sampleAudit(false))
+        assertTrue(analysis.first.ok)
         val share1 = restarted.shouldShareUpdate("u", pid, now + 8000)
         assertNotNull(share1)
         restarted.markUpdateShared("u", pid, now + 8000)
@@ -288,6 +316,9 @@ class CuriosityServiceTest {
         // Even after a result, no proactive telling while banned; direct question works.
         val (_, att) = s.startAttempt("u", pid, "Синтетическая проверка", listOf("synthetic.csv"), 10, "python eval.py", 1, 128, 20, 32, "j1", now = now)
         s.recordAttemptOutcome("u", pid, att!!.id, "success", "Слоги повторяются", now = now + 1000)
+        assertNull(s.sharePayload("u", pid, now + 1500))
+        val analyzed = s.recordAnalysis("u", pid, att.id, "good evidence", "Слоги повторяются, метрики согласованы.", "confirm", null, "Закрыть.", now + 1600, audit = sampleAudit(true))
+        assertTrue(analyzed.first.ok)
         assertNull(s.shouldShareUpdate("u", pid, now + 2000))
         assertNull(s.journalDigest("u", tid, now + 2000))
         // Direct request after ban doesn't lift the ban.
@@ -719,7 +750,10 @@ class CuriosityServiceTest {
             "r".repeat(64), fp, "docker", 0.9, now = now + 4)
         assertTrue(again.first.ok); assertEquals(2, s.project("u", pid)!!.hypothesisVersion)
         assertEquals(1, s.project("u", pid)!!.attempts.size)
-        // Share payload mentions tradeoff, source ref and next step; silence after markUpdateShared or no_tell.
+        // Share payload only after verified analysis, mentions tradeoff and silences after mark/no_tell.
+        val analyzed = s.recordAnalysis("u", pid, att.id, "tradeoff", "Отложенные примеры: baseline 3 обрыва, ожидание 350 мс — 0 обрывов ценой задержки.",
+            "revise_hypothesis", null, "Проверить на телефоне", now + 4, audit = sampleAudit(false))
+        assertTrue(analyzed.first.ok)
         val payload = s.sharePayload("u", pid, now + 5)!!
         assertEquals("curiosity:${topic.id}", payload["sourceRef"])
         assertTrue(payload["text"]!!.contains("опровергнуто") || payload["text"]!!.contains("компромисс"))

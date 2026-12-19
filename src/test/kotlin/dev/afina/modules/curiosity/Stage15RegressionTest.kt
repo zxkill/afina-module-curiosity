@@ -92,39 +92,47 @@ class Stage15RegressionTest {
     }
 
     @Test fun stage15_verifiesSuccessCriterionUnitsProtocolAndOldCycleMeaning() {
-        val cycMetrics = """{"error_a":0.2,"error_b":0.3,"latency_a":50,"latency_b":60}"""
-        val cycUnits = """{"error_a":"fraction","error_b":"fraction","latency_a":"ms","latency_b":"ms"}"""
+        val cycVariants = """{
+          "a":{"positives":60,"negatives":100,"tp":60,"fn":0,"fp":20,"tn":80,"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"},
+          "b":{"positives":60,"negatives":100,"tp":60,"fn":0,"fp":30,"tn":70,"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"}
+        }"""
+        val cycFailVariants = """{
+          "a":{"positives":60,"negatives":100,"tp":60,"fn":0,"fp":40,"tn":60,"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"},
+          "b":{"positives":60,"negatives":100,"tp":60,"fn":0,"fp":30,"tn":70,"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"}
+        }"""
+        val cycMetrics = """{"fpr_a":0.2,"fpr_b":0.3,"latency_a":50,"latency_b":60}"""
+        val cycUnits = """{"fpr_a":"fraction","fpr_b":"fraction","latency_a":"ms","latency_b":"ms"}"""
         val cycProtocol = """{"feature":"noise band condition","label":"intelligibility outcome","split":"fixed holdout","latency_measured_on":"tp","latency_imputed_on":"fn","latency_measured_unit":"ms","latency_metric_basis":"detected_only"}"""
-        val cycCriterion = """{"all_of":[{"metric":"error_a","op":"<","other_metric":"error_b"},{"metric":"latency_a","op":"<=","other_metric":"latency_b"}],"success_outcome":"success","failure_outcome":"falsified"}"""
-        val cycDefs = """{"error_a":"fn/positives for condition a","error_b":"fn/positives for condition b","latency_a":"mean measured latency ms for a","latency_b":"mean measured latency ms for b"}"""
+        val cycCriterion = """{"all_of":[{"metric":"fpr_a","op":"<","other_metric":"fpr_b"},{"metric":"latency_a","op":"<=","other_metric":"latency_b"}],"success_outcome":"success","failure_outcome":"falsified"}"""
+        val cycDefs = """{"fpr":"fp/negatives fraction","latency_a":"mean measured latency ms for a","latency_b":"mean measured latency ms for b"}"""
 
-        val pass = ExperimentEvaluator.audit(result(metrics = cycMetrics, units = cycUnits, protocol = cycProtocol, criterion = cycCriterion, definitions = cycDefs))
+        val pass = ExperimentEvaluator.audit(result(variants = cycVariants, metrics = cycMetrics, units = cycUnits, protocol = cycProtocol, criterion = cycCriterion, definitions = cycDefs))
         assertTrue("all parts of criterion pass: ${pass.blockers}", pass.canConfirm)
 
         // Failure of each criterion part while code/outcome still says success must be blocked.
         val failError = ExperimentEvaluator.audit(result(
-            outcome = "success", metrics = """{"error_a":0.4,"error_b":0.3,"latency_a":50,"latency_b":60}""",
+            outcome = "success", variants = cycFailVariants, metrics = """{"fpr_a":0.4,"fpr_b":0.3,"latency_a":50,"latency_b":60}""",
             units = cycUnits, protocol = cycProtocol, criterion = cycCriterion, definitions = cycDefs))
         assertFalse(failError.canConfirm)
         assertTrue(failError.blockers.any { it == "success_without_meeting_criterion" || it == "outcome_contradicts_criterion" })
-        assertTrue(failError.blockers.contains("criterion_failed:error_a < error_b"))
+        assertTrue(failError.blockers.contains("criterion_failed:fpr_a < fpr_b"))
 
         val failLatency = ExperimentEvaluator.audit(result(
-            outcome = "success", metrics = """{"error_a":0.2,"error_b":0.3,"latency_a":70,"latency_b":60}""",
+            outcome = "success", variants = cycVariants, metrics = """{"fpr_a":0.2,"fpr_b":0.3,"latency_a":70,"latency_b":60}""",
             units = cycUnits, protocol = cycProtocol, criterion = cycCriterion, definitions = cycDefs))
         assertFalse(failLatency.canConfirm)
         assertTrue(failLatency.blockers.any { it == "success_without_meeting_criterion" || it == "outcome_contradicts_criterion" })
         assertTrue(failLatency.blockers.contains("criterion_failed:latency_a <= latency_b"))
 
         val missingMetric = ExperimentEvaluator.audit(result(
-            outcome = "success", metrics = """{"error_a":0.2,"error_b":0.3,"latency_a":50}""",
+            outcome = "success", variants = cycVariants, metrics = """{"fpr_a":0.2,"fpr_b":0.3,"latency_a":50}""",
             units = cycUnits, protocol = cycProtocol, criterion = cycCriterion, definitions = cycDefs))
         assertFalse(missingMetric.canConfirm)
         assertTrue(missingMetric.blockers.any { it.startsWith("criterion_metric_missing") })
 
         // Passing criterion with outcome falsified is inconsistent too.
         val wrongOutcome = ExperimentEvaluator.audit(result(
-            outcome = "falsified", metrics = cycMetrics, units = cycUnits, protocol = cycProtocol,
+            outcome = "falsified", variants = cycVariants, metrics = cycMetrics, units = cycUnits, protocol = cycProtocol,
             criterion = cycCriterion, definitions = cycDefs))
         assertFalse(wrongOutcome.canConfirm)
         assertTrue(wrongOutcome.blockers.any { it == "outcome_contradicts_criterion" || it == "outcome_not_success" })
@@ -160,13 +168,13 @@ class Stage15RegressionTest {
 
         // Wrong unit kind, missing protocol latency basis, and inconsistent protocol are blocked.
         val wrongUnit = ExperimentEvaluator.audit(result(
-            metrics = cycMetrics, units = """{"error_a":"fraction","error_b":"fraction","latency_a":"count","latency_b":"ms"}""",
+            variants = cycVariants, metrics = cycMetrics, units = """{"fpr_a":"fraction","fpr_b":"fraction","latency_a":"count","latency_b":"ms"}""",
             protocol = cycProtocol, criterion = cycCriterion, definitions = cycDefs))
         assertFalse(wrongUnit.canConfirm)
         assertTrue(wrongUnit.blockers.any { it.contains("latency_a") && (it.contains("unit") || it.contains("metric_out_of_range")) })
 
         val wrongProtocol = ExperimentEvaluator.audit(result(
-            metrics = cycMetrics, units = cycUnits,
+            variants = cycVariants, metrics = cycMetrics, units = cycUnits,
             protocol = """{"feature":"noise band","label":"truth","split":"holdout","latency_measured_on":"fp","latency_imputed_on":"fn","latency_measured_unit":"ms"}""",
             criterion = cycCriterion, definitions = cycDefs))
         assertFalse(wrongProtocol.canConfirm)

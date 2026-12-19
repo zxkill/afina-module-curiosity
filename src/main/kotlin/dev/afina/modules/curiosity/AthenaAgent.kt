@@ -51,6 +51,7 @@ data class ExperimentAnalysis(
     val hypothesisVerdict: String = "", val missedEvents: String = "", val latencyAccounting: String = "",
     val independence: String = "", val counterexamples: List<String> = emptyList(),
     val tradeoffs: List<String> = emptyList(), val flaws: List<String> = emptyList(),
+    val methodFit: String = "unclear", val measurementSource: String = "unclear",
 )
 
 data class Counterexample(val transcript: String, val answer: String, val expected: Boolean, val why: String)
@@ -315,7 +316,7 @@ object AthenaAgent {
             append("- claims: необязателен; массив проверяемых утверждений с числами можно опустить, если есть остальные поля.\n")
             append("outcome ставь по объявленным критериям успеха: success если ВСЕ условия criterion выполнены и есть полное evidence, falsified если опровергнут/обнаружен компромисс, insufficient_data если данных мало.\n")
             append("Критерии выше — исходные критерии проекта до запуска. Не подменяй их задним числом: если код проверяет только часть условий или ты предлагаешь изменить критерий, явно напиши это в plan/method (что проверено, что нет и почему). Провал одного варианта/условия не выдавай за опровержение всей гипотезы.\n")
-            append("Имена метрик, зависящих от варианта, должны содержать имя варианта (например fpr_<вариант>, rec_<вариант>, lat_<вариант>); каждое значение metrics должно совпадать с расчётом по счётчикам variants с точностью отображённых десятичных знаков. В result.json включай только итоговые варианты и метрики, необходимые для criterion/сравнения (промежуточную сетку считай в коде, не раздувай JSON); имена вариантов и метрик — короткие (до 8 символов). В variants записывай фактические счётчики именно этого запуска (tp,fn,fp,tn,pos,neg,lm,li), а не заглушки; metrics и criterion должны вычисляться из этих же счётчиков. Если критерий сравнивает два варианта, оба значения обязаны быть в metrics и оба варианта в variants. Сравниваемые варианты проверяй на одних и тех же сгенерированных наблюдениях (общий seed/набор), чтобы различался только проверяемый фактор. Пустые/недостаточные данные дают outcome=insufficient_data, а не success.\n")
+            append("Имена метрик, зависящих от варианта, должны содержать имя варианта (например fpr_<вариант>, rec_<вариант>, lat_<вариант>); каждое значение metrics должно совпадать с расчётом по счётчикам variants с точностью отображённых десятичных знаков. В result.json включай только итоговые варианты и метрики, необходимые для criterion/сравнения (промежуточную сетку считай в коде, не раздувай JSON); имена вариантов и метрик — короткие (до 8 символов). В variants записывай фактические счётчики именно этого запуска (tp,fn,fp,tn,pos,neg,lm,li), а не заглушки; поля lm и li — это количества измеренных и вменённых задержек (lm=tp, li=fn), а не суммы миллисекунд; среднюю задержку считай из отдельной суммы по измеренным tp. metrics и criterion должны вычисляться из этих же счётчиков и измерений. Если критерий сравнивает два варианта, оба значения обязаны быть в metrics и оба варианта в variants. Сравниваемые варианты проверяй на одних и тех же сгенерированных наблюдениях (общий seed/набор), чтобы различался только проверяемый фактор. Если вопрос о синтетическом механизме, моделируй его существенные условия в коде: метка (истина) и признак должны быть статистически связаны через моделируемый сигнал (при метке 1 сигнал/признак отличается от метки 0), а детектор должен сравнивать порог с этим сигналом; не генерируй метку независимо от признака. Задержку измеряй из времени обнаружения событий, а не задавай константой. Пустые/недостаточные данные дают outcome=insufficient_data, а не success.\n")
             append("КРИТИЧНО для лимита вывода: верни ОДНУ строку компактного JSON без Markdown, отступов и переводов строк вне строк; plan/method — по 2-4 коротких английских слова; code — до 10 коротких строк (<=550 символов, короткие имена, обязательно запись result.json через open('result.json','w') и json.dump); строки evidence — короткие ASCII (1-2 слова/формулы); observation — <=8 слов; весь ответ строго не длиннее 1700 символов. ПЕРЕД ОТВЕТОМ ПРОВЕРЬ: evidence не {} и содержит hypothesis_check, metric_definitions, units, measurement_protocol (все 7 полей), variants — ВЛОЖЕННЫЙ словарь вариантов {b:{pos,neg,tp,fn,fp,tn,lm,li}, c:{...}} (НЕ плоский), criterion с all_of, success_outcome и failure_outcome, label_independence, counterexamples, applicability, tradeoffs; все метрики из criterion есть в metrics; outcome соответствует criterion; сокращай код/формулировки, но не пропускай эти поля. ")
             append("Весь ответ — один строго валидный JSON-объект без Markdown; переводы строк в строках записывай как \\n, кавычки экранируй. ")
             append("Верни JSON: {\"plan\":\"...\",\"method\":\"...\",\"code\":\"полный Python-код строкой\"}; поле input добавляй только если код действительно читает входные данные, поле explanation не нужно.")
@@ -369,7 +370,7 @@ object AthenaAgent {
         plan: String, method: String, code: String, inputJson: String,
         resultJson: String, auditSummary: String,
     ): PromptText {
-        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй доказательства, а не доверяй outcome. Не выдумывай измерения. " +
+        val system = "Ты — Афина, строгий научный рецензент собственного эксперимента. Проверяй фактический код, данные и доказательства, а не доверяй outcome, plan/method или полям evidence. Не выдумывай измерения. " +
             "Формат ответа ЖЁСТКИЙ: ровно один валидный JSON-объект одной строкой, первый символ {, последний }; ЗАПРЕЩЕНЫ Markdown, заголовки, списки, код-блоки и любой текст вне JSON."
         val user = buildString {
             append("Вопрос: ").append(question.take(600)).append("\nГипотеза: ").append(hypothesis.take(900)).append("\nКритерии: ").append(criteria.take(600)).append("\n")
@@ -382,14 +383,19 @@ object AthenaAgent {
             append("1) соответствие outcome, hypothesis и criterion реальным metrics/коду; 2) meaning и what the metric measures, units, числители/знаменатели/диапазоны, пересчёт чисел, abs(y-s) без единиц времени — не задержка; ")
             append("2a) согласованность units и measurement_protocol (feature/label/split, latency_measured_on=tp, latency_imputed_on=fn, latency_measured_unit=ms, latency_metric_basis) с кодом и измерениями; ")
             append("3) пропущенные FN и recall, отрицательные счётчики, суммы tp/fn/fp/tn; 4) знаменатель задержки: измеренные tp отдельно от вменённых fn, latency_measured_n=tp, latency_imputed_n=fn; ")
-            append("5) независимы ли метки/истина от признака/метода; 6) контрпримеры; 7) применимость, ограничения, компромисс между метриками. ")
+            append("5) независимы ли метки/истина от признака/метода и как они реально порождаются в коде; 6) контрпримеры; 7) применимость, ограничения, компромисс между метриками. ")
             append("Сверь исходные критерии проекта выше с evidence.criterion и кодом: если проверена только часть или критерий изменён, перечисли это в flaws, укажи, какие условия не проверены, и не называй провал конкретного варианта опровержением всей гипотезы. ")
+            append("Сопоставь фактический код и данные с исходным вопросом и гипотезой: реализованы ли в коде существенные условия, объекты и механизм вопроса или они заменены упрощённой имитацией, независимыми случайными метками/признаками, константами, заданными заранее числами. Если в коде метки/истина порождаются случайно независимо от признака/сигнала (общий RNG не создаёт зависимость метки и признака) или проверяемый механизм вопроса не реализован, детектор не использует смоделированный сигнал, то это не прямая проверка вопроса: ставь method_fit=partial или mismatch, meas_source=assigned/mixed/unclear, hypothesis_verdict=inconclusive, decision=needs_more_data, new_hypothesis пусто, вопрос остаётся открытым. Не ставь method_fit=direct и не закрывай вопрос, если метки не зависят от признака/сигнала или механизм вопроса отсутствует в коде. ") 
+            append("Оцени происхождение измерений: метрики/задержка вычислены из реально моделируемых событий или назначены константами/независимыми величинами. Не считай доказательством заявление в evidence, совпадение численных порогов или красивую формулу без проверки кода и данных. ")
+            append("Если фактический опыт не проверяет исходный вопрос или измерения недостоверны (method_fit=partial/mismatch или meas_source=assigned/mixed/unclear), то это ограниченная имитация: напиши в outcome_review/observation, что имитация не подтверждает и не опровергает исходную гипотезу, hypothesis_verdict=inconclusive, decision=needs_more_data, new_hypothesis пусто, вопрос остаётся открытым; в flaws перечисли ограничения, в next_step — что проверить или измерить дальше. ")
+            append("Если method_fit=direct и meas_source=measured, опыт действительно проверяет сформулированную гипотезу (в том числе синтетическую, если вопрос именно о синтетической модели): можно сделать ограниченный вывод confirm/close_falsified/revise_hypothesis, указав границы применимости. ")
             append("В observation и latency_accounting явно назови знаменатель, единицы, измеренные tp, пропущенные fn и вменённые значения; при расхождении метаданных с расчётом не подтверждай; отметь синтетику/seed/уровни шума. ")
-            append("decision=confirm только если evidence полно/согласовано, units/measurement_protocol/criterion согласованы с кодом, нет пропусков при success, средняя задержка не включает вменённые значения, recall>0 и нет компромисса; иначе revise_hypothesis/close_falsified/needs_more_data. ")
+            append("decision=confirm только если evidence полно/согласовано, units/measurement_protocol/criterion согласованы с кодом, method_fit=direct, meas_source=measured, нет пропусков при success, средняя задержка не включает вменённые значения, recall>0 и нет компромисса; иначе revise_hypothesis/close_falsified/needs_more_data. ")
             append("Не обещай проверку на телефоне как выполненную. Не выбирай confirm при противоречиях.\n")
-            append("ВЕРНИ ТОЛЬКО ОДИН JSON-ОБЪЕКТ (одна строка, без Markdown и без текста до/после, <=1100 символов), заполнив шаблон: ")
+            append("ВЕРНИ ТОЛЬКО ОДИН JSON-ОБЪЕКТ (одна строка, без Markdown и без текста до/после, <=1200 символов), заполнив шаблон: ")
             append("{\"outcome_review\":\"<=20 слов\",\"observation\":\"<=35 слов: что показали метрики\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",")
-            append("\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"flaws\":[\"<=3 по 8 слов\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",")
+            append("\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"method_fit\":\"direct|partial|mismatch\",\"meas_source\":\"measured|assigned|mixed|unclear\",")
+            append("\"flaws\":[\"<=3 по 8 слов\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",")
             append("\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2 по 8 слов\"],\"tradeoffs\":[\"<=2 по 6 слов\"]}. ")
             append("Первый символ ответа — {, последний — }. Не пиши Markdown/списки/заголовки/текст вне JSON; если не хватает места — сокращай формулировки, но верни цельный JSON.")
         }
@@ -409,7 +415,7 @@ object AthenaAgent {
         var lastRespSha = ""
         var lastRaw = ""
         var lastReqText = ""
-        val repairSchema = "{\"outcome_review\":\"<=20 слов\",\"observation\":\"<=35 слов\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"flaws\":[\"<=3\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2\"],\"tradeoffs\":[\"<=2\"]}"
+        val repairSchema = "{\"outcome_review\":\"<=20 слов\",\"observation\":\"<=35 слов\",\"decision\":\"confirm|revise_hypothesis|needs_more_data|close_falsified|close_inconclusive\",\"hypothesis_verdict\":\"supported|refuted|inconclusive|tradeoff\",\"method_fit\":\"direct|partial|mismatch\",\"meas_source\":\"measured|assigned|mixed|unclear\",\"flaws\":[\"<=3\"],\"latency_accounting\":\"<=12 слов\",\"missed_events\":\"<=10 слов\",\"new_hypothesis\":\"<=20 слов или пусто\",\"next_step\":\"<=10 слов\",\"independence\":\"<=10 слов\",\"counterexamples\":[\"<=2\"],\"tradeoffs\":[\"<=2\"]}"
         var userForCall = prompt.user
         var lastFailed = false
         for (round in 0 until 2) {
@@ -428,13 +434,16 @@ object AthenaAgent {
                 return AgentResult(false, errorCode = res.errorCode, message = res.message, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
             }
             val o = res.value!!
-            val a = ExperimentAnalysis(
+            val parsed = ExperimentAnalysis(
                 objStr(o, "outcome_review"), objStr(o, "observation").ifBlank { objStr(o, "outcome_review") },
                 objStr(o, "decision").lowercase().takeIf { it in setOf("confirm", "revise_hypothesis", "needs_more_data", "close_falsified", "close_inconclusive") } ?: "needs_more_data",
                 objStr(o, "new_hypothesis"), objStr(o, "next_step"), objStr(o, "next_experiment_idea"),
                 objStr(o, "hypothesis_verdict").lowercase(), objStr(o, "missed_events"), objStr(o, "latency_accounting"),
                 objStr(o, "independence"), objStrList(o, "counterexamples"), objStrList(o, "tradeoffs"), objStrList(o, "flaws"),
+                objStr(o, "method_fit").ifBlank { objStr(o, "methodFit") },
+                objStr(o, "meas_source").ifBlank { objStr(o, "measurement_source") }.ifBlank { objStr(o, "measSource") },
             )
+            val a = enforceAnalysisScope(parsed)
             if (a.observation.isNotBlank()) {
                 return AgentResult(true, a, provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
             }
@@ -446,6 +455,30 @@ object AthenaAgent {
             lastFailed = true
         }
         return AgentResult(false, errorCode = if (lastFailed) "bad_model_json" else "analysis_incomplete", message = "Анализ не содержит наблюдения.", provider = lastProvider, model = lastModel, requestSha256 = lastReqSha, responseSha256 = lastRespSha, attempts = totalAttempts, rawResponse = lastRaw, requestText = lastReqText)
+    }
+
+    /** Normalize the model's self-critique fields and refuse scientific closure when methodology/measurements do not test the question. */
+    fun enforceAnalysisScope(analysis: ExperimentAnalysis): ExperimentAnalysis {
+        val method = when (analysis.methodFit.trim().lowercase()) {
+            "direct", "прямой" -> "direct"
+            "partial", "частичный", "частично" -> "partial"
+            "mismatch", "несоответствие", "не соответствует" -> "mismatch"
+            else -> "unclear"
+        }
+        val meas = when (analysis.measurementSource.trim().lowercase()) {
+            "measured", "измерено", "измерения" -> "measured"
+            "assigned", "assigned_constants", "константы", "задано" -> "assigned"
+            "mixed", "смешанно" -> "mixed"
+            else -> "unclear"
+        }
+        val scoped = analysis.copy(methodFit = method, measurementSource = meas)
+        if (method == "direct" && meas == "measured") return scoped
+        // A simplified/assigned simulation cannot close the original question or silently replace its hypothesis.
+        return scoped.copy(
+            decision = "needs_more_data",
+            hypothesisVerdict = "inconclusive",
+            newHypothesis = "",
+        )
     }
 
     private fun objStrList(o: JsonObject, name: String): List<String> {

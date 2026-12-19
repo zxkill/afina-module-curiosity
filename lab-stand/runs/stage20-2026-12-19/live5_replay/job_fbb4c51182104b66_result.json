@@ -1,0 +1,107 @@
+{
+  "duplicate": false,
+  "elapsedSec": 1.339,
+  "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "isolation": "docker",
+  "job": {
+    "cpu": 1,
+    "diskMb": 32,
+    "elapsedSec": 1.339,
+    "finishedAt": 1797674410898,
+    "input": "exp_input_dc8764b96a9f4c26.json",
+    "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "isolation": "docker",
+    "jobId": "job_fbb4c51182104b66",
+    "limitUnits": 20,
+    "memoryMb": 256,
+    "outcome": "success",
+    "requestFingerprint": "578a71c00f62c5de4215b3526816708944e1bc19e767924fe0d90060d0c447c6",
+    "reservedUnits": 3,
+    "script": "exp_dc8764b96a9f4c26.py",
+    "scriptSha256": "132c8cee99fc0d1a783238212fd5d5bbc25d948b83775653354dc5c66fc09010",
+    "startedAt": 1797674409547,
+    "status": "done",
+    "timeoutSec": 30,
+    "workspace": "isolated/job_fbb4c51182104b66"
+  },
+  "metrics": {
+    "evidence": {
+      "applicability": "synthetic only",
+      "counterexamples": [
+        "edge"
+      ],
+      "criterion": {
+        "all_of": [
+          {
+            "factor": 0.85,
+            "metric": "fpr_c",
+            "op": "<=",
+            "other_metric": "fpr_b"
+          },
+          {
+            "factor": 1.2,
+            "metric": "lat_c",
+            "op": "<=",
+            "other_metric": "lat_b"
+          }
+        ],
+        "failure_outcome": "falsified",
+        "success_outcome": "success"
+      },
+      "hypothesis_check": "compare fpr and latency dry vs reverb",
+      "label_independence": false,
+      "measurement_protocol": {
+        "feature": "energy threshold",
+        "label": "true end time",
+        "latency_imputed_on": "fn",
+        "latency_measured_on": "tp",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only",
+        "split": "none"
+      },
+      "metric_definitions": {
+        "fpr": "false end rate fp/neg",
+        "lat": "mean end latency ms"
+      },
+      "tradeoffs": [],
+      "units": {
+        "fpr": "fraction",
+        "lat": "ms"
+      },
+      "variants": {
+        "b": {
+          "fn": 0,
+          "fp": 0,
+          "li": 400,
+          "lm": 15.656200000000014,
+          "neg": 400,
+          "pos": 400,
+          "tn": 0,
+          "tp": 400
+        },
+        "c": {
+          "fn": 0,
+          "fp": 0,
+          "li": 400,
+          "lm": 15.656200000000014,
+          "neg": 400,
+          "pos": 400,
+          "tn": 0,
+          "tp": 400
+        }
+      }
+    },
+    "metrics": {
+      "fpr_b": 0.0,
+      "fpr_c": 0.0,
+      "lat_b": 39.14050000000004,
+      "lat_c": 39.14050000000004
+    },
+    "observation": "threshold tuned on reverb reduces false ends",
+    "outcome": "success"
+  },
+  "ok": true,
+  "requestFingerprint": "578a71c00f62c5de4215b3526816708944e1bc19e767924fe0d90060d0c447c6",
+  "resultSha256": "1782c5293e42d676c1416e8408266fc4b3939cf5dcc4cb442d1b4a8168c4efe3",
+  "scriptSha256": "132c8cee99fc0d1a783238212fd5d5bbc25d948b83775653354dc5c66fc09010"
+}

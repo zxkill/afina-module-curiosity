@@ -1,0 +1,107 @@
+{
+  "duplicate": false,
+  "elapsedSec": 0.467,
+  "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "isolation": "docker",
+  "job": {
+    "cpu": 1,
+    "diskMb": 32,
+    "elapsedSec": 0.467,
+    "finishedAt": 1797676314754,
+    "input": "exp_input_3f73a117ca004bea.json",
+    "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "isolation": "docker",
+    "jobId": "job_5c3c053b81ae419b",
+    "limitUnits": 20,
+    "memoryMb": 256,
+    "outcome": "falsified",
+    "requestFingerprint": "c9d55649a6f421217ea09de60d1e18a0dde830944e8573b702f8b0e8480a25fa",
+    "reservedUnits": 3,
+    "script": "exp_3f73a117ca004bea.py",
+    "scriptSha256": "47b6affc9da21923ce1d5bf5e20cd871936cbb2b2f3477b021de9a017996660f",
+    "startedAt": 1797676314278,
+    "status": "done",
+    "timeoutSec": 30,
+    "workspace": "isolated/job_5c3c053b81ae419b"
+  },
+  "metrics": {
+    "evidence": {
+      "applicability": "synthetic only",
+      "counterexamples": [
+        "edge"
+      ],
+      "criterion": {
+        "all_of": [
+          {
+            "factor": 0.85,
+            "metric": "fpr_c",
+            "op": "<=",
+            "other_metric": "fpr_b"
+          },
+          {
+            "factor": 1.2,
+            "metric": "lat_c",
+            "op": "<=",
+            "other_metric": "lat_b"
+          }
+        ],
+        "failure_outcome": "falsified",
+        "success_outcome": "success"
+      },
+      "hypothesis_check": "c fpr<=0.85*b and lat<=1.2*b",
+      "label_independence": false,
+      "measurement_protocol": {
+        "feature": "signal threshold",
+        "label": "talker truth",
+        "latency_imputed_on": "fn",
+        "latency_measured_on": "tp",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only",
+        "split": "single synthetic stream"
+      },
+      "metric_definitions": {
+        "fpr": "false positive rate fp/(fp+tn)",
+        "lat": "mean detection delay ms on tp"
+      },
+      "tradeoffs": [],
+      "units": {
+        "fpr": "fraction",
+        "lat": "ms"
+      },
+      "variants": {
+        "b": {
+          "fn": 87,
+          "fp": 71,
+          "li": 87,
+          "lm": 148,
+          "neg": 165,
+          "pos": 235,
+          "tn": 94,
+          "tp": 148
+        },
+        "c": {
+          "fn": 98,
+          "fp": 63,
+          "li": 98,
+          "lm": 137,
+          "neg": 165,
+          "pos": 235,
+          "tn": 102,
+          "tp": 137
+        }
+      }
+    },
+    "metrics": {
+      "fpr_b": 0.4303030303030303,
+      "fpr_c": 0.38181818181818183,
+      "lat_b": 33.49799380984487,
+      "lat_c": 32.46323071911726
+    },
+    "observation": "threshold tradeoff tested",
+    "outcome": "falsified"
+  },
+  "ok": true,
+  "requestFingerprint": "c9d55649a6f421217ea09de60d1e18a0dde830944e8573b702f8b0e8480a25fa",
+  "resultSha256": "08be9f56a6320e873f9d03a9ba29437ea06ec1e851a8297741bb8ba963390650",
+  "scriptSha256": "47b6affc9da21923ce1d5bf5e20cd871936cbb2b2f3477b021de9a017996660f"
+}

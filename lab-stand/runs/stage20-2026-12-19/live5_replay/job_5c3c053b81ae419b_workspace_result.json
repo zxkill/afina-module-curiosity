@@ -1,0 +1,76 @@
+{
+  "evidence": {
+    "applicability": "synthetic only",
+    "counterexamples": [
+      "edge"
+    ],
+    "criterion": {
+      "all_of": [
+        {
+          "factor": 0.85,
+          "metric": "fpr_c",
+          "op": "<=",
+          "other_metric": "fpr_b"
+        },
+        {
+          "factor": 1.2,
+          "metric": "lat_c",
+          "op": "<=",
+          "other_metric": "lat_b"
+        }
+      ],
+      "failure_outcome": "falsified",
+      "success_outcome": "success"
+    },
+    "hypothesis_check": "c fpr<=0.85*b and lat<=1.2*b",
+    "label_independence": false,
+    "measurement_protocol": {
+      "feature": "signal threshold",
+      "label": "talker truth",
+      "latency_imputed_on": "fn",
+      "latency_measured_on": "tp",
+      "latency_measured_unit": "ms",
+      "latency_metric_basis": "detected_only",
+      "split": "single synthetic stream"
+    },
+    "metric_definitions": {
+      "fpr": "false positive rate fp/(fp+tn)",
+      "lat": "mean detection delay ms on tp"
+    },
+    "tradeoffs": [],
+    "units": {
+      "fpr": "fraction",
+      "lat": "ms"
+    },
+    "variants": {
+      "b": {
+        "fn": 87,
+        "fp": 71,
+        "li": 87,
+        "lm": 148,
+        "neg": 165,
+        "pos": 235,
+        "tn": 94,
+        "tp": 148
+      },
+      "c": {
+        "fn": 98,
+        "fp": 63,
+        "li": 98,
+        "lm": 137,
+        "neg": 165,
+        "pos": 235,
+        "tn": 102,
+        "tp": 137
+      }
+    }
+  },
+  "metrics": {
+    "fpr_b": 0.4303030303030303,
+    "fpr_c": 0.38181818181818183,
+    "lat_b": 33.49799380984487,
+    "lat_c": 32.46323071911726
+  },
+  "observation": "threshold tradeoff tested",
+  "outcome": "falsified"
+}

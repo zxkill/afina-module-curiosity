@@ -1,0 +1,87 @@
+{
+  "evidence": {
+    "criterion": {
+      "all_of": [
+        {
+          "factor": 0.85,
+          "metric": "fpr_c",
+          "op": "<=",
+          "other_metric": "fpr_b"
+        },
+        {
+          "metric": "lat_c",
+          "offset": 20,
+          "op": "<=",
+          "other_metric": "lat_b"
+        },
+        {
+          "metric": "rec_c",
+          "op": ">=",
+          "value": 0.9
+        }
+      ],
+      "applicability": "synthetic drift only",
+      "counterexamples": [
+        "noise spike"
+      ],
+      "failure_outcome": "falsified",
+      "label_independence": "labels fixed by schedule",
+      "success_outcome": "success",
+      "tradeoffs": [
+        "adaptive may raise fn"
+      ]
+    },
+    "hypothesis_check": "adaptive fpr<=0.85*fixed and lat diff<=20ms and rec>=0.9",
+    "measurement_protocol": {
+      "feature": "amp",
+      "label": "activity",
+      "latency_imputed_on": "fn",
+      "latency_measured_on": "tp",
+      "latency_measured_unit": "ms",
+      "latency_metric_basis": "detected_only",
+      "split": "single"
+    },
+    "metric_definitions": {
+      "fpr": "fp/neg",
+      "lat": "mean tp ms",
+      "rec": "tp/pos"
+    },
+    "units": {
+      "fpr": "fraction",
+      "lat": "ms",
+      "rec": "fraction"
+    },
+    "variants": {
+      "b": {
+        "fn": 52,
+        "fp": 44,
+        "li": 52,
+        "lm": 748,
+        "neg": 1200,
+        "pos": 800,
+        "tn": 1156,
+        "tp": 748
+      },
+      "c": {
+        "fn": 49,
+        "fp": 69,
+        "li": 49,
+        "lm": 751,
+        "neg": 1200,
+        "pos": 800,
+        "tn": 1131,
+        "tp": 751
+      }
+    }
+  },
+  "metrics": {
+    "fpr_b": 0.03666666666666667,
+    "fpr_c": 0.0575,
+    "lat_b": 20.0,
+    "lat_c": 20.0,
+    "rec_b": 0.935,
+    "rec_c": 0.93875
+  },
+  "observation": "drift dual talker test",
+  "outcome": "falsified"
+}

@@ -1,0 +1,116 @@
+{
+  "duplicate": false,
+  "elapsedSec": 0.467,
+  "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "isolation": "docker",
+  "job": {
+    "cpu": 1,
+    "diskMb": 32,
+    "elapsedSec": 0.467,
+    "finishedAt": 1797676098621,
+    "input": "exp_input_58f3553a01854b35.json",
+    "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "isolation": "docker",
+    "jobId": "job_f522d0b035e24dbd",
+    "limitUnits": 20,
+    "memoryMb": 256,
+    "outcome": "success",
+    "requestFingerprint": "d8f4d885e8382b9478e2c63f23d1c3f4b8746321cf3e40bfbd053c23bb389075",
+    "reservedUnits": 3,
+    "script": "exp_58f3553a01854b35.py",
+    "scriptSha256": "d80d7afb9918bc0829467cd1d78b8ceddff5f8a4bb67bcf8758af8d9cc745ba9",
+    "startedAt": 1797676098145,
+    "status": "done",
+    "timeoutSec": 30,
+    "workspace": "isolated/job_f522d0b035e24dbd"
+  },
+  "metrics": {
+    "evidence": {
+      "applicability": "synthetic dual talker drift",
+      "counterexamples": "none observed",
+      "criterion": {
+        "all_of": [
+          {
+            "metric": "fpr_c",
+            "op": "<=",
+            "ref": "0.85*fpr_b"
+          },
+          {
+            "metric": "lat_c-lat_b",
+            "op": "<=",
+            "ref": "20"
+          },
+          {
+            "metric": "rec_c",
+            "op": ">=",
+            "ref": "0.90"
+          },
+          {
+            "metric": "rec_b",
+            "op": ">=",
+            "ref": "0.90"
+          }
+        ]
+      },
+      "failure_outcome": "falsified",
+      "hypothesis_check": "fpr_c<=0.85*fpr_b and lat_c-lat_b<=20 and rec>=0.90",
+      "label_independence": "labels random independent of signal",
+      "measurement_protocol": {
+        "feature": "signal amplitude vs threshold",
+        "label": "talker activity 0/1",
+        "latency_imputed_on": "fn",
+        "latency_measured_on": "tp",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only",
+        "split": "single synthetic run"
+      },
+      "metric_definitions": {
+        "fpr": "fp/(fp+tn) fraction",
+        "lat": "mean detection delay ms on tp",
+        "rec": "tp/(tp+fn) fraction"
+      },
+      "success_outcome": "adaptive reduces fpr with bounded latency and high recall",
+      "tradeoffs": "adaptive may add latency",
+      "units": {
+        "fpr": "fraction",
+        "lat": "ms",
+        "rec": "fraction"
+      },
+      "variants": {
+        "b": {
+          "fn": 15,
+          "fp": 8,
+          "li": 15,
+          "lm": 220,
+          "neg": 165,
+          "pos": 235,
+          "tn": 157,
+          "tp": 220
+        },
+        "c": {
+          "fn": 16,
+          "fp": 7,
+          "li": 16,
+          "lm": 189,
+          "neg": 195,
+          "pos": 205,
+          "tn": 188,
+          "tp": 189
+        }
+      }
+    },
+    "metrics": {
+      "fpr_b": 0.048484848484848485,
+      "fpr_c": 0.035897435897435895,
+      "lat_b": 5.109258090982825,
+      "lat_c": 4.6999400527955,
+      "rec_b": 0.9361702127659575,
+      "rec_c": 0.9219512195121952
+    },
+    "outcome": "success"
+  },
+  "ok": true,
+  "requestFingerprint": "d8f4d885e8382b9478e2c63f23d1c3f4b8746321cf3e40bfbd053c23bb389075",
+  "resultSha256": "0bf1b16d95f3cd42bec7b8c8f85bf7f2c2ce0a80d1425e09087f08d9efa26d73",
+  "scriptSha256": "d80d7afb9918bc0829467cd1d78b8ceddff5f8a4bb67bcf8758af8d9cc745ba9"
+}

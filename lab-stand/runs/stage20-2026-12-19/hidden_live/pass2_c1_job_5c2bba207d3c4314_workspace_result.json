@@ -1,0 +1,84 @@
+{
+  "evidence": {
+    "applicability": "synthetic stream only",
+    "counterexamples": [
+      "zero tp guard"
+    ],
+    "criterion": {
+      "all_of": [
+        {
+          "factor": 0.85,
+          "metric": "fpr_c",
+          "offset": 0,
+          "op": "<=",
+          "other_metric": "fpr_b"
+        },
+        {
+          "metric": "rec_c",
+          "op": ">=",
+          "value": 0.92
+        },
+        {
+          "metric": "lat_c",
+          "op": "<=",
+          "value": 35
+        }
+      ],
+      "failure_outcome": "falsified",
+      "success_outcome": "success"
+    },
+    "hypothesis_check": "fpr_c<=0.85*fpr_b and rec_c>=0.92 and lat_c<=35",
+    "label_independence": false,
+    "measurement_protocol": {
+      "feature": "signal score and event time",
+      "label": "synthetic anomaly flag",
+      "latency_imputed_on": "fn",
+      "latency_measured_on": "tp",
+      "latency_measured_unit": "ms",
+      "latency_metric_basis": "detected_only",
+      "split": "same full synthetic set"
+    },
+    "metric_definitions": {
+      "fpr_b": "fp/(fp+tn) fraction",
+      "fpr_c": "fp/(fp+tn) fraction",
+      "lat_c": "mean tp detection time ms",
+      "rec_c": "tp/(tp+fn) fraction"
+    },
+    "tradeoffs": [],
+    "units": {
+      "fpr": "fraction",
+      "lat": "ms",
+      "rec": "fraction"
+    },
+    "variants": {
+      "b": {
+        "fn": 131,
+        "fp": 730,
+        "li": 131,
+        "lm": 700,
+        "neg": 3169,
+        "pos": 831,
+        "tn": 2439,
+        "tp": 700
+      },
+      "c": {
+        "fn": 379,
+        "fp": 155,
+        "li": 379,
+        "lm": 452,
+        "neg": 3169,
+        "pos": 831,
+        "tn": 3014,
+        "tp": 452
+      }
+    }
+  },
+  "metrics": {
+    "fpr_b": 0.23035657936257495,
+    "fpr_c": 0.04891132849479331,
+    "lat_c": 20.153875451095146,
+    "rec_c": 0.5439229843561973
+  },
+  "observation": "paired synthetic threshold test",
+  "outcome": "falsified"
+}
