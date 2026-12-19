@@ -107,6 +107,16 @@ data class HypothesisRevision(
 )
 
 @Serializable
+data class CriteriaRevision(
+    val version: Int,
+    val oldCriteria: String,
+    val newCriteria: String,
+    val reason: String,
+    val attemptId: String = "",
+    val createdAt: Long,
+)
+
+@Serializable
 data class ResearchAttempt(
     val id: String,
     val projectId: String,
@@ -139,6 +149,8 @@ data class ResearchProject(
     val hypothesisVersion: Int = 1,
     val revisions: MutableList<HypothesisRevision> = mutableListOf(),
     val successCriteria: String,
+    val criteriaVersion: Int = 1,
+    val criteriaRevisions: MutableList<CriteriaRevision> = mutableListOf(),
     val stopCondition: String,
     val owner: String = "afina", // afina, owner
     /** active, paused, completed, falsified, inconclusive, stopped */
@@ -1713,8 +1725,21 @@ class CuriosityService(
             val reason = if (observation.isBlank()) "пересмотр после попытки ${attempt.id}" else observation.trim()
             val rewritten = newHypothesis!!.trim()
             revisions += HypothesisRevision(nextVersion, rewritten, reason, attempt.id, "active", now)
-            updated = updated.copy(hypothesis = rewritten, hypothesisVersion = nextVersion, revisions = revisions,
-                successCriteria = newSuccessCriteria?.trim()?.takeIf { it.isNotBlank() } ?: updated.successCriteria)
+            updated = updated.copy(hypothesis = rewritten, hypothesisVersion = nextVersion, revisions = revisions)
+            val newCrit = newSuccessCriteria?.trim()?.takeIf { it.isNotBlank() && it != updated.successCriteria }
+            if (newCrit != null) {
+                val oldCrit = updated.successCriteria
+                val nextCritVersion = updated.criteriaVersion + 1
+                val critRevisions = updated.criteriaRevisions.toMutableList()
+                critRevisions += CriteriaRevision(nextCritVersion, oldCrit, newCrit, reason.take(800), attempt.id, now)
+                updated = updated.copy(
+                    successCriteria = newCrit, criteriaVersion = nextCritVersion, criteriaRevisions = critRevisions,
+                    updatedAt = now,
+                )
+                addJournal(state, userId, updated.topicId, projectId, "criteria_changed",
+                    "Критерии успеха изменены (версия $nextCritVersion): было «${oldCrit.take(500)}», стало «${newCrit.take(500)}». Причина: ${reason.take(600)}. Прежний результат попытки ${attempt.id} сохранён.",
+                    attempt.id, now)
+            }
             addJournal(state, userId, updated.topicId, projectId, "hypothesis_changed",
                 "Гипотеза изменена (версия $nextVersion): ${updated.hypothesis}. Причина: $reason. Прежний результат попытки ${attempt.id} сохранён.", attempt.id, now)
         }
@@ -2020,7 +2045,12 @@ class CuriosityService(
             "oldHypothesis" to (old?.hypothesis ?: ""), "oldVersion" to (old?.version ?: 1),
             "currentHypothesis" to p.hypothesis, "version" to p.hypothesisVersion,
             "changedByObservation" to (changedBy?.reason ?: ""), "changedByAttempt" to (changedBy?.attemptId ?: ""),
-            "successCriteria" to p.successCriteria, "stopCondition" to p.stopCondition,
+            "successCriteria" to p.successCriteria, "criteriaVersion" to p.criteriaVersion,
+            "criteriaRevisions" to p.criteriaRevisions.map {
+                mapOf("version" to it.version, "oldCriteria" to it.oldCriteria, "newCriteria" to it.newCriteria,
+                    "reason" to it.reason, "attemptId" to it.attemptId)
+            },
+            "stopCondition" to p.stopCondition,
             "nextStep" to p.nextStep, "resumeFrom" to p.resumeFromAttemptId,
             "attempts" to p.attempts.map { mapOf("id" to it.id, "step" to it.step, "status" to it.status, "observation" to it.observation) },
             "revisions" to p.revisions.map { mapOf("version" to it.version, "hypothesis" to it.hypothesis, "reason" to it.reason, "status" to it.status) },
@@ -2036,6 +2066,8 @@ class CuriosityService(
         if (!canTellOwner(topic, now)) return null
         if (p.status == "stopped") return null
         val confirmed = p.attempts.lastOrNull { it.status in setOf("success", "falsified", "insufficient_data") } ?: return null
+        // Deterministic audit rejected this analysis (inconsistent/ambiguous/incomplete evidence): do not spread it.
+        if (confirmed.analysisAuditJson.contains("\"publishable\":false")) return null
         if (confirmed.id == p.lastSharedAttemptId) return null // silence without new results
         return "Новое по проекту «${p.question}»: ${outcomeLabel(confirmed.status)} — ${confirmed.observation.ifBlank { confirmed.step }}. Следующий шаг: ${p.nextStep.ifBlank { "уточнить план" }}."
     }

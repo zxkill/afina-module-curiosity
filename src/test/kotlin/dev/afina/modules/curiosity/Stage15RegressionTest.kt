@@ -1,4 +1,4 @@
-﻿package dev.afina.modules.curiosity
+package dev.afina.modules.curiosity
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -17,8 +17,8 @@ class Stage15RegressionTest {
     private val goodUnits = """{"accuracy":"fraction","latency_ms":"ms"}"""
     private val goodProtocol = """{"feature":"predictor score","label":"binary truth","split":"fixed holdout","latency_measured_on":"tp","latency_imputed_on":"fn","latency_measured_unit":"ms","latency_metric_basis":"detected_only"}"""
     private val goodCriterion = """{"all_of":[{"metric":"accuracy","op":">=","value":0.9}],"success_outcome":"success","failure_outcome":"falsified"}"""
-    private val goodMetrics = """{"accuracy":0.9,"latency_ms":12.5}"""
-    private val goodDefinitions = """{"accuracy":"tp/(tp+fn) over holdout","latency_ms":"mean measured detection delay"}"""
+    private val goodMetrics = """{"accuracy":1.0,"latency_ms":12.5}"""
+    private val goodDefinitions = """{"accuracy":"(tp+tn)/(positives+negatives) over holdout","latency_ms":"mean measured detection delay"}"""
 
     private fun result(
         outcome: String = "success",
@@ -56,7 +56,7 @@ class Stage15RegressionTest {
         val negativeVariants = """{"default":{"positives":10,"negatives":10,"tp":11,"fn":-1,"fp":0,"tn":10,"latency_measured_n":11,"latency_imputed_n":0,"latency_imputation_rule":"none"}}"""
         val negative = ExperimentEvaluator.audit(result(
             variants = negativeVariants,
-            metrics = """{"accuracy":0.9}""", units = """{"accuracy":"fraction"}""",
+            metrics = """{"accuracy":1.0}""", units = """{"accuracy":"fraction"}""",
         ))
         assertFalse("negative counters must block confirm: ${negative.blockers}", negative.canConfirm)
         assertTrue(negative.blockers.any { it.startsWith("negative_counter") })
@@ -64,25 +64,25 @@ class Stage15RegressionTest {
         // 3. TP greater than positives cannot be rescued by arithmetic or formula.
         val tooManyPositives = """{"default":{"positives":10,"negatives":10,"tp":11,"fn":0,"fp":0,"tn":10,"latency_measured_n":11,"latency_imputed_n":0,"latency_imputation_rule":"none"}}"""
         val tpOver = ExperimentEvaluator.audit(result(
-            variants = tooManyPositives, metrics = """{"accuracy":0.9}""", units = """{"accuracy":"fraction"}"""))
+            variants = tooManyPositives, metrics = """{"accuracy":1.0}""", units = """{"accuracy":"fraction"}"""))
         assertFalse(tpOver.canConfirm)
         assertTrue(tpOver.blockers.any { it.startsWith("inconsistent_positives") || it.startsWith("tp_exceeds_positives") })
 
         // 4. TP=10, FN=0, but 500 latency measurements for one detection per event is inconsistent.
         val measured500 = """{"default":{"positives":10,"negatives":10,"tp":10,"fn":0,"fp":0,"tn":10,"latency_measured_n":500,"latency_imputed_n":0,"latency_imputation_rule":"none"}}"""
         val latencyCount = ExperimentEvaluator.audit(result(
-            variants = measured500, metrics = """{"accuracy":0.9}""", units = """{"accuracy":"fraction"}"""))
+            variants = measured500, metrics = """{"accuracy":1.0}""", units = """{"accuracy":"fraction"}"""))
         assertFalse("latency measured count must match detections: ${latencyCount.blockers}", latencyCount.canConfirm)
         assertTrue(latencyCount.blockers.any { it.startsWith("latency_measured_n_mismatch") })
 
         // 5. Declared fraction above 1 (recall=1.2) and negative count metrics are invalid.
         val badRate = ExperimentEvaluator.audit(result(
-            metrics = """{"accuracy":0.9,"recall":1.2}""", units = """{"accuracy":"fraction","recall":"fraction"}"""))
+            metrics = """{"accuracy":1.0,"recall":1.2}""", units = """{"accuracy":"fraction","recall":"fraction"}"""))
         assertFalse(badRate.canConfirm)
         assertTrue(badRate.blockers.any { it.contains("recall") && (it.startsWith("metric_out_of_range") || it.startsWith("rate_out_of_range")) })
 
         val negativeMetric = ExperimentEvaluator.audit(result(
-            metrics = """{"accuracy":0.9,"false_stops":-3}""", units = """{"accuracy":"fraction","false_stops":"count"}"""))
+            metrics = """{"accuracy":1.0,"false_stops":-3}""", units = """{"accuracy":"fraction","false_stops":"count"}"""))
         assertFalse(negativeMetric.canConfirm)
         assertTrue(negativeMetric.blockers.any { it.contains("false_stops") })
 

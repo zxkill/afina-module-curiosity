@@ -91,14 +91,18 @@ class Stage16IndependentAcceptanceTest {
         assertTrue(failLatency.blockers.contains("success_without_meeting_criterion"))
 
         val failRecall = eval("success", """{"fpr_control":0.0214,"fpr_candidate":0.0,"rec_candidate":0.90,"lat_candidate":42.5}""",
-            goodVariants, goodUnits, goodProtocol, goodCriterion)
+            """{"control":{"positives":60,"negatives":140,"tp":60,"fn":0,"fp":3,"tn":137,"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"},"candidate":{"positives":60,"negatives":140,"tp":54,"fn":6,"fp":0,"tn":140,"latency_measured_n":54,"latency_imputed_n":6,"latency_imputation_rule":"measured tp only"}}""",
+            goodUnits, goodProtocol, goodCriterion)
         assertFalse(failRecall.canConfirm)
         assertTrue(failRecall.blockers.contains("criterion_failed:rec_candidate >= 0.95"))
+        assertTrue(failRecall.blockers.none { it.startsWith("rec_inconsistent") || it.startsWith("metric_inconsistent") })
 
-        val failFpr = eval("success", """{"fpr_control":0.01,"fpr_candidate":0.02,"rec_candidate":1.0,"lat_candidate":42.5}""",
-            goodVariants, goodUnits, goodProtocol, goodCriterion)
+        val failFpr = eval("success", """{"fpr_control":0.0214,"fpr_candidate":0.5,"rec_candidate":1.0,"lat_candidate":42.5}""",
+            """{"control":{"positives":60,"negatives":140,"tp":60,"fn":0,"fp":3,"tn":137,"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"},"candidate":{"positives":60,"negatives":140,"tp":60,"fn":0,"fp":70,"tn":70,"latency_measured_n":60,"latency_imputed_n":0,"latency_imputation_rule":"measured only"}}""",
+            goodUnits, goodProtocol, goodCriterion)
         assertFalse(failFpr.canConfirm)
         assertTrue(failFpr.blockers.contains("criterion_failed:fpr_candidate <= fpr_control"))
+        assertTrue(failFpr.blockers.none { it.startsWith("metric_inconsistent") })
 
         // Missing metric referenced by criterion cannot be silently treated as zero.
         val missingCritMetric = eval("success", """{"fpr_control":0.0214,"fpr_candidate":0.0,"rec_candidate":1.0}""",

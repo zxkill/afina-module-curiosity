@@ -1136,12 +1136,13 @@ private class CuriosityModule(
                 put("requestSha256", agent.requestSha256); put("responseSha256", agent.responseSha256)
             }, errorCode = res.errorCode)
         }
-        val pub = if (job.outcome in setOf("success", "falsified", "insufficient_data") && updated?.status != "paused") {
+        val pub = if (job.outcome in setOf("success", "falsified", "insufficient_data") && updated?.status != "paused" && audit.publishable) {
             publishFinding(userId, projectId, at)
         } else PublishOutcome(false)
+        val gateNote = if (!audit.publishable) " Находка не передана в дневник и инициативу: детерминированный аудит выявил неполные или противоречивые доказательства." else ""
         val text = "Анализ Афины (${agent.provider}/${agent.model}): ${a.observation}. Решение: ${a.decision}. " +
             "Гипотеза v${updated?.hypothesisVersion ?: 0}. Следующий шаг: ${a.nextStep.ifBlank { updated?.nextStep.orEmpty() }}." +
-            (if (pub.shared) " Находка передана в дневник и инициативу." else "")
+            (if (pub.shared) " Находка передана в дневник и инициативу." else gateNote)
         return ToolCallResult(true, text, buildJsonObject {
             put("projectId", projectId); put("jobId", job.id); put("experimentId", spec.id); put("attemptId", job.attemptId)
             put("decision", a.decision); put("outcomeReview", a.outcomeReview); put("observation", a.observation)
@@ -1151,6 +1152,7 @@ private class CuriosityModule(
             put("counterexamples", buildJsonArray { a.counterexamples.forEach { add(it) } })
             put("tradeoffs", buildJsonArray { a.tradeoffs.forEach { add(it) } })
             put("audit", audit.toJson()); put("auditSummary", audit.summary())
+            put("publishable", audit.publishable); put("dataBlockers", buildJsonArray { audit.dataBlockers.forEach { add(it) } })
             put("blockers", buildJsonArray { audit.blockers.forEach { add(it) } })
             put("hypothesisVersion", updated?.hypothesisVersion ?: 0); put("status", updated?.status ?: "")
             put("provider", agent.provider); put("model", agent.model); put("requestSha256", agent.requestSha256)

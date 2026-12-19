@@ -233,11 +233,11 @@ class Stage13RegressionTest {
     private fun evidenceJson(variants: String, extra: String = ""): String = """
         {
           "outcome": "success",
-          "metrics": {"accuracy": 0.9, "latency_ms": 12.5},
+          "metrics": {"accuracy": 1.0, "latency_ms": 12.5},
           "observation": "synthetic",
           "evidence": {
             "hypothesis_check": "checked against predeclared criterion",
-            "metric_definitions": {"accuracy": "tp/(tp+fn)", "latency_ms": "mean measured latency"},
+            "metric_definitions": {"accuracy": "(tp+tn)/(positives+negatives)", "latency_ms": "mean measured latency"},
             "units": {"accuracy": "fraction", "latency_ms": "ms"},
             "measurement_protocol": {"feature": "synthetic score", "label": "truth", "split": "fixed holdout",
               "latency_measured_on": "tp", "latency_imputed_on": "fn", "latency_measured_unit": "ms",

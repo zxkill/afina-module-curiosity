@@ -27,8 +27,15 @@ data class ExperimentAudit(
     val criterionFailures: List<String> = emptyList(),
     val worsenedComparisons: List<String> = emptyList(),
     val units: Map<String, String> = emptyMap(),
+    val metricChecks: Map<String, String> = emptyMap(),
+    val latencyChecks: Map<String, String> = emptyMap(),
+    val verifiedMetrics: Map<String, Double> = emptyMap(),
 ) {
     val canConfirm: Boolean get() = blockers.isEmpty()
+    /** Blockers that make a finding unreliable, as opposed to a valid negative/tradeoff outcome. */
+    val dataBlockers: List<String> get() = blockers.filter { isDataBlocker(it) }
+    /** Whether this result may be shared as a finding without propagating broken/ambiguous metadata. */
+    val publishable: Boolean get() = evidencePresent && dataBlockers.isEmpty()
     val recommendedDecision: String
         get() = when {
             blockers.any { it.startsWith("zero_recall") || it == "missed_events_with_success" } -> "close_falsified"
@@ -43,17 +50,21 @@ data class ExperimentAudit(
         if (derived.isNotEmpty()) append("; derived=").append(derived.entries.joinToString(", ") { "${it.key}=${rounded(it.value)}" })
         if (missedEvents.isNotEmpty()) append("; missed=").append(missedEvents.entries.joinToString(", ") { "${it.key}=${it.value}" })
         if (imputedLatency.isNotEmpty()) append("; imputed_latency=").append(imputedLatency.entries.joinToString(", ") { "${it.key}=${it.value}" })
+        if (metricChecks.isNotEmpty()) append("; metric_checks=").append(metricChecks.entries.joinToString(", ") { "${it.key}:${it.value}" })
+        if (latencyChecks.isNotEmpty()) append("; latency_checks=").append(latencyChecks.entries.joinToString(", ") { "${it.key}:${it.value}" })
         append("; criterion=").append(criterionPassed ?: "unknown")
         if (criterionFailures.isNotEmpty()) append("; criterion_failures=").append(criterionFailures.joinToString(" | "))
         if (worsenedComparisons.isNotEmpty()) append("; worsened=").append(worsenedComparisons.joinToString(" | "))
         if (blockers.isNotEmpty()) append("; blockers=").append(blockers.joinToString(", "))
         if (notes.isNotEmpty()) append("; notes=").append(notes.joinToString(" | "))
+        append("; publishable=").append(publishable)
         append("; recommended=").append(recommendedDecision)
     }
 
     fun toJson(): String = buildJsonObject {
         put("evidence_present", evidencePresent)
         put("can_confirm", canConfirm)
+        put("publishable", publishable)
         put("recommended_decision", recommendedDecision)
         put("tradeoff_detected", tradeoffDetected)
         put("criterion_passed", criterionPassed)
@@ -61,17 +72,35 @@ data class ExperimentAudit(
         put("worsened_comparisons", buildJsonArray { worsenedComparisons.forEach { add(JsonPrimitive(it)) } })
         put("units", buildJsonObject { units.forEach { (k, v) -> put(k, v) } })
         put("blockers", buildJsonArray { blockers.forEach { add(JsonPrimitive(it)) } })
+        put("data_blockers", buildJsonArray { dataBlockers.forEach { add(JsonPrimitive(it)) } })
         put("notes", buildJsonArray { notes.forEach { add(JsonPrimitive(it)) } })
         put("missing_evidence", buildJsonArray { missingEvidence.forEach { add(JsonPrimitive(it)) } })
         put("metrics", buildJsonObject { metrics.forEach { (k, v) -> put(k, v) } })
+        put("verified_metrics", buildJsonObject { verifiedMetrics.forEach { (k, v) -> put(k, v) } })
         put("derived", buildJsonObject { derived.forEach { (k, v) -> put(k, v) } })
         put("missed_events", buildJsonObject { missedEvents.forEach { (k, v) -> put(k, v) } })
         put("imputed_latency", buildJsonObject { imputedLatency.forEach { (k, v) -> put(k, v) } })
+        put("metric_checks", buildJsonObject { metricChecks.forEach { (k, v) -> put(k, v) } })
+        put("latency_checks", buildJsonObject { latencyChecks.forEach { (k, v) -> put(k, v) } })
         put("tradeoffs", buildJsonArray { tradeoffs.forEach { add(JsonPrimitive(it)) } })
         put("label_independent_of_feature", labelIndependentOfFeature)
     }.toString()
 
     private fun rounded(v: Double): String = if (v == v.toLong().toDouble()) v.toLong().toString() else "%.4f".format(v)
+}
+
+private fun isDataBlocker(blocker: String): Boolean {
+    // Failure to meet the declared criterion (falsified/tradeoff) is a valid scientific result.
+    // These prefixes mean instead that the evidence itself is missing, malformed or contradicts the declared numbers.
+    val allowedNegative = blocker.startsWith("criterion_failed:") ||
+        blocker.startsWith("zero_recall:") ||
+        blocker.startsWith("imputed_latency:") ||
+        blocker == "success_without_meeting_criterion" ||
+        blocker.startsWith("outcome_not_success:falsified") ||
+        blocker.startsWith("tradeoff") ||
+        blocker == "regression_with_success"
+    if (allowedNegative) return false
+    return true
 }
 
 object ExperimentEvaluator {
@@ -88,6 +117,8 @@ object ExperimentEvaluator {
         val scriptResult = extractScriptResult(result)
         val declaredOutcome = str(scriptResult, "outcome")
         val metrics = extractMetrics(scriptResult)
+        val metricTokens = extractMetricTokens(scriptResult)
+        val effectiveMetrics = metrics.toMutableMap()
         val evidence = scriptResult["evidence"] as? JsonObject
         val blockers = mutableListOf<String>()
         val notes = mutableListOf<String>()
@@ -95,6 +126,10 @@ object ExperimentEvaluator {
         val derived = linkedMapOf<String, Double>()
         val missed = linkedMapOf<String, Double>()
         val imputed = linkedMapOf<String, Double>()
+        val metricChecks = linkedMapOf<String, String>()
+        val latencyChecks = linkedMapOf<String, String>()
+        val variantRates = linkedMapOf<String, MutableMap<String, Double>>()
+        val unverifiableMetrics = mutableSetOf<String>()
         val tradeoffLines = mutableListOf<String>()
         val criterionFailures = mutableListOf<String>()
         val worsenedComparisons = mutableListOf<String>()
@@ -246,22 +281,36 @@ object ExperimentEvaluator {
                         notes += "Вариант $name: missed=$declMissed не совпадает с fn=$fnv."
                     }
                     if (fnv >= 0) missed[name] = fnv.toDouble()
+                    val rates = linkedMapOf<String, Double>()
                     if (tpv >= 0 && fnv >= 0 && fpv >= 0 && tnv >= 0 && posv > 0) {
                         val recall = tpv.toDouble() / posv
                         val precision = if (tpv + fpv > 0) tpv.toDouble() / (tpv + fpv) else 0.0
                         val fpr = if (negv > 0) fpv.toDouble() / negv else 0.0
+                        val accuracy = if (posv + negv > 0) (tpv + tnv).toDouble() / (posv + negv) else 0.0
+                        val specificity = if (negv > 0) tnv.toDouble() / negv else 0.0
+                        val fnr = fnv.toDouble() / posv
                         derived["recall_$name"] = recall
                         derived["precision_$name"] = precision
                         derived["false_positive_rate_$name"] = fpr
+                        derived["accuracy_$name"] = accuracy
+                        derived["specificity_$name"] = specificity
+                        derived["false_negative_rate_$name"] = fnr
+                        rates["recall"] = recall
+                        rates["precision"] = precision
+                        if (negv > 0) rates["fpr"] = fpr
+                        rates["accuracy"] = accuracy
+                        if (negv > 0) rates["specificity"] = specificity
+                        rates["fnr"] = fnr
                         if (tpv == 0) {
                             blockers += "zero_recall:$name"
                             if (declaredOutcome == "success") blockers += "zero_recall_hidden_under_success:$name"
                         }
                         if (fnv > 0 && declaredOutcome == "success") blockers += "missed_events_with_success:$name"
-                        validateDeclaredRates(v, name, recall, precision, if (negv > 0) fpr else null, blockers, notes)
+                        validateDeclaredRates(v, name, rates, blockers, notes)
                     } else if (fnv > 0 && declaredOutcome == "success") {
                         blockers += "missed_events_with_success:$name"
                     }
+                    variantRates[name] = rates
                 }
                 // Latency accounting: measured vs imputed missed events, must be present and match counts.
                 val latencyObj = v["latency"] as? JsonObject
@@ -270,6 +319,8 @@ object ExperimentEvaluator {
                 val imputedN = int(v, "latency_imputed_n", "imputed_n", "latency_imputed_count")
                     ?: latencyObj?.let { int(it, "imputed_n", "imputed_count", "imputed") }
                 val rule = str(v, "latency_imputation_rule").ifBlank { str(latencyObj ?: JsonObject(emptyMap()), "imputation_rule", "rule") }
+                val variantBasis = normalizeLatencyBasis(str(v, "latency_metric_basis", "latency_basis", "latency_scope")).ifBlank { protocolLatencyBasis }
+                latencyChecks[name] = "measured_n=${measuredN ?: "missing"};imputed_n=${imputedN ?: "missing"};positives=${positives ?: "missing"};tp=${tp ?: "missing"};fn=${fn ?: "missing"};basis=${variantBasis.ifBlank { "missing" }}"
                 if (measuredN == null || imputedN == null) {
                     blockers += "latency_accounting_missing:$name"
                     missing += "latency_measured_and_imputed:$name"
@@ -279,7 +330,6 @@ object ExperimentEvaluator {
                         blockers += "negative_counter:$name:latency_${bad.joinToString("+")}"
                     }
                     imputed[name] = imputedN.toDouble()
-                    val variantBasis = normalizeLatencyBasis(str(v, "latency_metric_basis", "latency_basis", "latency_scope")).ifBlank { protocolLatencyBasis }
                     if (imputedN > 0) {
                         when (variantBasis) {
                             "detected_only" -> {
@@ -317,6 +367,40 @@ object ExperimentEvaluator {
                 }
             }
 
+            // ---- link every computable top-level rate to its variant, raw counts and calculation
+            val variantNames = variants.keys.toList()
+            for ((metricName, declared) in metrics) {
+                val kind = measureKind(metricName) ?: continue
+                val link = resolveMetricVariant(metricName, variantNames)
+                if (link.ambiguous) {
+                    blockers += "metric_variant_ambiguous:$metricName"
+                    metricChecks[metricName] = "ambiguous_variant"
+                    unverifiableMetrics += metricName
+                    continue
+                }
+                if (link.variant == null) {
+                    blockers += "metric_variant_missing:$metricName"
+                    metricChecks[metricName] = "variant_missing"
+                    unverifiableMetrics += metricName
+                    continue
+                }
+                val computed = variantRates[link.variant]?.get(kind)
+                if (computed == null) {
+                    blockers += "metric_not_computable:$metricName"
+                    metricChecks[metricName] = "variant=${link.variant};not_computable_for_$kind"
+                    unverifiableMetrics += metricName
+                    continue
+                }
+                if (!roundedMatch(declared, metricTokens[metricName], computed)) {
+                    blockers += "metric_inconsistent_with_counts:$metricName:${link.variant}:$computed"
+                    notes += "Метрика $metricName заявлена $declared, но по счётчикам варианта ${link.variant} даёт $computed."
+                    metricChecks[metricName] = "variant=${link.variant};inconsistent:declared=$declared,computed=$computed"
+                } else {
+                    metricChecks[metricName] = "variant=${link.variant};verified=$computed"
+                }
+                effectiveMetrics[metricName] = computed
+            }
+
             // ---- evidence completeness (do not allow confirm on bare numbers).
             if (str(evidence, "hypothesis_check").isBlank()) missing += "hypothesis_check"
             if ((evidence["metric_definitions"] as? JsonObject)?.isEmpty() != false) missing += "metric_definitions"
@@ -347,6 +431,15 @@ object ExperimentEvaluator {
                     missing += "criterion_all_of/outcomes"
                     if (declaredOutcome == "success") blockers += "success_without_criterion"
                 } else {
+                    val definitions = evidence["metric_definitions"] as? JsonObject
+                    val checkedDefs = mutableSetOf<String>()
+                    fun definitionOk(name: String): Boolean {
+                        if (!checkedDefs.add(name)) return true
+                        if (hasMetricDefinition(definitions, name)) return true
+                        blockers += "metric_definition_missing:$name"
+                        missing += "metric_definition:$name"
+                        return false
+                    }
                     var evaluable = true
                     var allPass = true
                     for (el in conditions) {
@@ -362,8 +455,24 @@ object ExperimentEvaluator {
                             evaluable = false
                             continue
                         }
-                        val left = metrics[leftName]
-                        val right = if (rightName.isNotBlank()) metrics[rightName] else rightValue
+                        val leftDefOk = definitionOk(leftName)
+                        val rightDefOk = if (rightName.isNotBlank()) definitionOk(rightName) else true
+                        if (!leftDefOk || !rightDefOk) {
+                            evaluable = false
+                            continue
+                        }
+                        if (leftName in unverifiableMetrics) {
+                            blockers += "criterion_metric_unverifiable:$leftName"
+                            evaluable = false
+                            continue
+                        }
+                        if (rightName.isNotBlank() && rightName in unverifiableMetrics) {
+                            blockers += "criterion_metric_unverifiable:$rightName"
+                            evaluable = false
+                            continue
+                        }
+                        val left = effectiveMetrics[leftName]
+                        val right = if (rightName.isNotBlank()) effectiveMetrics[rightName] else rightValue
                         if (left == null || !left.isFinite()) {
                             blockers += "criterion_metric_missing:$leftName"
                             evaluable = false
@@ -484,6 +593,8 @@ object ExperimentEvaluator {
             tradeoffs = tradeoffLines.distinct(), labelIndependentOfFeature = labelIndependent,
             criterionPassed = criterionPassed, criterionFailures = criterionFailures.distinct(),
             worsenedComparisons = worsenedComparisons.distinct(), units = parsedUnits,
+            metricChecks = metricChecks, latencyChecks = latencyChecks,
+            verifiedMetrics = effectiveMetrics,
         )
     }
 
@@ -523,18 +634,22 @@ object ExperimentEvaluator {
     }
 
     private fun validateDeclaredRates(
-        v: JsonObject, name: String, recall: Double, precision: Double, fpr: Double?,
+        v: JsonObject, name: String, rates: Map<String, Double>,
         blockers: MutableList<String>, notes: MutableList<String>,
     ) {
-        for ((key, computed) in listOf(
-            "recall" to recall, "precision" to precision,
-            "fpr" to fpr, "false_positive_rate" to fpr,
-        )) {
+        val fields = listOf(
+            "recall" to rates["recall"], "precision" to rates["precision"],
+            "fpr" to rates["fpr"], "false_positive_rate" to rates["fpr"],
+            "accuracy" to rates["accuracy"], "specificity" to rates["specificity"],
+            "false_negative_rate" to rates["fnr"], "fnr" to rates["fnr"],
+        )
+        for ((key, computed) in fields) {
             if (computed == null) continue
             val raw = num(v, key) ?: continue
+            val token = rawNumber(v, key)
             if (!raw.isFinite() || raw < 0.0 || raw > 1.0) {
                 blockers += "rate_out_of_range:$name:$key"
-            } else if (kotlin.math.abs(raw - computed) > 1e-3) {
+            } else if (!roundedMatch(raw, token, computed)) {
                 blockers += "rate_inconsistent_with_counts:$name:$key"
                 notes += "Вариант $name: $key=$raw не совпадает с расчётом по счётчикам $computed."
             }
@@ -554,7 +669,7 @@ object ExperimentEvaluator {
             }
         }
         if (countName.containsMatchIn(lower)) return "count"
-        if (fractionName.containsMatchIn(lower)) return "fraction"
+        if (measureKind(metric) != null || fractionName.containsMatchIn(lower)) return "fraction"
         return null
     }
 
@@ -645,6 +760,112 @@ object ExperimentEvaluator {
             if (hasCounts) out["default"] = evidence
         }
         return out
+    }
+
+    private fun extractMetricTokens(scriptResult: JsonObject): Map<String, String> {
+        val out = linkedMapOf<String, String>()
+        val candidates = listOfNotNull(scriptResult["metrics"] as? JsonObject, scriptResult)
+        for (obj in candidates) {
+            for ((k, v) in obj) {
+                val p = v as? JsonPrimitive ?: continue
+                if (p.isString) continue
+                if (p.doubleOrNull == null) continue
+                if (k !in out) out[k] = p.content
+            }
+            if (out.isNotEmpty()) break
+        }
+        return out
+    }
+
+    private fun rawNumber(o: JsonObject, name: String): String? {
+        val p = o[name] as? JsonPrimitive ?: return null
+        if (p.isString) return null
+        if (p.doubleOrNull == null) return null
+        return p.content
+    }
+
+    private fun tokenize(raw: String): List<String> {
+        val spaced = raw.replace(Regex("([a-z0-9])([A-Z])"), "$1 $2").lowercase()
+        return spaced.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotBlank() }
+    }
+
+    private fun containsContiguous(hay: List<String>, needle: List<String>): Boolean {
+        if (needle.isEmpty() || needle.size > hay.size) return false
+        for (i in 0..hay.size - needle.size) {
+            var ok = true
+            for (j in needle.indices) {
+                if (hay[i + j] != needle[j]) { ok = false; break }
+            }
+            if (ok) return true
+        }
+        return false
+    }
+
+    private fun measureKind(metric: String): String? {
+        val toks = tokenize(metric)
+        if (toks.isEmpty()) return null
+        fun hasSeq(vararg seq: String): Boolean = containsContiguous(toks, seq.toList())
+        val set = toks.toSet()
+        return when {
+            hasSeq("false", "positive", "rate") || hasSeq("false", "positive", "fraction") ||
+                hasSeq("false", "positive", "ratio") || "fpr" in set -> "fpr"
+            hasSeq("false", "negative", "rate") || hasSeq("false", "negative", "fraction") ||
+                "fnr" in set || hasSeq("miss", "rate") -> "fnr"
+            hasSeq("true", "positive", "rate") || hasSeq("true", "positive", "fraction") ||
+                "tpr" in set || "recall" in set || "rec" in set || "sensitivity" in set -> "recall"
+            hasSeq("true", "negative", "rate") || "tnr" in set || "specificity" in set -> "specificity"
+            "precision" in set || "ppv" in set -> "precision"
+            "accuracy" in set || "acc" in set -> "accuracy"
+            else -> null
+        }
+    }
+
+    private data class VariantLink(val variant: String?, val ambiguous: Boolean = false)
+
+    private fun resolveMetricVariant(metric: String, variantNames: List<String>): VariantLink {
+        if (variantNames.isEmpty()) return VariantLink(null)
+        val mTokens = tokenize(metric)
+        val matches = variantNames.mapNotNull { name ->
+            val vTokens = tokenize(name)
+            if (vTokens.isNotEmpty() && containsContiguous(mTokens, vTokens)) name to vTokens.size else null
+        }
+        if (matches.isEmpty()) {
+            return if (variantNames.size == 1) VariantLink(variantNames.single()) else VariantLink(null)
+        }
+        val maxLen = matches.maxOf { it.second }
+        val best = matches.filter { it.second == maxLen }.map { it.first }.distinct()
+        return if (best.size == 1) VariantLink(best.single()) else VariantLink(null, ambiguous = true)
+    }
+
+    private fun roundedMatch(declared: Double, token: String?, computed: Double): Boolean {
+        if (!declared.isFinite() || !computed.isFinite()) return false
+        val diff = kotlin.math.abs(declared - computed)
+        if (diff <= 1e-12) return true
+        // Exact boundaries (0 and 1) must not be faked by rounding.
+        if (declared == 0.0 || declared == 1.0) return false
+        val raw = token?.trim()?.lowercase() ?: return diff <= 1e-9
+        val mantissa = raw.substringBefore('e').substringBefore('E')
+        val decimals = mantissa.substringAfter('.', "").length
+        if (decimals <= 0) return diff <= 1e-12
+        val tolerance = 0.5 * Math.pow(10.0, -decimals.toDouble()) + 1e-12
+        return diff <= tolerance
+    }
+
+    private fun hasMetricDefinition(defs: JsonObject?, metric: String): Boolean {
+        if (defs == null) return false
+        val direct = (defs[metric] as? JsonPrimitive)?.contentOrNull?.trim()
+        if (!direct.isNullOrBlank()) return true
+        val mTokens = tokenize(metric)
+        val mKind = measureKind(metric)
+        for ((k, v) in defs) {
+            val text = (v as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            if (text.isBlank()) continue
+            val kTokens = tokenize(k)
+            if (kTokens.isNotEmpty() && containsContiguous(mTokens, kTokens)) return true
+            val kKind = measureKind(k)
+            if (mKind != null && kKind == mKind) return true
+        }
+        return false
     }
 
     private fun int(o: JsonObject, vararg names: String): Int? {
