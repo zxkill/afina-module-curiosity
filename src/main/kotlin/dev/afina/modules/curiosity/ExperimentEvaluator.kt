@@ -846,6 +846,12 @@ object ExperimentEvaluator {
                 (c["value"] ?: c["v"])?.let { co["value"] = it }
                 (c["factor"] ?: c["fc"])?.let { co["factor"] = it }
                 (c["offset"] ?: c["of"])?.let { co["offset"] = it }
+                (c["right"] as? JsonObject)?.let { right ->
+                    if (co["other_metric"] == null) (right["other_metric"] ?: right["metric"])?.let { co["other_metric"] = it }
+                    if (co["factor"] == null) (right["factor"] ?: right["fc"])?.let { co["factor"] = it }
+                    if (co["offset"] == null) (right["offset"] ?: right["of"])?.let { co["offset"] = it }
+                    if (co["value"] == null) right["value"]?.let { co["value"] = it }
+                }
                 JsonObject(co)
             })
         }
