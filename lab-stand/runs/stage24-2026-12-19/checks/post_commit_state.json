@@ -1,0 +1,49 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "CORE-000.7.33/0.7.33",
+    "uptimeS": 21001,
+    "speechReady": true,
+    "database": "ok",
+    "tlsPort": 8443,
+    "httpLoopbackPort": 8091,
+    "apiVersion": "1",
+    "serverId": "BB:6A:CB:18:94:73:48:C9:9E:AC:36:47:E4:C1:8A:33:E0:B3:FD:EC:0A:01:37:69:39:04:9A:0D:28:27:92:2F"
+  },
+  "markerMd5": "d41d8cd98f00b204e9800998ecf8427e  /sdcard/Android/data/dev.afina.core/files/temp_no_access_lock",
+  "core_head": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "core_status": [],
+  "module_status": [],
+  "clients_head": "580af52c20a6fdf94f6a928aee9f931b8188d44b",
+  "clients_status": [
+    "M AGENTS.md",
+    " M README.md",
+    " M android/client/build.gradle.kts",
+    " M android/client/src/main/java/com/fold5/companion/ClientApp.kt",
+    " M android/client/src/main/java/com/fold5/companion/ClientGoogleSetup.kt",
+    " M android/client/src/main/java/com/fold5/companion/ClientIntegrationDetailScreen.kt",
+    " M android/client/src/main/java/com/fold5/companion/ClientIntegrationsScreen.kt",
+    " M android/client/src/main/java/com/fold5/companion/ClientLocalIntents.kt",
+    " M android/client/src/main/java/com/fold5/companion/ClientMailScreen.kt",
+    " M android/client/src/main/java/com/fold5/companion/ClientMemoryScreen.kt",
+    " M android/client/src/main/java/com/fold5/companion/ClientTasksScreen.kt",
+    " M android/client/src/main/java/com/fold5/companion/Models.kt",
+    " M android/client/src/main/java/com/fold5/companion/ServerApi.kt",
+    " M docs/ACCEPTANCE.md",
+    "?? android/client/src/main/java/com/fold5/companion/ModuleClient.kt",
+    "?? android/client/src/test/java/com/fold5/companion/ModuleClientTest.kt",
+    "?? docs/CLIENT_CORE_V1.md",
+    "?? docs/MULTIPLATFORM_CLIENT_SPEC.md",
+    "?? docs/PAUSED.md"
+  ],
+  "stage5_untouched_files": [
+    "AthenaAgent.kt",
+    "CuriosityService.kt",
+    "CuriosityStore.kt",
+    "EntryPoint.kt",
+    "ExperimentEvaluator.kt",
+    "LabExecutorClient.kt",
+    "PublicWeb.kt"
+  ],
+  "module_head_note": "working tree clean at acceptance completion; final commit is git HEAD (amended to include this check snapshot)"
+}

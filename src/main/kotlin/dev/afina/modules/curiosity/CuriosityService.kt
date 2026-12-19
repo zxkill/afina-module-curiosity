@@ -1222,10 +1222,11 @@ class CuriosityService(
                 "Опровержение отклонено: критерий не опровергнут согласованными доказательствами ($reasons). Нужен пересмотр вывода или дополнительные данные.") to null
         }
         val auditContradictory = auditSafe.conflictDetected || !auditSafe.publishable || auditSafe.criterionPassed == null
-        // Contradictory data cannot justify revising the hypothesis or closing the question;
-        // unpublishable/incomplete data cannot close the question. Keep it open as needs_more_data.
+        val criterionValueInvalid = auditSafe.blockers.any { it.startsWith("criterion_condition_") }
+        // Contradictory data or unreadable criterion parameters cannot justify revising the hypothesis or
+        // closing the question; incomplete data cannot close it. Keep the question open as needs_more_data.
         val effectiveDecision = when {
-            auditSafe.conflictDetected && decision == "revise_hypothesis" -> "needs_more_data"
+            (auditSafe.conflictDetected || criterionValueInvalid) && decision == "revise_hypothesis" -> "needs_more_data"
             auditContradictory && decision == "close_inconclusive" -> "needs_more_data"
             else -> decision
         }

@@ -1,0 +1,38 @@
+{
+  "response": {
+    "ok": true,
+    "text": "Тема «Порог детектора конца реплики при двойном говорящем и узкополосной маскировке 2–3 кГц» (вопрос сформирован Афиной): свободный выбор Афины (собственный выбор Афины (сформирован ею с помощью модели opencode-go/deepseek-v4.1-flash)); это её собственный интерес, не приписанный владельцу. Оригинал с датой: https://doi.org/10.1044/1059-0889(2013/12-0072) (2013-06-01). Подтверждённых пересказов: 0, связь не подтверждена у 0; цитирований: 2; противоречие: не подтверждено. Если данных мало, это отмечено как неопределённость, а не как подтверждение.",
+    "data": {
+      "topicId": "top_3a56aefafc1f4432",
+      "title": "Порог детектора конца реплики при двойном говорящем и узкополосной маскировке 2–3 кГц",
+      "originExplanation": "свободный выбор Афины (собственный выбор Афины (сформирован ею с помощью модели opencode-go/deepseek-v4.1-flash)); это её собственный интерес, не приписанный владельцу",
+      "generated": true,
+      "projectId": "prj_be880b02ff7f4c86",
+      "attemptId": "att_a3e0a6be1eb24a28",
+      "queryUsed": "end-of-turn detection narrowband noise masking 2-3 kHz double talker",
+      "wikiQuery": "Порог детектора конца реплики при двойном говорящем и узкополосной маскировке 2–3 кГц",
+      "contraQuery": "end-of-turn detection narrowband noise masking 2-3 kHz double talker critique OR rebuttal OR \"failure to replicate\" OR contradiction",
+      "originalId": "src_08a8685f7b434f49",
+      "originalUrl": "https://doi.org/10.1044/1059-0889(2013/12-0072)",
+      "originalDate": 1370044800000,
+      "retellingVerified": 0,
+      "retellingUnclear": 0,
+      "citingCount": 2,
+      "contradictionStatus": "not_established",
+      "contradictionId": "",
+      "relationAgent": "opencode-go/deepseek-v4.1-flash",
+      "sourceIds": [
+        "src_08a8685f7b434f49",
+        "src_6b0670f6330443b2",
+        "src_180a653d60f24290",
+        "src_f780446a43ec4803",
+        "src_851c4d51140b44d7"
+      ],
+      "diaryEventId": "evt_d222da7699154881",
+      "initiativeId": "ini_59777ea7d0574e19",
+      "shared": true,
+      "warning": "подтверждённых пересказов: 0 (связь не подтверждена у 0); содержательное противоречие не подтверждено (связь отмечена как неопределённая)"
+    },
+    "needsConfirmation": false
+  }
+}

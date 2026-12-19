@@ -1,0 +1,124 @@
+{
+  "total": 29,
+  "passed": 29,
+  "failed": 0,
+  "results": {
+    "valid_positive": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "valid_rounded": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "valid_derived": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "honest_falsified": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "honest_tradeoff": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "valid_equivalent_definitions": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_top_counter_candidate": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_top_counter_baseline": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_counter_wrong_unit": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_variant_alias": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_nested_counts": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_metric_rate_candidate": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_metric_rate_baseline": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_metric_alias": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_unit_generic": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_derived_base": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_derived_declared": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_definition_formula": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_definition_constant": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "valid_symbolic_latency_definition": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_outcome": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "missing_counter": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "missing_unit": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_latency_mismatch": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "label_independent_declared": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "valid_aliases_consistent": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_rounding_unjustified": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "evidence_missing": {
+      "passed": true,
+      "failedChecks": []
+    },
+    "conflict_derived_operation": {
+      "passed": true,
+      "failedChecks": []
+    }
+  },
+  "failures": []
+}

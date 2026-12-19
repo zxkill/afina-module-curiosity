@@ -1,0 +1,223 @@
+{
+  "threshold_strict": {
+    "id": "threshold_strict",
+    "audit": {
+      "canConfirm": false,
+      "publishable": true,
+      "criterionPassed": false,
+      "recommendedDecision": "revise_hypothesis",
+      "blockers": [
+        "criterion_failed:fpr_beta <= fpr_alpha",
+        "outcome_not_success:falsified"
+      ]
+    },
+    "accepted": false,
+    "errorCode": "confirm_not_supported",
+    "decision": "",
+    "before": false,
+    "after": false,
+    "text": "",
+    "diaryContent": "",
+    "initiativeReason": ""
+  },
+  "threshold_comma": {
+    "id": "threshold_comma",
+    "audit": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockers": [
+        "criterion_condition_invalid:fpr_beta:factor:not_numeric",
+        "success_without_verifiable_criterion"
+      ]
+    },
+    "accepted": false,
+    "errorCode": "confirm_not_supported",
+    "decision": "",
+    "before": false,
+    "after": false,
+    "text": "",
+    "diaryContent": "",
+    "initiativeReason": ""
+  },
+  "threshold_invalid": {
+    "id": "threshold_invalid",
+    "audit": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockers": [
+        "criterion_condition_invalid:fpr_beta:factor:not_numeric",
+        "success_without_verifiable_criterion"
+      ]
+    },
+    "accepted": false,
+    "errorCode": "confirm_not_supported",
+    "decision": "",
+    "before": false,
+    "after": false,
+    "text": "",
+    "diaryContent": "",
+    "initiativeReason": ""
+  },
+  "threshold_valid_factor": {
+    "id": "threshold_valid_factor",
+    "audit": {
+      "canConfirm": true,
+      "publishable": true,
+      "criterionPassed": true,
+      "recommendedDecision": "confirm",
+      "blockers": []
+    },
+    "accepted": true,
+    "errorCode": "Анализ записан (confirm); гипотеза v1.",
+    "decision": "confirm",
+    "before": false,
+    "after": true,
+    "text": "Новое по проекту «Can hidden analysis be confirmed from counts?»: подтверждено — FPR decrease by 75%.. Следующий шаг: close.",
+    "diaryContent": "подтверждено. FPR decrease by 75%.. Следующий шаг: close. Вопрос: Can hidden analysis be confirmed from counts?",
+    "initiativeReason": "Новое по проекту «Can hidden analysis be confirmed from counts?»: подтверждено — FPR decrease by 75%.. Следующий шаг: close."
+  },
+  "threshold_missing_optional": {
+    "id": "threshold_missing_optional",
+    "audit": {
+      "canConfirm": true,
+      "publishable": true,
+      "criterionPassed": true,
+      "recommendedDecision": "confirm",
+      "blockers": []
+    },
+    "accepted": true,
+    "errorCode": "Анализ записан (confirm); гипотеза v1.",
+    "decision": "confirm",
+    "before": false,
+    "after": true,
+    "text": "Новое по проекту «Can hidden analysis be confirmed from counts?»: подтверждено — FPR decrease by 75%.. Следующий шаг: close.",
+    "diaryContent": "подтверждено. FPR decrease by 75%.. Следующий шаг: close. Вопрос: Can hidden analysis be confirmed from counts?",
+    "initiativeReason": "Новое по проекту «Can hidden analysis be confirmed from counts?»: подтверждено — FPR decrease by 75%.. Следующий шаг: close."
+  },
+  "threshold_nested_conflict": {
+    "id": "threshold_nested_conflict",
+    "audit": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockers": [
+        "evidence_alias_conflict:criterion[0].factor:top+right"
+      ]
+    },
+    "accepted": false,
+    "errorCode": "confirm_not_supported",
+    "decision": "",
+    "before": false,
+    "after": false,
+    "text": "",
+    "diaryContent": "",
+    "initiativeReason": ""
+  },
+  "threshold_alias_conflict": {
+    "id": "threshold_alias_conflict",
+    "audit": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockers": [
+        "evidence_alias_conflict:criterion[0].factor:factor/fc"
+      ]
+    },
+    "accepted": false,
+    "errorCode": "confirm_not_supported",
+    "decision": "",
+    "before": false,
+    "after": false,
+    "text": "",
+    "diaryContent": "",
+    "initiativeReason": ""
+  },
+  "threshold_equivalent": {
+    "id": "threshold_equivalent",
+    "audit": {
+      "canConfirm": true,
+      "publishable": true,
+      "criterionPassed": true,
+      "recommendedDecision": "confirm",
+      "blockers": []
+    },
+    "accepted": true,
+    "errorCode": "Анализ записан (confirm); гипотеза v1.",
+    "decision": "confirm",
+    "before": false,
+    "after": true,
+    "text": "Новое по проекту «Can hidden analysis be confirmed from counts?»: подтверждено — FPR decrease by 75%.. Следующий шаг: close.",
+    "diaryContent": "подтверждено. FPR decrease by 75%.. Следующий шаг: close. Вопрос: Can hidden analysis be confirmed from counts?",
+    "initiativeReason": "Новое по проекту «Can hidden analysis be confirmed from counts?»: подтверждено — FPR decrease by 75%.. Следующий шаг: close."
+  },
+  "threshold_malformed_offset": {
+    "id": "threshold_malformed_offset",
+    "audit": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockers": [
+        "criterion_condition_invalid:fpr_beta:offset:not_numeric",
+        "success_without_verifiable_criterion"
+      ]
+    },
+    "accepted": false,
+    "errorCode": "confirm_not_supported",
+    "decision": "",
+    "before": false,
+    "after": false,
+    "text": "",
+    "diaryContent": "",
+    "initiativeReason": ""
+  },
+  "threshold_valid_offset": {
+    "id": "threshold_valid_offset",
+    "audit": {
+      "canConfirm": false,
+      "publishable": true,
+      "criterionPassed": false,
+      "recommendedDecision": "revise_hypothesis",
+      "blockers": [
+        "criterion_failed:fpr_beta <= fpr_alpha",
+        "outcome_not_success:falsified"
+      ]
+    },
+    "accepted": false,
+    "errorCode": "confirm_not_supported",
+    "decision": "",
+    "before": false,
+    "after": false,
+    "text": "",
+    "diaryContent": "",
+    "initiativeReason": ""
+  },
+  "threshold_numeric_claim": {
+    "id": "threshold_numeric_claim",
+    "audit": {
+      "canConfirm": false,
+      "publishable": false,
+      "criterionPassed": null,
+      "recommendedDecision": "needs_more_data",
+      "blockers": [
+        "criterion_failed:fpr_beta <= fpr_alpha",
+        "outcome_contradicts_criterion",
+        "success_without_meeting_criterion"
+      ]
+    },
+    "accepted": false,
+    "errorCode": "confirm_not_supported",
+    "decision": "",
+    "before": false,
+    "after": false,
+    "text": "",
+    "diaryContent": "",
+    "initiativeReason": ""
+  }
+}

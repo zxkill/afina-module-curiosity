@@ -1,0 +1,320 @@
+{
+  "total": 52,
+  "changed": [
+    {
+      "id": "actual_worse",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "honest_worse",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "bad_latency",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "missing_outcome",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "contradiction_in_variant",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "hidden_rounding_unjustified",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "hidden_tamper_right_side",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "hidden_tamper_left_side_fails_criterion",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "hidden_old_live4_replay",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "hidden_variant_rate_contradiction",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "hidden_outcome_contradiction",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "fpr_reduction_false",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "fpr_mean_false",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "fpr_mean_honest",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "direct_mismatch",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "direct_match",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "inflated_nested_false",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "rounding_bad",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": true,
+        "recommendedDecision": "needs_more_data"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "forged_direct_rate",
+      "old": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "fp_incorrect",
+      "old": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    },
+    {
+      "id": "ratio_fp_incorrect",
+      "old": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm"
+      },
+      "new": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data"
+      }
+    }
+  ]
+}

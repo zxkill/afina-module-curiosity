@@ -1,0 +1,153 @@
+{
+  "total": 25,
+  "passed": 25,
+  "failed": 0,
+  "checks": {
+    "cycle_connect_docker": true,
+    "cycle_self_question_created": true,
+    "cycle_generated_trace_saved": true,
+    "cycle_explore_created_project": true,
+    "cycle_experiments_present": true,
+    "c1_ids_present": true,
+    "c1_artifact_files_present": true,
+    "c1_executor_docker_isolation": true,
+    "c1_script_sha_matches": true,
+    "c1_workspace_result_sha_matches": true,
+    "c1_recalc_rates_match": true,
+    "c1_criterion_recalc_consistent": true,
+    "c1_decision_consistent_with_criterion": true,
+    "c1_no_false_publication": true,
+    "c1_open_not_shared": true,
+    "c1_open_absent_from_diary": true,
+    "c1_code_evidence_verbatim": true,
+    "c1_explain_journal_ok": true,
+    "c1_explain_matches_decision": true,
+    "c2_author_failed_recorded": true,
+    "retraction_forget_ok": true,
+    "retraction_diary_before_missing": true,
+    "retraction_diary_after_clean": true,
+    "retraction_initiative_closed": true,
+    "retraction_explain_journal_sources_clean": true
+  },
+  "failures": [],
+  "cycles": [
+    {
+      "cycle": 1,
+      "experimentId": "exp_00f2a74ad4804b9b",
+      "jobId": "job_bb8e0870cd9f45a7",
+      "jobOutcome": "insufficient_data",
+      "declaredOutcome": null,
+      "expectedOutcome": "failure",
+      "allPass": false,
+      "conditions": [
+        {
+          "metric": "fpr_n",
+          "op": "<=",
+          "other_metric": "fpr_w",
+          "factor": 0.85,
+          "offset": 0.0,
+          "left": 0.075,
+          "right": 0.03825,
+          "passed": false
+        },
+        {
+          "metric": "lat_n",
+          "op": "<=",
+          "other_metric": "lat_w",
+          "factor": 1.0,
+          "offset": 20,
+          "left": 6.277373760217491,
+          "right": 24.69666355760523,
+          "passed": true
+        },
+        {
+          "metric": "rec_n",
+          "op": ">=",
+          "other_metric": null,
+          "factor": 1.0,
+          "offset": 0.0,
+          "left": 0.605,
+          "right": 0.9,
+          "passed": false
+        },
+        {
+          "metric": "rec_w",
+          "op": ">=",
+          "other_metric": null,
+          "factor": 1.0,
+          "offset": 0.0,
+          "left": 0.63,
+          "right": 0.9,
+          "passed": false
+        }
+      ],
+      "metricRecalc": {
+        "fpr_n": {
+          "declared": 0.075,
+          "recalc": 0.075,
+          "diff": 0.0
+        },
+        "fpr_w": {
+          "declared": 0.045,
+          "recalc": 0.045,
+          "diff": 0.0
+        },
+        "rec_n": {
+          "declared": 0.605,
+          "recalc": 0.605,
+          "diff": 0.0
+        },
+        "rec_w": {
+          "declared": 0.63,
+          "recalc": 0.63,
+          "diff": 0.0
+        }
+      },
+      "decision": "needs_more_data",
+      "publishable": false,
+      "shared": false,
+      "codeEvidence": [
+        "R.gauss(0,1)+(i%2)*1.2+R.gauss(0,1)",
+        "ls+=abs(s-th)*10"
+      ]
+    },
+    {
+      "cycle": 2,
+      "authorFailed": true,
+      "authorAttempts": 6,
+      "attemptErrorCodes": [
+        "experiment_draft_incomplete",
+        "bad_model_json",
+        "experiment_draft_incomplete",
+        "experiment_draft_incomplete",
+        "experiment_draft_incomplete",
+        "experiment_draft_incomplete"
+      ]
+    }
+  ],
+  "retraction": {
+    "topicId": "top_3a56aefafc1f4432",
+    "projectId": "prj_be880b02ff7f4c86",
+    "experimentDiaryInitiativeIds": [
+      {
+        "cycle": "explore",
+        "diaryEventId": "evt_d222da7699154881",
+        "initiativeId": "ini_59777ea7d0574e19"
+      }
+    ],
+    "forgetOk": true,
+    "forgetText": "Тема и зависимые материалы отозваны; повторно без вашей явной просьбы она не появится. Исполнитель подтвердил удалённых операций: 1.",
+    "diaryBeforeContainsAny": true,
+    "diaryAfterContainsAny": false,
+    "initiativeBeforeContainsAny": true,
+    "initiativeAfterOpenAny": false,
+    "initiativeAfterStatuses": {
+      "ini_59777ea7d0574e19": [
+        "closed"
+      ]
+    },
+    "explainAfterText": "Проект не найден.",
+    "journalAfterText": "Записей проекта нет.",
+    "sourcesAfterText": "Источников нет."
+  }
+}

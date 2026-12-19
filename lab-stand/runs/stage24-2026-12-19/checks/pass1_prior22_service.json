@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "rawNeutral": true,
+  "conflictReviseCoerced": true,
+  "conflictCloseCoerced": true,
+  "honestRevisionVerifiedNote": true,
+  "correctionRollback": true,
+  "confirmNoStale": true,
+  "closeFalsifiedTransition": true,
+  "openCaveatReopen": true,
+  "legacySchema3Blocked": true,
+  "signatureCleared": true,
+  "legacyMarkUpdateOverload": true,
+  "independentRecalc": true
+}

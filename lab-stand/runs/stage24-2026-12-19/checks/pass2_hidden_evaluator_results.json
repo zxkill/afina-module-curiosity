@@ -1,0 +1,3820 @@
+{
+  "total": 118,
+  "passed": 118,
+  "failed": 0,
+  "results": {
+    "valid_75_req75_boundary": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_75_req70": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "honest_fail_75_req80": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": true,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "criterion_failed:fpr_south <= fpr_north",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "false_success_75_req80": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_failed:fpr_south <= fpr_north",
+          "outcome_contradicts_criterion",
+          "success_without_meeting_criterion"
+        ],
+        "dataBlockers": [
+          "outcome_contradicts_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_missing_factor_default_one": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_missing_offset_default_zero": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_explicit_zero_offset": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "honest_zero_factor_fail": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": true,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "criterion_failed:fpr_south <= fpr_north",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "false_zero_factor_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_failed:fpr_south <= fpr_north",
+          "outcome_contradicts_criterion",
+          "success_without_meeting_criterion"
+        ],
+        "dataBlockers": [
+          "outcome_contradicts_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_factor_offset_combo": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_numeric_string_factor": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_ge_direction": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "honest_ge_fail": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": true,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "criterion_failed:fpr_south >= fpr_north",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_value_boundary": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "honest_value_fail": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": true,
+        "criterionPassed": false,
+        "recommendedDecision": "revise_hypothesis",
+        "blockers": [
+          "criterion_failed:fpr_south <= 0.03",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_short_aliases": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_factor_fc_equivalent": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_factor_fc_string_equivalent": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_factor_fc": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "conflictDetected": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "evidence_alias_conflict:criterion[0].factor:factor/fc"
+        ],
+        "dataBlockers": [
+          "evidence_alias_conflict:criterion[0].factor:factor/fc"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_factor_fc_bad_alt": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "conflictDetected": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "evidence_alias_conflict:criterion[0].factor:factor/fc",
+          "outcome_contradicts_criterion",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "evidence_alias_conflict:criterion[0].factor:factor/fc",
+          "outcome_contradicts_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_comma_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_comma_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_comma_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_bad_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_bad_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_bad_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_empty_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_empty_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_empty_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_blank_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_blank_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_blank_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_null_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:null",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:null",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_null_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:null",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:null"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_null_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:null",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:null",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_true_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_true_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_true_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_array_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_array_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_array_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_object_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_object_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_object_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_number",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_nan_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_nan_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_nan_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_infinity_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_infinity_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_infinity_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_overflow_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_non_finite:fpr_south:factor",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_non_finite:fpr_south:factor",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_overflow_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_non_finite:fpr_south:factor",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_non_finite:fpr_south:factor"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_overflow_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_non_finite:fpr_south:factor",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_non_finite:fpr_south:factor",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_hex_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_hex_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_factor_hex_ge_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_comma_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_comma_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_bad_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_bad_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_null_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:null",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:null",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_null_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:null",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:null"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_empty_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_empty_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:empty",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:empty"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_bool_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_offset_bool_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_comma_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_comma_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_bad_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_bad_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_null_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:null",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:null",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_null_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:null",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:null"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_empty_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:empty",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_empty_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:empty",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:empty"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_bool_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_bool_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_overflow_success": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_non_finite:fpr_south:value",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_non_finite:fpr_south:value",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_value_overflow_falsified": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_non_finite:fpr_south:value",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_non_finite:fpr_south:value"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_short_fc_bad": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_fc_null_only": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:null",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:null"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_short_fc": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_short_of": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_value_with_other": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_ambiguous:fpr_south",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_ambiguous:fpr_south",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_bad_value_with_other": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_value_with_factor": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_ambiguous:fpr_south",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_ambiguous:fpr_south",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_value_with_bad_factor": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_value_other_null": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:other_metric:invalid",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:other_metric:invalid",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_right_long": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_right_metric_key": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_right_short": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_right_short_offset": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_right_duplicate_equal": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_right_value_short": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_right_value_bad": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:value:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_right_duplicate": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "conflictDetected": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "evidence_alias_conflict:criterion[0].right.factor:factor/fc",
+          "evidence_alias_conflict:criterion[0].factor:top+right"
+        ],
+        "dataBlockers": [
+          "evidence_alias_conflict:criterion[0].right.factor:factor/fc",
+          "evidence_alias_conflict:criterion[0].factor:top+right"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_null": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_string": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_array": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_empty": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_unknown": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:right:not_object"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_bad_factor": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_bad_offset": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:offset:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_null_factor": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:null",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:null"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_top_right_same": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_top_right_string_equiv": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_top_right": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "conflictDetected": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "evidence_alias_conflict:criterion[0].factor:top+right"
+        ],
+        "dataBlockers": [
+          "evidence_alias_conflict:criterion[0].factor:top+right"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_top_right_both_bad": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_right_factor_only": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric",
+          "outcome_not_success:falsified"
+        ],
+        "dataBlockers": [
+          "criterion_condition_invalid:fpr_south:factor:not_numeric"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_top_and_right_other_same": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_top_value_right_other": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_ambiguous:fpr_south",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_ambiguous:fpr_south",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_top_other_right_value": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "criterion_condition_ambiguous:fpr_south",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "criterion_condition_ambiguous:fpr_south",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_criterion_short_aliases": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "conflict_criterion_all_duplicate": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "conflictDetected": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "evidence_alias_conflict:criterion.all_of:all_of/all"
+        ],
+        "dataBlockers": [
+          "evidence_alias_conflict:criterion.all_of:all_of/all"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_variant_rate": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "rate_invalid:north:recall:not_numeric",
+          "metric_variant_invalid:fpr_north:north",
+          "criterion_metric_unverifiable:fpr_north",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "rate_invalid:north:recall:not_numeric",
+          "metric_variant_invalid:fpr_north:north",
+          "criterion_metric_unverifiable:fpr_north",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_variant_rate": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_comparison_number": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "comparison_incomplete:fpr"
+        ],
+        "dataBlockers": [
+          "comparison_incomplete:fpr"
+        ],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "valid_comparison_number": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "dataBlockersEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": "confirm",
+        "blockers": [],
+        "dataBlockers": [],
+        "verified": {
+          "fpr_north": 0.16,
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    },
+    "invalid_metric_number": {
+      "passed": true,
+      "checks": {
+        "canConfirm": true,
+        "publishable": true,
+        "criterionPassed": true,
+        "recommendedDecision": true,
+        "conflictDetected": true,
+        "dataBlockersNonEmpty": true,
+        "schema3": true,
+        "verifiedMetrics": true,
+        "metricChecks": true,
+        "dataBlockersConsistent": true
+      },
+      "actual": {
+        "canConfirm": false,
+        "publishable": false,
+        "criterionPassed": null,
+        "recommendedDecision": "needs_more_data",
+        "blockers": [
+          "metric_variant_missing:fpr_north",
+          "criterion_metric_unverifiable:fpr_north",
+          "success_without_verifiable_criterion"
+        ],
+        "dataBlockers": [
+          "metric_variant_missing:fpr_north",
+          "criterion_metric_unverifiable:fpr_north",
+          "success_without_verifiable_criterion"
+        ],
+        "verified": {
+          "fpr_south": 0.04,
+          "recall_south": 1.0,
+          "lat_south": 31.5
+        }
+      }
+    }
+  },
+  "failures": []
+}

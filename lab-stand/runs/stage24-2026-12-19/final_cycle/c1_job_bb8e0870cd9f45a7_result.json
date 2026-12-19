@@ -1,0 +1,120 @@
+{
+  "duplicate": false,
+  "elapsedSec": 2.314,
+  "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "isolation": "docker",
+  "job": {
+    "cpu": 1,
+    "diskMb": 32,
+    "elapsedSec": 2.314,
+    "finishedAt": 1797696772538,
+    "input": "exp_input_00f2a74ad4804b9b.json",
+    "inputSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "isolation": "docker",
+    "jobId": "job_bb8e0870cd9f45a7",
+    "limitUnits": 20,
+    "memoryMb": 256,
+    "outcome": "insufficient_data",
+    "requestFingerprint": "4147cc8e0919c4d35b9148eb92dc76d3cb583d4175d5bfda4363a87cc1bccb5d",
+    "reservedUnits": 3,
+    "script": "exp_00f2a74ad4804b9b.py",
+    "scriptSha256": "5073206bb7bb1549a191e96d34c4423802d8fbab0eab24bd240a66708ab64219",
+    "startedAt": 1797696770214,
+    "status": "done",
+    "timeoutSec": 30,
+    "workspace": "isolated/job_bb8e0870cd9f45a7"
+  },
+  "metrics": {
+    "evidence": {
+      "applicability": "synthetic only",
+      "counterexamples": [
+        "noise shift may inflate fpr"
+      ],
+      "criterion": {
+        "all_of": [
+          {
+            "factor": 0.85,
+            "metric": "fpr_n",
+            "op": "<=",
+            "other_metric": "fpr_w"
+          },
+          {
+            "metric": "lat_n",
+            "offset": 20,
+            "op": "<=",
+            "other_metric": "lat_w"
+          },
+          {
+            "metric": "rec_n",
+            "op": ">=",
+            "value": 0.9
+          },
+          {
+            "metric": "rec_w",
+            "op": ">=",
+            "value": 0.9
+          }
+        ],
+        "failure_outcome": "failure",
+        "success_outcome": "success"
+      },
+      "hypothesis_check": "paired fpr and latency criteria",
+      "label_independence": "labels fixed synthetic parity",
+      "measurement_protocol": {
+        "feature": "band energy score",
+        "label": "synthetic talker event",
+        "latency_imputed_on": "fn",
+        "latency_measured_on": "tp",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only",
+        "split": "single fixed set"
+      },
+      "metric_definitions": {
+        "fpr": "fp/(fp+tn) fraction",
+        "lat": "mean abs(s-th)*10 ms over tp",
+        "rec": "tp/(tp+fn) fraction"
+      },
+      "tradeoffs": "latency vs recall",
+      "units": {
+        "fpr": "fraction",
+        "lat": "ms",
+        "rec": "fraction"
+      },
+      "variants": {
+        "n": {
+          "fn": 79,
+          "fp": 15,
+          "li": 0.0,
+          "lm": 6.277373760217491,
+          "neg": 200,
+          "pos": 200,
+          "tn": 185,
+          "tp": 121
+        },
+        "w": {
+          "fn": 74,
+          "fp": 9,
+          "li": 0.0,
+          "lm": 4.696663557605231,
+          "neg": 200,
+          "pos": 200,
+          "tn": 191,
+          "tp": 126
+        }
+      }
+    },
+    "metrics": {
+      "fpr_n": 0.075,
+      "fpr_w": 0.045,
+      "lat_n": 6.277373760217491,
+      "lat_w": 4.696663557605231,
+      "rec_n": 0.605,
+      "rec_w": 0.63
+    },
+    "ok": false
+  },
+  "ok": true,
+  "requestFingerprint": "4147cc8e0919c4d35b9148eb92dc76d3cb583d4175d5bfda4363a87cc1bccb5d",
+  "resultSha256": "f41f07371565241db30a4a23cac7256779e5eaa7d11a7bf2d0ee39c8b6f3331b",
+  "scriptSha256": "5073206bb7bb1549a191e96d34c4423802d8fbab0eab24bd240a66708ab64219"
+}

@@ -1,0 +1,8 @@
+{
+  "jarSha256": "c4f2332f93e6579d5baa04ace010de908c9388b1a75d9f0e3d5fb8eb0ead3f96",
+  "dexSha256": "e89bf2f84ac651dab89615ba385a2ab7e7d0b316d1632784194fbb13f6279852",
+  "manifest": "0.3.6",
+  "auditCases": 11,
+  "serviceCases": 11,
+  "allReview23": 92
+}

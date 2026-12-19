@@ -1,0 +1,47 @@
+{
+  "http": 200,
+  "response": {
+    "installed": true,
+    "message": "Модуль «Любознательность» установлен.",
+    "moduleId": "curiosity",
+    "signatureOk": true
+  },
+  "integrationsHttp": 200,
+  "modules": [
+    {
+      "id": "time",
+      "version": "1.0.0",
+      "status": "connected",
+      "signatureOk": null,
+      "enabled": true
+    },
+    {
+      "id": "android-device",
+      "version": "1.0.0",
+      "status": "connected",
+      "signatureOk": null,
+      "enabled": true
+    },
+    {
+      "id": "curiosity",
+      "version": "0.3.6",
+      "status": "connected",
+      "signatureOk": null,
+      "enabled": true
+    },
+    {
+      "id": "memory",
+      "version": "0.5.3",
+      "status": "connected",
+      "signatureOk": null,
+      "enabled": true
+    },
+    {
+      "id": "tasks",
+      "version": "0.1.2",
+      "status": "connected",
+      "signatureOk": null,
+      "enabled": true
+    }
+  ]
+}

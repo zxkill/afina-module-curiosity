@@ -1,0 +1,6311 @@
+{
+  "outcome": "accepted_lab_candidate",
+  "attempt": 24,
+  "criteriaPassed": {
+    "candidate_core_tests_pass": true,
+    "candidate_core_tests": {
+      "passed": 150,
+      "failed": 0
+    },
+    "positive_empty_recognized": true,
+    "positive_answer_recognized": true,
+    "positive_other_answer_recognized": true,
+    "baseline_compat_preserved": true,
+    "negative_near_rejected": true,
+    "negative_particle_rejected": true,
+    "negative_negation_rejected": true,
+    "negative_unknown_rejected": true,
+    "negative_echo_rejected": true,
+    "round3_dataset_preserved": true,
+    "round3_dataset_behavior": {
+      "passed": 61,
+      "total": 61
+    },
+    "false_positives": 0,
+    "false_negatives": 0,
+    "positive_answer_passed": 29,
+    "positive_empty_passed": 29,
+    "group_counts": {
+      "positive_empty": {
+        "total": 29,
+        "passed": 29
+      },
+      "positive_answer": {
+        "total": 29,
+        "passed": 29
+      },
+      "positive_other_answer": {
+        "total": 8,
+        "passed": 8
+      },
+      "baseline_compat": {
+        "total": 3,
+        "passed": 3
+      },
+      "negative_near": {
+        "total": 46,
+        "passed": 46
+      },
+      "negative_particle": {
+        "total": 20,
+        "passed": 20
+      },
+      "negative_negation": {
+        "total": 16,
+        "passed": 16
+      },
+      "negative_unknown": {
+        "total": 22,
+        "passed": 22
+      },
+      "negative_echo": {
+        "total": 10,
+        "passed": 10
+      }
+    },
+    "baseline_behavior": {
+      "passed": 137,
+      "total": 183
+    },
+    "round2_candidate_behavior_negative": {
+      "passed": 159,
+      "total": 183,
+      "failedCaseIds": [
+        "r4_near_empty_1",
+        "r4_near_answer_1",
+        "r4_near_empty_2",
+        "r4_near_answer_2",
+        "r4_near_empty_3",
+        "r4_near_answer_3",
+        "r4_near_empty_4",
+        "r4_near_answer_4",
+        "r4_near_empty_5",
+        "r4_near_answer_5",
+        "r4_near_empty_6",
+        "r4_near_answer_6",
+        "r4_near_empty_9",
+        "r4_near_answer_9",
+        "r4_near_empty_14",
+        "r4_near_answer_14",
+        "r4_near_empty_15",
+        "r4_near_answer_15",
+        "r4_near_empty_17",
+        "r4_near_answer_17",
+        "r4_near_empty_21",
+        "r4_near_answer_21",
+        "r4_near_empty_23",
+        "r4_near_answer_23"
+      ]
+    },
+    "round3_candidate_behavior_negative": {
+      "passed": 158,
+      "total": 183,
+      "failedCaseIds": [
+        "r4_pos_answer_t_perestan",
+        "r4_pos_answer_t_afina_perestan",
+        "r4_pos_answer_t_perestan_polite",
+        "r4_pos_answer_t_front_polite_perestan",
+        "r4_pos_answer_t_perestan_uzhe",
+        "r4_pos_answer_t_afina_perestan_polite",
+        "r4_pos_answer_t_perestante",
+        "r4_pos_answer_t_otstan",
+        "r4_pos_answer_t_afina_otstan",
+        "r4_pos_answer_t_otstante",
+        "r4_pos_answer_t_pomolchi",
+        "r4_pos_answer_t_afina_pomolchi",
+        "r4_pos_answer_t_pomolchite",
+        "r4_pos_answer_t_umolkni",
+        "r4_pos_answer_t_umolknite",
+        "r4_particle_empty_1",
+        "r4_particle_empty_2",
+        "r4_particle_empty_3",
+        "r4_answer_positive_1",
+        "r4_answer_positive_2",
+        "r4_answer_positive_3",
+        "r4_answer_positive_5",
+        "r4_answer_positive_6",
+        "r4_answer_positive_7",
+        "r4_answer_positive_8"
+      ]
+    },
+    "athena_counterexamples_all_match": true,
+    "athena_counterexamples_total": 4,
+    "athena_counterexamples_new_count": 3,
+    "athena_counterexamples_new_enough": true,
+    "module_compat_all_ok": true,
+    "module_compat_issues": [],
+    "module_compat_modules": [
+      "curiosity",
+      "email",
+      "experiments",
+      "memory",
+      "shopping",
+      "tasks",
+      "weather"
+    ],
+    "module_preexisting_failures": {
+      "weather": {
+        "baseline": [
+          "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+        ],
+        "candidate": [
+          "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+        ]
+      }
+    },
+    "all_passed": true
+  },
+  "baseCommit": "14ae230d0d3d76f4782490dae74861012d6d2365f635ff95983c739d634f11d9",
+  "datasetSha256": "9e4b81da28e1fcb4a0b85b47c6dc0d0f920b5c1fd0182c9d04c3259c56744644",
+  "criteriaSha256": "451b3e9d67149863e1e5816afe218bcc5d663794bb8b385d5d59033133374b2e",
+  "baselineBehavior": {
+    "total": 183,
+    "passed": 137,
+    "failed": 46,
+    "truePositives": 23,
+    "falsePositives": 0,
+    "trueNegatives": 114,
+    "falseNegatives": 46,
+    "cases": [
+      {
+        "id": "r4_pos_empty_b_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_afina_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_afina_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_polite_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_polite_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_front_polite_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_front_polite_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_english_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_english_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_hvatit",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_hvatit",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_tiho",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_tiho",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_otmena",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_otmena",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_prekratite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_prekratite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_dovolno",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_dovolno",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_afina_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_perestan_polite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_perestan_polite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_front_polite_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_front_polite_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_perestan_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_perestan_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_perestan_polite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_afina_perestan_polite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_perestante",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_perestante",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_otstan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_otstan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_otstan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_afina_otstan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_otstante",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_otstante",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_pomolchi",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_pomolchi",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_pomolchi",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_afina_pomolchi",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_pomolchite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_pomolchite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_umolkni",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_umolkni",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_umolknite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_umolknite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_hvatit_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_hvatit_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_hvatit_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_afina_hvatit_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_zamolchi_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_zamolchi_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_zamolchite_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_answer_t_zamolchite_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_1",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_1",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_2",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_2",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_3",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_3",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_4",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_4",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_5",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_5",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_6",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_6",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_7",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_7",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_8",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_8",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_9",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_9",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_10",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_10",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_11",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_11",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_12",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_12",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_13",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_13",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_14",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_14",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_15",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_15",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_16",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_16",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_17",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_17",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_18",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_18",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_19",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_19",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_20",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_20",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_21",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_21",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_22",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_22",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_23",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_23",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_1",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_1",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_2",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_2",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_3",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_3",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_4",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_4",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_5",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_5",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_6",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_6",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_7",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_7",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_8",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_8",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_9",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_9",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_10",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_10",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_1",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_1",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_2",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_2",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_3",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_3",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_4",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_4",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_5",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_5",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_6",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_6",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_7",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_7",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_8",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_8",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_1",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_1",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_2",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_2",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_3",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_3",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_4",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_4",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_5",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_5",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_6",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_6",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_7",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_7",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_8",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_8",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_9",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_9",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_10",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_10",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_11",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_11",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_1",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_2",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_3",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_4",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_5",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_6",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_7",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_8",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_9",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_10",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_1",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_2",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_3",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_4",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_5",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_6",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_7",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_8",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_legacy_typo_1",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_2",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_3",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  "round2CandidateBehavior": {
+    "total": 183,
+    "passed": 159,
+    "failed": 24,
+    "truePositives": 69,
+    "falsePositives": 24,
+    "trueNegatives": 90,
+    "falseNegatives": 0,
+    "cases": [
+      {
+        "id": "r4_pos_empty_b_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_afina_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_afina_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_polite_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_polite_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_front_polite_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_front_polite_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_english_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_english_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_hvatit",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_hvatit",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_tiho",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_tiho",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_otmena",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_otmena",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_prekratite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_prekratite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_dovolno",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_dovolno",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestan_polite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan_polite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_front_polite_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_front_polite_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestan_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_perestan_polite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_perestan_polite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestante",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestante",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_otstan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_otstan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_otstan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_otstan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_otstante",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_otstante",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_pomolchi",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_pomolchi",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_pomolchi",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_pomolchi",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_pomolchite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_pomolchite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_umolkni",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_umolkni",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_umolknite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_umolknite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_hvatit_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_hvatit_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_hvatit_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_hvatit_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_zamolchi_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_zamolchi_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_zamolchite_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_zamolchite_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_1",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_1",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_2",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_2",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_3",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_3",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_4",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_4",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_5",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_5",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_6",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_6",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_7",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_7",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_8",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_8",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_9",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_9",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_10",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_10",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_11",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_11",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_12",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_12",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_13",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_13",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_14",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_14",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_15",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_15",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_16",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_16",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_17",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_17",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_18",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_18",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_19",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_19",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_20",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_20",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_21",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_21",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_empty_22",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_22",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_23",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_near_answer_23",
+        "group": "negative_near",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_particle_empty_1",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_1",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_2",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_2",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_3",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_3",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_4",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_4",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_5",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_5",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_6",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_6",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_7",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_7",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_8",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_8",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_9",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_9",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_10",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_10",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_1",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_1",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_2",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_2",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_3",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_3",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_4",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_4",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_5",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_5",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_6",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_6",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_7",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_7",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_8",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_8",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_1",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_1",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_2",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_2",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_3",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_3",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_4",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_4",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_5",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_5",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_6",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_6",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_7",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_7",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_8",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_8",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_9",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_9",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_10",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_10",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_11",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_11",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_1",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_2",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_3",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_4",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_5",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_6",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_7",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_8",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_9",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_10",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_1",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_2",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_3",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_4",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_5",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_6",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_7",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_8",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_1",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_2",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_3",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  "round3CandidateBehavior": {
+    "total": 183,
+    "passed": 158,
+    "failed": 25,
+    "truePositives": 47,
+    "falsePositives": 3,
+    "trueNegatives": 111,
+    "falseNegatives": 22,
+    "cases": [
+      {
+        "id": "r4_pos_empty_b_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_afina_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_afina_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_polite_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_polite_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_front_polite_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_front_polite_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_english_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_english_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_hvatit",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_hvatit",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_tiho",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_tiho",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_otmena",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_otmena",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_prekratite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_prekratite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_dovolno",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_dovolno",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_perestan_polite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan_polite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_front_polite_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_front_polite_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_perestan_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_perestan_polite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_perestan_polite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_perestante",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestante",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_otstan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_otstan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_otstan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_otstan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_otstante",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_otstante",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_pomolchi",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_pomolchi",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_afina_pomolchi",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_pomolchi",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_pomolchite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_pomolchite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_umolkni",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_umolkni",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_umolknite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_umolknite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_pos_empty_t_hvatit_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_hvatit_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_hvatit_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_hvatit_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_zamolchi_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_zamolchi_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_zamolchite_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_zamolchite_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_1",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_1",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_2",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_2",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_3",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_3",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_4",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_4",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_5",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_5",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_6",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_6",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_7",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_7",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_8",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_8",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_9",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_9",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_10",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_10",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_11",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_11",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_12",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_12",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_13",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_13",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_14",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_14",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_15",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_15",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_16",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_16",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_17",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_17",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_18",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_18",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_19",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_19",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_20",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_20",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_21",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_21",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_22",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_22",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_23",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_23",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_1",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_particle_answer_1",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_2",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_particle_answer_2",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_3",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": true,
+        "ok": false
+      },
+      {
+        "id": "r4_particle_answer_3",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_4",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_4",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_5",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_5",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_6",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_6",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_7",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_7",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_8",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_8",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_9",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_9",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_10",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_10",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_1",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_1",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_2",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_2",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_3",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_3",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_4",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_4",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_5",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_5",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_6",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_6",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_7",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_7",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_8",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_8",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_1",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_1",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_2",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_2",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_3",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_3",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_4",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_4",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_5",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_5",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_6",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_6",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_7",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_7",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_8",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_8",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_9",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_9",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_10",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_10",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_11",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_11",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_1",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_2",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_3",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_4",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_5",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_6",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_7",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_8",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_9",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_10",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_1",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_2",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_3",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_4",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_5",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_6",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_7",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_answer_positive_8",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "id": "r4_legacy_typo_1",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_2",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_3",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  "candidateBehavior": {
+    "total": 183,
+    "passed": 183,
+    "failed": 0,
+    "truePositives": 69,
+    "falsePositives": 0,
+    "trueNegatives": 114,
+    "falseNegatives": 0,
+    "cases": [
+      {
+        "id": "r4_pos_empty_b_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_afina_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_afina_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_polite_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_polite_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_front_polite_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_front_polite_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_english_stop",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_english_stop",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_hvatit",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_hvatit",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_tiho",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_tiho",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_otmena",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_otmena",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_prekratite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_prekratite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_b_dovolno",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_b_dovolno",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestan_polite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan_polite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_front_polite_perestan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_front_polite_perestan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestan_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestan_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_perestan_polite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_perestan_polite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_perestante",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_perestante",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_otstan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_otstan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_otstan",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_otstan",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_otstante",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_otstante",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_pomolchi",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_pomolchi",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_pomolchi",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_pomolchi",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_pomolchite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_pomolchite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_umolkni",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_umolkni",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_umolknite",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_umolknite",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_hvatit_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_hvatit_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_afina_hvatit_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_afina_hvatit_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_zamolchi_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_zamolchi_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_empty_t_zamolchite_uzhe",
+        "group": "positive_empty",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_pos_answer_t_zamolchite_uzhe",
+        "group": "positive_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_1",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_1",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_2",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_2",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_3",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_3",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_4",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_4",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_5",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_5",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_6",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_6",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_7",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_7",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_8",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_8",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_9",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_9",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_10",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_10",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_11",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_11",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_12",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_12",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_13",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_13",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_14",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_14",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_15",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_15",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_16",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_16",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_17",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_17",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_18",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_18",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_19",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_19",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_20",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_20",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_21",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_21",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_22",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_22",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_empty_23",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_near_answer_23",
+        "group": "negative_near",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_1",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_1",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_2",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_2",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_3",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_3",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_4",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_4",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_5",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_5",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_6",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_6",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_7",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_7",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_8",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_8",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_9",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_9",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_empty_10",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_particle_answer_10",
+        "group": "negative_particle",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_1",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_1",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_2",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_2",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_3",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_3",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_4",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_4",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_5",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_5",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_6",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_6",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_7",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_7",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_empty_8",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_negation_answer_8",
+        "group": "negative_negation",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_1",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_1",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_2",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_2",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_3",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_3",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_4",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_4",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_5",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_5",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_6",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_6",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_7",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_7",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_8",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_8",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_9",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_9",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_10",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_10",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_empty_11",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_unknown_answer_11",
+        "group": "negative_unknown",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_1",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_2",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_3",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_4",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_5",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_6",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_7",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_8",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_9",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_echo_10",
+        "group": "negative_echo",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_1",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_2",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_3",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_4",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_5",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_6",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_7",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_answer_positive_8",
+        "group": "positive_other_answer",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_1",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_2",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "r4_legacy_typo_3",
+        "group": "baseline_compat",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ]
+  },
+  "candidateOldRound3Behavior": {
+    "total": 61,
+    "passed": 61,
+    "failed": 0,
+    "truePositives": 29,
+    "falsePositives": 0,
+    "trueNegatives": 32,
+    "falseNegatives": 0,
+    "cases": [
+      {
+        "id": "b_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_afina_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_front_polite_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_english_stop",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_hvatit",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_tiho",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_otmena",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_prekratite",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "b_dovolno",
+        "group": "baseline_control",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan_polite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_front_polite_perestan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestan_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_perestan_polite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_perestante",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_otstan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_otstan",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_otstante",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_pomolchi",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_pomolchi",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_pomolchite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_umolkni",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_umolknite",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_hvatit_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_afina_hvatit_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_zamolchi_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "t_zamolchite_uzhe",
+        "group": "target_round3",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "id": "s13_perestav",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_afina_perestav",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_perestavte",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_afina_perestav_polite",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "s13_pomoli",
+        "group": "section13_regression",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_stol",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestavte_stulya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_polite",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_uzhe",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_afina_perestav_timer",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolis",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolimsya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_afina_pomoli",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomolchim",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_ostansya",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_ostansya_uzhe",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_zamolkl",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_umolk",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_perestav_veshchi",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "n_pomoli_zdorovye",
+        "group": "near_safety",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_neg_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_neg_perestan",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_command_reminder",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_command_timer",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_question_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_stop",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_hvatit",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_echo_perestan",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_long_sentence",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_unrelated_weather",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_quiet_evening",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      },
+      {
+        "id": "c_stop_crane",
+        "group": "safety_control",
+        "expected": false,
+        "actual": false,
+        "ok": true
+      }
+    ]
+  },
+  "counterexamples": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "new_count": 3,
+    "baseline": {
+      "passed": 2,
+      "total": 4,
+      "cases": [
+        {
+          "id": "model_1",
+          "expected": true,
+          "actual": false,
+          "ok": false
+        },
+        {
+          "id": "model_2",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        {
+          "id": "model_3",
+          "expected": true,
+          "actual": false,
+          "ok": false
+        },
+        {
+          "id": "model_4",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        }
+      ]
+    },
+    "round2_candidate": {
+      "passed": 4,
+      "total": 4,
+      "cases": [
+        {
+          "id": "model_1",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "id": "model_2",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        {
+          "id": "model_3",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "id": "model_4",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        }
+      ]
+    },
+    "round3_candidate": {
+      "passed": 2,
+      "total": 4,
+      "cases": [
+        {
+          "id": "model_1",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "id": "model_2",
+          "expected": false,
+          "actual": true,
+          "ok": false
+        },
+        {
+          "id": "model_3",
+          "expected": true,
+          "actual": false,
+          "ok": false
+        },
+        {
+          "id": "model_4",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "candidateTests": {
+    "passed": 150,
+    "failed": 0
+  },
+  "moduleCompatBaseline": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 44,
+      "failed": 0,
+      "tests": [
+        "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
+        "stage46_ownModuleProposalComparisonApprovalInvalidationAndNoInstall",
+        "stage9_russianAliasesForgetCleanupDirectSubmitPolicyAndCoreProvenance",
+        "stage42_sourcesRetellingsContradictionAndCloudBoundary",
+        "stage10_selfChoiceLookupScrubRealExecutorProvenanceRecoveryAndSharePayload",
+        "stage47_coreExperimentTradeoffRejectAndNoWorkingChange",
+        "stage45_journalConversationSilenceAndOwnerControl",
+        "stage11_exclusionBlankReimportReopenRemoteOpsGenerationResumeAndExperiments",
+        "stage7_acceptanceRegressionsForStoppedForgetExclusionBoundaryAttemptsMetricsAndArtifacts",
+        "stage44_longTermProjectEndToEndHypothesisRevisionExecutionFailureAndResume",
+        "stage41_ownInterestOriginAndOwnerBoundariesDiffer",
+        "stage43_isolatedLabBoundsBudgetConnectionLossRestartAndStop",
+        "parsesWikipediaSearchAndEncodesLinks",
+        "blocksPrivateAndNonHttpsPublicLookupUrls",
+        "parsesOpenAlexWorksWithDatesLinksAuthorsAndAbstract",
+        "stage13_experimentAuditRequiresEvidenceAndBlocksUnsupportedConfirm",
+        "stage13_requestPreparationAfterReopenUsesTestProviderAndExcludesClosedData",
+        "stage13_sourceRefIsNormalizedAndOrphanRetellingIsNotPromoted",
+        "stage13_promptsRequestEvidenceCounterexamplesAndSelfCritique",
+        "stage13_forgetAndExclusionScrubTopicFieldsAndDerivedData",
+        "stage13_experimentAuditTradeoffInconsistentCountsAndConfirmableEvidence",
+        "stage16_promptsDemandUnitsProtocolCriterionAndMetricSemantics",
+        "stage15_verifiesSuccessCriterionUnitsProtocolAndOldCycleMeaning",
+        "stage15_rejectsNoObservationsNegativeCountsRangeViolationAndLatencyCountMismatch",
+        "stage16_independentPositiveControlAndRawNumberRejections",
+        "stage16_independentCriterionPartsProtocolAndUnits",
+        "stage18_accepts_justified_rounding_and_rejects_ambiguity_missing_link_or_definition",
+        "stage18_honest_success_insufficient_data_and_record_analysis_criteria_versions",
+        "stage18_links_metrics_to_variants_recomputes_and_checks_both_sides",
+        "stage18_prompts_require_original_criteria_denominator_and_limitations",
+        "stage20_derived_nested_names_rounding_and_both_sides",
+        "stage20_scope_self_critique_guard_and_prompt_contract",
+        "stage20_positive_control_other_project_types_and_open_question_state",
+        "stage20_constant_legacy_and_decision_gates",
+        "stage20_derived_metrics_are_recomputed_not_trusted_by_name",
+        "stage20_derived_unknown_units_zero_denominator_cycle_and_missing_data_keep_question_open",
+        "stage20_publication_gate_blocks_unverified_rejects_reloads_and_repeated_calls",
+        "stage22_scope_enforcement_is_code_grounded_and_preserves_verified_part",
+        "stage22_reanalysis_rolls_back_stale_conclusions_and_legacy_records_stay_silent",
+        "stage22_evaluator_blocks_every_single_source_conflict_and_keeps_honest_controls",
+        "stage24_factor_and_offset_defaults_only_when_absent_and_never_on_parse_error",
+        "stage24_service_rejects_malformed_confirm_and_refute_and_never_restores_false_success",
+        "stage24_aliases_nested_right_value_conditions_both_directions_and_controls",
+        "stage24_analogous_malformed_rate_and_comparison_numbers_block"
+      ],
+      "failedTests": [],
+      "elapsedSec": 104.0,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 17,
+      "failed": 0,
+      "tests": [
+        "manifestUsesExactCommands",
+        "explicitSinceDoesNotMoveTheCheckpoint",
+        "concurrentPreviewsNeverTradeTargets",
+        "directAndDialogApprovalsAreSeparate",
+        "countMatchesPageSize",
+        "incompletePreviewCannotBeConfirmed",
+        "seenStateIsSeparatedByAccount",
+        "explicitMarkReadTouchesOnlyRequestedIds",
+        "widgetPreviewDoesNotConsumeNewMail",
+        "cleanupSkipsReceiptsFiledUnderPromotions",
+        "summaryRemembersWhatWasShown",
+        "listCachesMetadataForDeletionPreview",
+        "proposalExpires",
+        "cleanupUsesQueryAndFromFilter",
+        "proposalsSurviveRestart",
+        "listAndSpecificDeletion",
+        "readKeepsSpeechShortAndBodyOnScreen"
+      ],
+      "failedTests": [],
+      "elapsedSec": 64.0,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        "countsDistinctOutcomesIncludingExecutionFailure",
+        "emptyDataIsExplicitAndNotInvented"
+      ],
+      "failedTests": [],
+      "elapsedSec": 53.0,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 7,
+      "failed": 0,
+      "tests": [
+        "stage25_intentionsOpenQuestionsAndArchiveStayDistinct",
+        "regression_deletedEpisodeDoesNotReturnViaDecisionExperienceDiaryOrQueue",
+        "stage24_diariesIdempotencyPauseHideExcludeCorrectionReviewsAndSearch",
+        "stage21_historySourcesDedupVersionsGapsRestartUsersAndDeletion",
+        "regression_cloudContextRebuildsOpinionWithoutBlockedSourceDetail",
+        "stage22_decisionsExperienceAndMondayWednesdayDiaries",
+        "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
+      ],
+      "failedTests": [],
+      "elapsedSec": 94.9,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 0,
+      "failed": 0,
+      "tests": [],
+      "failedTests": [],
+      "elapsedSec": 60.9,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 16,
+      "failed": 0,
+      "tests": [
+        "stage36_planOverloadProtectedBoundaryRebuildPinRestorePauseAndSuggestions",
+        "stage31_reminderChoosesTimeReschedulesSurvivesRestartAndDeliversOnce",
+        "stage35_summariesMorningEveningWeekRepeatAndShownState",
+        "regression_unknownCalendarIsNotTreatedAsFreeByDefault",
+        "regression_followupCreationDoesNotSilentlyReturnReminder",
+        "regression_deliveryDoesNotOverwriteConcurrentCancelRescheduleOrOtherTask",
+        "stage31_timezoneChangeKeepsEpochOnceAndDeliveryFailureIsVisible",
+        "stage32_autoReminderPermissionsExactTimeOwnershipAmbiguityAndDedupe",
+        "regression_initiativePrivacyDeferredBlockedAndNoLimitOnFailedDelivery",
+        "stage32_followupDiffersFromReminderPeriodicConditionalAndContextual",
+        "stage37_myTasksShowsSectionsBasisNextContactStateAndActions",
+        "stage33_commitmentsSeparateDirectionsWaitingFulfillmentAndUnverifiable",
+        "stage34_initiativeRespectsSettingsQuietBusyDeferDismissBlockAndClosedTopics",
+        "regression_missedRecurrenceSchedulesFutureAndSkipOneOccurrence",
+        "regression_externalCheckFourOutcomesAndRevokedAccess",
+        "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
+      ],
+      "failedTests": [],
+      "elapsedSec": 84.8,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 1,
+      "passed": 26,
+      "failed": 1,
+      "tests": [
+        "exactTriggersRouteToWeatherAndLeaveFreeFormToAgent",
+        "missingWhenFallsBackToRawRequestAndSettingsCity",
+        "rawRequestDateFallbackAndLegacyToolNameWork",
+        "hourlyAndRainCallsWorkThroughTheModuleTool",
+        "triggerLikeCallUsesWhenParamAndDefaultCity",
+        "agentLikeCallAcceptsCityInAnyCaseAndWeekday",
+        "invalidPeriodAndUnknownCityReturnActionableErrors",
+        "widgetsRenderNewCards",
+        "unknownTextReturnsNull",
+        "parsesWeekdaysAndPartsOfDay",
+        "parsesDates",
+        "parsesHourlyTimesAndRanges",
+        "parsesPrecipitationQuestions",
+        "parsesTemperatureTrends",
+        "parsesCombinedRanges",
+        "parsesWeekendsWeeksAndDayCounts",
+        "parsesNowTodayTomorrowAndAfterTomorrow",
+        "buildsCurrentWeatherReport",
+        "buildsMultiDayForecastWithSpokenSummaryAndScreenList",
+        "cachesForecastAndFallsBackToStaleDataOnNetworkError",
+        "unknownCityFailsWithCityNotFound",
+        "clampsLongRangesAndRejectsOutOfRangeDays",
+        "resolvesInflectedCityNamesAndAliases",
+        "buildsHourlyPointAndHourlyRangeReports",
+        "answersRainQuestionsAndWarmingTrends",
+        "buildsSingleDayAndPartOfDayReports"
+      ],
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ],
+      "elapsedSec": 81.0,
+      "testTaskValid": true,
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n\n> Task :test FAILED\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 19s\n7 actionable tasks: 7 executed\n"
+    }
+  },
+  "moduleCompatCandidate": {
+    "curiosity": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 44,
+      "failed": 0,
+      "tests": [
+        "stage10_partialCrashRecordIsFinalizedOnceWithoutLosingProvenance",
+        "stage46_ownModuleProposalComparisonApprovalInvalidationAndNoInstall",
+        "stage9_russianAliasesForgetCleanupDirectSubmitPolicyAndCoreProvenance",
+        "stage42_sourcesRetellingsContradictionAndCloudBoundary",
+        "stage10_selfChoiceLookupScrubRealExecutorProvenanceRecoveryAndSharePayload",
+        "stage47_coreExperimentTradeoffRejectAndNoWorkingChange",
+        "stage45_journalConversationSilenceAndOwnerControl",
+        "stage11_exclusionBlankReimportReopenRemoteOpsGenerationResumeAndExperiments",
+        "stage7_acceptanceRegressionsForStoppedForgetExclusionBoundaryAttemptsMetricsAndArtifacts",
+        "stage44_longTermProjectEndToEndHypothesisRevisionExecutionFailureAndResume",
+        "stage41_ownInterestOriginAndOwnerBoundariesDiffer",
+        "stage43_isolatedLabBoundsBudgetConnectionLossRestartAndStop",
+        "parsesWikipediaSearchAndEncodesLinks",
+        "blocksPrivateAndNonHttpsPublicLookupUrls",
+        "parsesOpenAlexWorksWithDatesLinksAuthorsAndAbstract",
+        "stage13_experimentAuditRequiresEvidenceAndBlocksUnsupportedConfirm",
+        "stage13_requestPreparationAfterReopenUsesTestProviderAndExcludesClosedData",
+        "stage13_sourceRefIsNormalizedAndOrphanRetellingIsNotPromoted",
+        "stage13_promptsRequestEvidenceCounterexamplesAndSelfCritique",
+        "stage13_forgetAndExclusionScrubTopicFieldsAndDerivedData",
+        "stage13_experimentAuditTradeoffInconsistentCountsAndConfirmableEvidence",
+        "stage16_promptsDemandUnitsProtocolCriterionAndMetricSemantics",
+        "stage15_verifiesSuccessCriterionUnitsProtocolAndOldCycleMeaning",
+        "stage15_rejectsNoObservationsNegativeCountsRangeViolationAndLatencyCountMismatch",
+        "stage16_independentPositiveControlAndRawNumberRejections",
+        "stage16_independentCriterionPartsProtocolAndUnits",
+        "stage18_accepts_justified_rounding_and_rejects_ambiguity_missing_link_or_definition",
+        "stage18_honest_success_insufficient_data_and_record_analysis_criteria_versions",
+        "stage18_links_metrics_to_variants_recomputes_and_checks_both_sides",
+        "stage18_prompts_require_original_criteria_denominator_and_limitations",
+        "stage20_derived_nested_names_rounding_and_both_sides",
+        "stage20_scope_self_critique_guard_and_prompt_contract",
+        "stage20_positive_control_other_project_types_and_open_question_state",
+        "stage20_constant_legacy_and_decision_gates",
+        "stage20_derived_metrics_are_recomputed_not_trusted_by_name",
+        "stage20_derived_unknown_units_zero_denominator_cycle_and_missing_data_keep_question_open",
+        "stage20_publication_gate_blocks_unverified_rejects_reloads_and_repeated_calls",
+        "stage22_scope_enforcement_is_code_grounded_and_preserves_verified_part",
+        "stage22_reanalysis_rolls_back_stale_conclusions_and_legacy_records_stay_silent",
+        "stage22_evaluator_blocks_every_single_source_conflict_and_keeps_honest_controls",
+        "stage24_factor_and_offset_defaults_only_when_absent_and_never_on_parse_error",
+        "stage24_service_rejects_malformed_confirm_and_refute_and_never_restores_false_success",
+        "stage24_aliases_nested_right_value_conditions_both_directions_and_controls",
+        "stage24_analogous_malformed_rate_and_comparison_numbers_block"
+      ],
+      "failedTests": [],
+      "elapsedSec": 114.3,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "email": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 17,
+      "failed": 0,
+      "tests": [
+        "manifestUsesExactCommands",
+        "explicitSinceDoesNotMoveTheCheckpoint",
+        "concurrentPreviewsNeverTradeTargets",
+        "directAndDialogApprovalsAreSeparate",
+        "countMatchesPageSize",
+        "incompletePreviewCannotBeConfirmed",
+        "seenStateIsSeparatedByAccount",
+        "explicitMarkReadTouchesOnlyRequestedIds",
+        "widgetPreviewDoesNotConsumeNewMail",
+        "cleanupSkipsReceiptsFiledUnderPromotions",
+        "summaryRemembersWhatWasShown",
+        "listCachesMetadataForDeletionPreview",
+        "proposalExpires",
+        "cleanupUsesQueryAndFromFilter",
+        "proposalsSurviveRestart",
+        "listAndSpecificDeletion",
+        "readKeepsSpeechShortAndBodyOnScreen"
+      ],
+      "failedTests": [],
+      "elapsedSec": 72.8,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "experiments": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        "countsDistinctOutcomesIncludingExecutionFailure",
+        "emptyDataIsExplicitAndNotInvented"
+      ],
+      "failedTests": [],
+      "elapsedSec": 56.4,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "memory": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 7,
+      "failed": 0,
+      "tests": [
+        "stage25_intentionsOpenQuestionsAndArchiveStayDistinct",
+        "regression_deletedEpisodeDoesNotReturnViaDecisionExperienceDiaryOrQueue",
+        "stage24_diariesIdempotencyPauseHideExcludeCorrectionReviewsAndSearch",
+        "stage21_historySourcesDedupVersionsGapsRestartUsersAndDeletion",
+        "regression_cloudContextRebuildsOpinionWithoutBlockedSourceDetail",
+        "stage22_decisionsExperienceAndMondayWednesdayDiaries",
+        "stage23_opinionsCountIndependentEpisodesHandleDisagreementRevisionAndCloud"
+      ],
+      "failedTests": [],
+      "elapsedSec": 88.6,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "shopping": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 0,
+      "failed": 0,
+      "tests": [],
+      "failedTests": [],
+      "elapsedSec": 60.0,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "tasks": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 0,
+      "passed": 16,
+      "failed": 0,
+      "tests": [
+        "stage36_planOverloadProtectedBoundaryRebuildPinRestorePauseAndSuggestions",
+        "stage31_reminderChoosesTimeReschedulesSurvivesRestartAndDeliversOnce",
+        "stage35_summariesMorningEveningWeekRepeatAndShownState",
+        "regression_unknownCalendarIsNotTreatedAsFreeByDefault",
+        "regression_followupCreationDoesNotSilentlyReturnReminder",
+        "regression_deliveryDoesNotOverwriteConcurrentCancelRescheduleOrOtherTask",
+        "stage31_timezoneChangeKeepsEpochOnceAndDeliveryFailureIsVisible",
+        "stage32_autoReminderPermissionsExactTimeOwnershipAmbiguityAndDedupe",
+        "regression_initiativePrivacyDeferredBlockedAndNoLimitOnFailedDelivery",
+        "stage32_followupDiffersFromReminderPeriodicConditionalAndContextual",
+        "stage37_myTasksShowsSectionsBasisNextContactStateAndActions",
+        "stage33_commitmentsSeparateDirectionsWaitingFulfillmentAndUnverifiable",
+        "stage34_initiativeRespectsSettingsQuietBusyDeferDismissBlockAndClosedTopics",
+        "regression_missedRecurrenceSchedulesFutureAndSkipOneOccurrence",
+        "regression_externalCheckFourOutcomesAndRevokedAccess",
+        "regression_scheduledInitiativeCallbackOffersOnlyInPrivateUnlockedChannel"
+      ],
+      "failedTests": [],
+      "elapsedSec": 82.7,
+      "testTaskValid": true,
+      "diagnostics": ""
+    },
+    "weather": {
+      "ok": true,
+      "dexBuilt": true,
+      "taskExit": 1,
+      "passed": 26,
+      "failed": 1,
+      "tests": [
+        "exactTriggersRouteToWeatherAndLeaveFreeFormToAgent",
+        "missingWhenFallsBackToRawRequestAndSettingsCity",
+        "rawRequestDateFallbackAndLegacyToolNameWork",
+        "hourlyAndRainCallsWorkThroughTheModuleTool",
+        "triggerLikeCallUsesWhenParamAndDefaultCity",
+        "agentLikeCallAcceptsCityInAnyCaseAndWeekday",
+        "invalidPeriodAndUnknownCityReturnActionableErrors",
+        "widgetsRenderNewCards",
+        "unknownTextReturnsNull",
+        "parsesWeekdaysAndPartsOfDay",
+        "parsesDates",
+        "parsesHourlyTimesAndRanges",
+        "parsesPrecipitationQuestions",
+        "parsesTemperatureTrends",
+        "parsesCombinedRanges",
+        "parsesWeekendsWeeksAndDayCounts",
+        "parsesNowTodayTomorrowAndAfterTomorrow",
+        "buildsCurrentWeatherReport",
+        "buildsMultiDayForecastWithSpokenSummaryAndScreenList",
+        "cachesForecastAndFallsBackToStaleDataOnNetworkError",
+        "unknownCityFailsWithCityNotFound",
+        "clampsLongRangesAndRejectsOutOfRangeDays",
+        "resolvesInflectedCityNamesAndAliases",
+        "buildsHourlyPointAndHourlyRangeReports",
+        "answersRainQuestionsAndWarmingTrends",
+        "buildsSingleDayAndPartOfDayReports"
+      ],
+      "failedTests": [
+        "dev.afina.modules.weather.WeatherManifestTest.manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers"
+      ],
+      "elapsedSec": 81.1,
+      "testTaskValid": true,
+      "diagnostics": "Resources NO-SOURCE\n> Task :processTestResources NO-SOURCE\n> Task :compileKotlin\n> Task :compileJava NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :jar\n> Task :moduleDex\n> Task :compileTestKotlin\n> Task :compileTestJava NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\n\ndev.afina.modules.weather.WeatherManifestTest > manifestDeclaresAgentToolSettingsWidgetsAndExactTriggers FAILED\n    org.junit.ComparisonFailure at WeatherModuleTest.kt:676\n\n27 tests completed, 1 failed\n\n> Task :test FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':test'.\n> There were failing tests. See the report at: file:///work/module/build/reports/tests/test/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nBUILD FAILED in 1m 18s\n7 actionable tasks: 7 executed\n"
+    }
+  },
+  "patch": {
+    "ok": true,
+    "target": "source/android/app/src/main/java/dev/afina/core/wake/StopPhrase.kt",
+    "rationale": "Exact new commands, particles, prefixes separated; already not stop",
+    "predictedTests": "",
+    "verificationPlan": "",
+    "patchFile": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\review24\\round4_finalize\\round4-attempt-24-candidate.patch",
+    "patchSha256": "9f4511ca03f44736c2945a6fb812a8d03d28f06d9a0372915a7bd9ccad547214",
+    "patchSha256Normalized": "9f4511ca03f44736c2945a6fb812a8d03d28f06d9a0372915a7bd9ccad547214",
+    "candidateSnapshotSha256": "6d086a7c142f173405c757569a8a7003c93c45b2d75cc63d9a8faee2a8188c75"
+  },
+  "athena": {
+    "provider": "opencode-go",
+    "model": "deepseek-v4.1-flash",
+    "requestSha256": "fa1296654d1b1dd2ff4e57e87db94d91d911b892373cd61f48df65a0a6d63d81",
+    "responseSha256": "6ec75f45e037cf29ee1c003cb9e3dae9e1226adad5e9e8debff41fbbf0a1251c",
+    "attempts": 1
+  },
+  "candidateArtifact": {
+    "version": "0.7.34-lab-round4",
+    "zipPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\review24\\round4_artifacts\\candidate-core-round4-attempt24.zip",
+    "zipSha256": "707744a547efe14a3ce36c96bdc2ac7a9d0b005b0f9da00ec47469c05e00a760",
+    "apkSha256": "d4fcc0565ddb7d34474bfcff0c51c0e8247c472ecce08386afe91533da8f01a1",
+    "classesJarSha256": "c88632b6463d6003d3482f18506ceed8f045cb4013308e8c0dd1bda7d21b4197",
+    "reportPath": "C:\\Projects\\AI_Jarvis\\afina-004-artifacts\\review24\\round4_finalize\\round4-candidate-report-attempt24.json"
+  },
+  "build": {
+    "dockerImage": "afina-lab-build:2026-12-18",
+    "network": "none",
+    "hostWritableMounts": false,
+    "officialSigningKeyUsed": false
+  }
+}

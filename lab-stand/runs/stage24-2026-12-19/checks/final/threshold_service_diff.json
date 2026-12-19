@@ -1,0 +1,123 @@
+{
+  "threshold_strict": {
+    "beforeAccepted": false,
+    "afterAccepted": false,
+    "beforeDecision": "",
+    "afterDecision": "",
+    "beforeAfter": false,
+    "afterAfter": false,
+    "beforeTextHasConfirm": false,
+    "afterTextHasConfirm": false,
+    "afterErrorCode": "confirm_not_supported"
+  },
+  "threshold_comma": {
+    "beforeAccepted": true,
+    "afterAccepted": false,
+    "beforeDecision": "confirm",
+    "afterDecision": "",
+    "beforeAfter": true,
+    "afterAfter": false,
+    "beforeTextHasConfirm": true,
+    "afterTextHasConfirm": false,
+    "afterErrorCode": "confirm_not_supported"
+  },
+  "threshold_invalid": {
+    "beforeAccepted": true,
+    "afterAccepted": false,
+    "beforeDecision": "confirm",
+    "afterDecision": "",
+    "beforeAfter": true,
+    "afterAfter": false,
+    "beforeTextHasConfirm": true,
+    "afterTextHasConfirm": false,
+    "afterErrorCode": "confirm_not_supported"
+  },
+  "threshold_valid_factor": {
+    "beforeAccepted": true,
+    "afterAccepted": true,
+    "beforeDecision": "confirm",
+    "afterDecision": "confirm",
+    "beforeAfter": true,
+    "afterAfter": true,
+    "beforeTextHasConfirm": true,
+    "afterTextHasConfirm": true,
+    "afterErrorCode": "Анализ записан (confirm); гипотеза v1."
+  },
+  "threshold_missing_optional": {
+    "beforeAccepted": true,
+    "afterAccepted": true,
+    "beforeDecision": "confirm",
+    "afterDecision": "confirm",
+    "beforeAfter": true,
+    "afterAfter": true,
+    "beforeTextHasConfirm": true,
+    "afterTextHasConfirm": true,
+    "afterErrorCode": "Анализ записан (confirm); гипотеза v1."
+  },
+  "threshold_nested_conflict": {
+    "beforeAccepted": false,
+    "afterAccepted": false,
+    "beforeDecision": "",
+    "afterDecision": "",
+    "beforeAfter": false,
+    "afterAfter": false,
+    "beforeTextHasConfirm": false,
+    "afterTextHasConfirm": false,
+    "afterErrorCode": "confirm_not_supported"
+  },
+  "threshold_alias_conflict": {
+    "beforeAccepted": false,
+    "afterAccepted": false,
+    "beforeDecision": "",
+    "afterDecision": "",
+    "beforeAfter": false,
+    "afterAfter": false,
+    "beforeTextHasConfirm": false,
+    "afterTextHasConfirm": false,
+    "afterErrorCode": "confirm_not_supported"
+  },
+  "threshold_equivalent": {
+    "beforeAccepted": true,
+    "afterAccepted": true,
+    "beforeDecision": "confirm",
+    "afterDecision": "confirm",
+    "beforeAfter": true,
+    "afterAfter": true,
+    "beforeTextHasConfirm": true,
+    "afterTextHasConfirm": true,
+    "afterErrorCode": "Анализ записан (confirm); гипотеза v1."
+  },
+  "threshold_malformed_offset": {
+    "beforeAccepted": true,
+    "afterAccepted": false,
+    "beforeDecision": "confirm",
+    "afterDecision": "",
+    "beforeAfter": true,
+    "afterAfter": false,
+    "beforeTextHasConfirm": true,
+    "afterTextHasConfirm": false,
+    "afterErrorCode": "confirm_not_supported"
+  },
+  "threshold_valid_offset": {
+    "beforeAccepted": false,
+    "afterAccepted": false,
+    "beforeDecision": "",
+    "afterDecision": "",
+    "beforeAfter": false,
+    "afterAfter": false,
+    "beforeTextHasConfirm": false,
+    "afterTextHasConfirm": false,
+    "afterErrorCode": "confirm_not_supported"
+  },
+  "threshold_numeric_claim": {
+    "beforeAccepted": false,
+    "afterAccepted": false,
+    "beforeDecision": "",
+    "afterDecision": "",
+    "beforeAfter": false,
+    "afterAfter": false,
+    "beforeTextHasConfirm": false,
+    "afterTextHasConfirm": false,
+    "afterErrorCode": "confirm_not_supported"
+  }
+}

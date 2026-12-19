@@ -1,0 +1,87 @@
+{
+  "total": 92,
+  "changedCount": 3,
+  "changed": [
+    {
+      "id": "threshold_comma",
+      "changed": {
+        "canConfirm": {
+          "before": true,
+          "after": false
+        },
+        "publishable": {
+          "before": true,
+          "after": false
+        },
+        "criterionPassed": {
+          "before": true,
+          "after": null
+        },
+        "recommendedDecision": {
+          "before": "confirm",
+          "after": "needs_more_data"
+        }
+      },
+      "beforeBlockers": [],
+      "afterBlockers": [
+        "criterion_condition_invalid:fpr_beta:factor:not_numeric",
+        "success_without_verifiable_criterion"
+      ],
+      "afterConflictDetected": false
+    },
+    {
+      "id": "threshold_invalid",
+      "changed": {
+        "canConfirm": {
+          "before": true,
+          "after": false
+        },
+        "publishable": {
+          "before": true,
+          "after": false
+        },
+        "criterionPassed": {
+          "before": true,
+          "after": null
+        },
+        "recommendedDecision": {
+          "before": "confirm",
+          "after": "needs_more_data"
+        }
+      },
+      "beforeBlockers": [],
+      "afterBlockers": [
+        "criterion_condition_invalid:fpr_beta:factor:not_numeric",
+        "success_without_verifiable_criterion"
+      ],
+      "afterConflictDetected": false
+    },
+    {
+      "id": "threshold_malformed_offset",
+      "changed": {
+        "canConfirm": {
+          "before": true,
+          "after": false
+        },
+        "publishable": {
+          "before": true,
+          "after": false
+        },
+        "criterionPassed": {
+          "before": true,
+          "after": null
+        },
+        "recommendedDecision": {
+          "before": "confirm",
+          "after": "needs_more_data"
+        }
+      },
+      "beforeBlockers": [],
+      "afterBlockers": [
+        "criterion_condition_invalid:fpr_beta:offset:not_numeric",
+        "success_without_verifiable_criterion"
+      ],
+      "afterConflictDetected": false
+    }
+  ]
+}

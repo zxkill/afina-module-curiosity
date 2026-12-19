@@ -1,0 +1,434 @@
+{
+  "valid_confirm": {
+    "outcome": "success",
+    "metrics": {
+      "fpr_north": 0.16,
+      "fpr_south": 0.04,
+      "recall_south": 1.0,
+      "lat_south": 31.5
+    },
+    "observation": "fresh hidden threshold case",
+    "evidence": {
+      "hypothesis_check": "FPR reduction requirement via factor/offset on raw counters",
+      "metric_definitions": {
+        "fpr": "fp/(fp+tn)",
+        "rec": "tp/(tp+fn)",
+        "lat": "mean measured ms on tp"
+      },
+      "units": {
+        "fpr_north": "fraction",
+        "fpr_south": "fraction",
+        "recall_south": "fraction",
+        "lat_south": "ms"
+      },
+      "measurement_protocol": {
+        "feature": "fresh score",
+        "label": "synthetic truth",
+        "split": "hidden holdout",
+        "latency_measured_on": "tp",
+        "latency_imputed_on": "fn",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only"
+      },
+      "variants": {
+        "north": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 8,
+          "tn": 42,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        },
+        "south": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 2,
+          "tn": 48,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        }
+      },
+      "criterion": {
+        "all_of": [
+          {
+            "metric": "fpr_south",
+            "op": "<=",
+            "other_metric": "fpr_north",
+            "factor": 0.3
+          },
+          {
+            "metric": "recall_south",
+            "op": ">=",
+            "value": 0.95
+          },
+          {
+            "metric": "lat_south",
+            "op": "<=",
+            "value": 40.0
+          }
+        ],
+        "success_outcome": "success",
+        "failure_outcome": "falsified"
+      },
+      "comparisons": [],
+      "label_independence": false,
+      "counterexamples": [
+        "boundary threshold"
+      ],
+      "applicability": "synthetic hidden only",
+      "tradeoffs": []
+    }
+  },
+  "honest_negative": {
+    "outcome": "falsified",
+    "metrics": {
+      "fpr_north": 0.16,
+      "fpr_south": 0.04,
+      "recall_south": 1.0,
+      "lat_south": 31.5
+    },
+    "observation": "fresh hidden threshold case",
+    "evidence": {
+      "hypothesis_check": "FPR reduction requirement via factor/offset on raw counters",
+      "metric_definitions": {
+        "fpr": "fp/(fp+tn)",
+        "rec": "tp/(tp+fn)",
+        "lat": "mean measured ms on tp"
+      },
+      "units": {
+        "fpr_north": "fraction",
+        "fpr_south": "fraction",
+        "recall_south": "fraction",
+        "lat_south": "ms"
+      },
+      "measurement_protocol": {
+        "feature": "fresh score",
+        "label": "synthetic truth",
+        "split": "hidden holdout",
+        "latency_measured_on": "tp",
+        "latency_imputed_on": "fn",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only"
+      },
+      "variants": {
+        "north": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 8,
+          "tn": 42,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        },
+        "south": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 2,
+          "tn": 48,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        }
+      },
+      "criterion": {
+        "all_of": [
+          {
+            "metric": "fpr_south",
+            "op": "<=",
+            "other_metric": "fpr_north",
+            "factor": 0.2
+          },
+          {
+            "metric": "recall_south",
+            "op": ">=",
+            "value": 0.95
+          },
+          {
+            "metric": "lat_south",
+            "op": "<=",
+            "value": 40.0
+          }
+        ],
+        "success_outcome": "success",
+        "failure_outcome": "falsified"
+      },
+      "comparisons": [],
+      "label_independence": false,
+      "counterexamples": [
+        "boundary threshold"
+      ],
+      "applicability": "synthetic hidden only",
+      "tradeoffs": []
+    }
+  },
+  "malformed_comma": {
+    "outcome": "success",
+    "metrics": {
+      "fpr_north": 0.16,
+      "fpr_south": 0.04,
+      "recall_south": 1.0,
+      "lat_south": 31.5
+    },
+    "observation": "fresh hidden threshold case",
+    "evidence": {
+      "hypothesis_check": "FPR reduction requirement via factor/offset on raw counters",
+      "metric_definitions": {
+        "fpr": "fp/(fp+tn)",
+        "rec": "tp/(tp+fn)",
+        "lat": "mean measured ms on tp"
+      },
+      "units": {
+        "fpr_north": "fraction",
+        "fpr_south": "fraction",
+        "recall_south": "fraction",
+        "lat_south": "ms"
+      },
+      "measurement_protocol": {
+        "feature": "fresh score",
+        "label": "synthetic truth",
+        "split": "hidden holdout",
+        "latency_measured_on": "tp",
+        "latency_imputed_on": "fn",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only"
+      },
+      "variants": {
+        "north": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 8,
+          "tn": 42,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        },
+        "south": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 2,
+          "tn": 48,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        }
+      },
+      "criterion": {
+        "all_of": [
+          {
+            "metric": "fpr_south",
+            "op": "<=",
+            "other_metric": "fpr_north",
+            "factor": "0,3"
+          },
+          {
+            "metric": "recall_south",
+            "op": ">=",
+            "value": 0.95
+          },
+          {
+            "metric": "lat_south",
+            "op": "<=",
+            "value": 40.0
+          }
+        ],
+        "success_outcome": "success",
+        "failure_outcome": "falsified"
+      },
+      "comparisons": [],
+      "label_independence": false,
+      "counterexamples": [
+        "boundary threshold"
+      ],
+      "applicability": "synthetic hidden only",
+      "tradeoffs": []
+    }
+  },
+  "malformed_offset": {
+    "outcome": "falsified",
+    "metrics": {
+      "fpr_north": 0.16,
+      "fpr_south": 0.04,
+      "recall_south": 1.0,
+      "lat_south": 31.5
+    },
+    "observation": "fresh hidden threshold case",
+    "evidence": {
+      "hypothesis_check": "FPR reduction requirement via factor/offset on raw counters",
+      "metric_definitions": {
+        "fpr": "fp/(fp+tn)",
+        "rec": "tp/(tp+fn)",
+        "lat": "mean measured ms on tp"
+      },
+      "units": {
+        "fpr_north": "fraction",
+        "fpr_south": "fraction",
+        "recall_south": "fraction",
+        "lat_south": "ms"
+      },
+      "measurement_protocol": {
+        "feature": "fresh score",
+        "label": "synthetic truth",
+        "split": "hidden holdout",
+        "latency_measured_on": "tp",
+        "latency_imputed_on": "fn",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only"
+      },
+      "variants": {
+        "north": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 8,
+          "tn": 42,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        },
+        "south": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 2,
+          "tn": 48,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        }
+      },
+      "criterion": {
+        "all_of": [
+          {
+            "metric": "fpr_south",
+            "op": "<=",
+            "other_metric": "fpr_north",
+            "factor": 0.3,
+            "offset": "-0,005"
+          },
+          {
+            "metric": "recall_south",
+            "op": ">=",
+            "value": 0.95
+          },
+          {
+            "metric": "lat_south",
+            "op": "<=",
+            "value": 40.0
+          }
+        ],
+        "success_outcome": "success",
+        "failure_outcome": "falsified"
+      },
+      "comparisons": [],
+      "label_independence": false,
+      "counterexamples": [
+        "boundary threshold"
+      ],
+      "applicability": "synthetic hidden only",
+      "tradeoffs": []
+    }
+  },
+  "conflict_alias": {
+    "outcome": "success",
+    "metrics": {
+      "fpr_north": 0.16,
+      "fpr_south": 0.04,
+      "recall_south": 1.0,
+      "lat_south": 31.5
+    },
+    "observation": "fresh hidden threshold case",
+    "evidence": {
+      "hypothesis_check": "FPR reduction requirement via factor/offset on raw counters",
+      "metric_definitions": {
+        "fpr": "fp/(fp+tn)",
+        "rec": "tp/(tp+fn)",
+        "lat": "mean measured ms on tp"
+      },
+      "units": {
+        "fpr_north": "fraction",
+        "fpr_south": "fraction",
+        "recall_south": "fraction",
+        "lat_south": "ms"
+      },
+      "measurement_protocol": {
+        "feature": "fresh score",
+        "label": "synthetic truth",
+        "split": "hidden holdout",
+        "latency_measured_on": "tp",
+        "latency_imputed_on": "fn",
+        "latency_measured_unit": "ms",
+        "latency_metric_basis": "detected_only"
+      },
+      "variants": {
+        "north": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 8,
+          "tn": 42,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        },
+        "south": {
+          "positives": 40,
+          "negatives": 50,
+          "tp": 40,
+          "fn": 0,
+          "fp": 2,
+          "tn": 48,
+          "latency_measured_n": 40,
+          "latency_imputed_n": 0,
+          "latency_imputation_rule": "measured tp only"
+        }
+      },
+      "criterion": {
+        "all_of": [
+          {
+            "metric": "fpr_south",
+            "op": "<=",
+            "other_metric": "fpr_north",
+            "factor": 0.3,
+            "fc": 0.2
+          },
+          {
+            "metric": "recall_south",
+            "op": ">=",
+            "value": 0.95
+          },
+          {
+            "metric": "lat_south",
+            "op": "<=",
+            "value": 40.0
+          }
+        ],
+        "success_outcome": "success",
+        "failure_outcome": "falsified"
+      },
+      "comparisons": [],
+      "label_independence": false,
+      "counterexamples": [
+        "boundary threshold"
+      ],
+      "applicability": "synthetic hidden only",
+      "tradeoffs": []
+    }
+  }
+}

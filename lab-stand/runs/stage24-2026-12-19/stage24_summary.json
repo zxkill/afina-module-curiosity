@@ -1,0 +1,66 @@
+{
+  "moduleVersion": "0.3.6",
+  "date": "2026-12-19",
+  "core": "14ae230/0.7.33",
+  "hashes": {
+    "moduleZipSha256": "3c9ba2ee94a40f4c30a0be22c1037d10cde55ff17748acbdebafa747763daf83",
+    "dexSha256": "e89bf2f84ac651dab89615ba385a2ab7e7d0b316d1632784194fbb13f6279852",
+    "manifestSha256": "7cc98d9c28a286eebe718cd06beb88519ab8cb0085bd0a365f9c5b875e053c9c",
+    "manifestSigSha256": "6fb4df780e72de62ce0a667465a0e2f3f148b7b076c70a6ab41106468440f9e7",
+    "jarSha256": "c4f2332f93e6579d5baa04ace010de908c9388b1a75d9f0e3d5fb8eb0ead3f96"
+  },
+  "sections": [
+    "23.2 numeric criterion parse/default fix across factor/offset/value aliases right/value and analogous rate/comparison paths",
+    "owner-facing service flow, rejection and reanalysis persistence/reopen",
+    "two consecutive acceptance passes on one final 0.3.6 package + live cycle and retraction"
+  ],
+  "checks": {
+    "jvm": "44/0",
+    "executor": "pytest+server passed (docker isolation)",
+    "compat": "curiosity 44/0 baseline+candidate; 7 modules ok",
+    "round4": "accepted_lab_candidate (attempt 24)",
+    "review23": "92 audited, exact 3 threshold cases changed, originals unchanged",
+    "hidden_evaluator": "118/118",
+    "hidden_service": "177/177 assertions (3 scenarios)",
+    "prior22_hidden": "29/29 + service ok",
+    "review21": "52 cases match section 22 after",
+    "raw_live": "19/19",
+    "live_cycle": "1 experiment cycle needs_more_data unpublished + author retries recorded; retracted",
+    "independent_checks": "219/219",
+    "final_cycle_recalc": "25/25"
+  },
+  "installed": {
+    "qaUser": "qa004f_1797606432",
+    "deviceId": "dev_bN_0RwlKNOrU",
+    "signatureOk": true,
+    "curiosityVersion": "0.3.6",
+    "status": "connected"
+  },
+  "liveCycle": {
+    "topicId": "top_3a56aefafc1f4432",
+    "projectId": "prj_be880b02ff7f4c86",
+    "experimentId": "exp_00f2a74ad4804b9b",
+    "jobId": "job_bb8e0870cd9f45a7",
+    "jobOutcome": "insufficient_data",
+    "decision": "needs_more_data",
+    "publishable": false,
+    "shared": false,
+    "verifiedPart": "FPR_n 0.075 > 0.03825; recall 0.605/0.63 < 0.90",
+    "codeEvidence": [
+      "R.gauss(0,1)+(i%2)*1.2+R.gauss(0,1)",
+      "ls+=abs(s-th)*10"
+    ],
+    "cycle2AuthorAttempts": 6,
+    "retracted": true
+  },
+  "residualDeviceBindings": [
+    "dev_bN_0RwlKNOrU",
+    "dev_L-vwx2Du2Utk",
+    "dev_D17wuWALN1z-",
+    "dev_ps0uprjcbXsK",
+    "dev_rHYuAHG8FMUx",
+    "dev_7SQLu1SBEsBf",
+    "dev_yWgrgbBOsoUr",
+    "dev_K-HCzjJ5kyHN"
+  ]
+}

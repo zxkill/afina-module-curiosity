@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "jarSha256": "c4f2332f93e6579d5baa04ace010de908c9388b1a75d9f0e3d5fb8eb0ead3f96",
+    "dexSha256": "e89bf2f84ac651dab89615ba385a2ab7e7d0b316d1632784194fbb13f6279852",
+    "manifest": "0.3.6",
+    "auditCases": 11,
+    "serviceCases": 11,
+    "allReview23": 92
+  },
+  "review23Changed": [
+    "threshold_comma",
+    "threshold_invalid",
+    "threshold_malformed_offset"
+  ],
+  "review23OriginalsUnchanged": true,
+  "review23OriginalHashes": {
+    "audit.json": "9c52e3916322450faf9c7a1b8596c7d0b5fd6ee2924f0f1ec99532b130acb675",
+    "threshold_service.json": "05a561d529eedf3f74028b11f546f677f9a4ef69432a528c740e80835beb0778"
+  },
+  "review23HashesAfter": {
+    "audit.json": "9c52e3916322450faf9c7a1b8596c7d0b5fd6ee2924f0f1ec99532b130acb675",
+    "threshold_service.json": "05a561d529eedf3f74028b11f546f677f9a4ef69432a528c740e80835beb0778"
+  },
+  "serviceSummary": {
+    "threshold_strict": {
+      "beforeAccepted": false,
+      "afterAccepted": false,
+      "beforeDecision": "",
+      "afterDecision": "",
+      "beforeAfter": false,
+      "afterAfter": false,
+      "beforeTextHasConfirm": false,
+      "afterTextHasConfirm": false,
+      "afterErrorCode": "confirm_not_supported"
+    },
+    "threshold_comma": {
+      "beforeAccepted": true,
+      "afterAccepted": false,
+      "beforeDecision": "confirm",
+      "afterDecision": "",
+      "beforeAfter": true,
+      "afterAfter": false,
+      "beforeTextHasConfirm": true,
+      "afterTextHasConfirm": false,
+      "afterErrorCode": "confirm_not_supported"
+    },
+    "threshold_invalid": {
+      "beforeAccepted": true,
+      "afterAccepted": false,
+      "beforeDecision": "confirm",
+      "afterDecision": "",
+      "beforeAfter": true,
+      "afterAfter": false,
+      "beforeTextHasConfirm": true,
+      "afterTextHasConfirm": false,
+      "afterErrorCode": "confirm_not_supported"
+    },
+    "threshold_valid_factor": {
+      "beforeAccepted": true,
+      "afterAccepted": true,
+      "beforeDecision": "confirm",
+      "afterDecision": "confirm",
+      "beforeAfter": true,
+      "afterAfter": true,
+      "beforeTextHasConfirm": true,
+      "afterTextHasConfirm": true,
+      "afterErrorCode": "Анализ записан (confirm); гипотеза v1."
+    },
+    "threshold_missing_optional": {
+      "beforeAccepted": true,
+      "afterAccepted": true,
+      "beforeDecision": "confirm",
+      "afterDecision": "confirm",
+      "beforeAfter": true,
+      "afterAfter": true,
+      "beforeTextHasConfirm": true,
+      "afterTextHasConfirm": true,
+      "afterErrorCode": "Анализ записан (confirm); гипотеза v1."
+    },
+    "threshold_nested_conflict": {
+      "beforeAccepted": false,
+      "afterAccepted": false,
+      "beforeDecision": "",
+      "afterDecision": "",
+      "beforeAfter": false,
+      "afterAfter": false,
+      "beforeTextHasConfirm": false,
+      "afterTextHasConfirm": false,
+      "afterErrorCode": "confirm_not_supported"
+    },
+    "threshold_alias_conflict": {
+      "beforeAccepted": false,
+      "afterAccepted": false,
+      "beforeDecision": "",
+      "afterDecision": "",
+      "beforeAfter": false,
+      "afterAfter": false,
+      "beforeTextHasConfirm": false,
+      "afterTextHasConfirm": false,
+      "afterErrorCode": "confirm_not_supported"
+    },
+    "threshold_equivalent": {
+      "beforeAccepted": true,
+      "afterAccepted": true,
+      "beforeDecision": "confirm",
+      "afterDecision": "confirm",
+      "beforeAfter": true,
+      "afterAfter": true,
+      "beforeTextHasConfirm": true,
+      "afterTextHasConfirm": true,
+      "afterErrorCode": "Анализ записан (confirm); гипотеза v1."
+    },
+    "threshold_malformed_offset": {
+      "beforeAccepted": true,
+      "afterAccepted": false,
+      "beforeDecision": "confirm",
+      "afterDecision": "",
+      "beforeAfter": true,
+      "afterAfter": false,
+      "beforeTextHasConfirm": true,
+      "afterTextHasConfirm": false,
+      "afterErrorCode": "confirm_not_supported"
+    },
+    "threshold_valid_offset": {
+      "beforeAccepted": false,
+      "afterAccepted": false,
+      "beforeDecision": "",
+      "afterDecision": "",
+      "beforeAfter": false,
+      "afterAfter": false,
+      "beforeTextHasConfirm": false,
+      "afterTextHasConfirm": false,
+      "afterErrorCode": "confirm_not_supported"
+    },
+    "threshold_numeric_claim": {
+      "beforeAccepted": false,
+      "afterAccepted": false,
+      "beforeDecision": "",
+      "afterDecision": "",
+      "beforeAfter": false,
+      "afterAfter": false,
+      "beforeTextHasConfirm": false,
+      "afterTextHasConfirm": false,
+      "afterErrorCode": "confirm_not_supported"
+    }
+  },
+  "review21Changed": [
+    "actual_worse",
+    "honest_worse",
+    "bad_latency",
+    "missing_outcome",
+    "contradiction_in_variant",
+    "hidden_rounding_unjustified",
+    "hidden_tamper_right_side",
+    "hidden_tamper_left_side_fails_criterion",
+    "hidden_old_live4_replay",
+    "hidden_variant_rate_contradiction",
+    "hidden_outcome_contradiction",
+    "fpr_reduction_false",
+    "fpr_mean_false",
+    "fpr_mean_honest",
+    "direct_mismatch",
+    "direct_match",
+    "inflated_nested_false",
+    "rounding_bad",
+    "forged_direct_rate",
+    "fp_incorrect",
+    "ratio_fp_incorrect"
+  ],
+  "review21Total": 52
+}

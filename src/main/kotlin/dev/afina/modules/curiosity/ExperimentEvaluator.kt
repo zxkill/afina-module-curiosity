@@ -966,30 +966,57 @@ object ExperimentEvaluator {
                         if (c == null) { blockers += "criterion_incomplete"; evaluable = false; continue }
                         val leftName = str(c, "metric")
                         val op = str(c, "op")
+                        val conditionLabel = leftName.ifBlank { "condition" }
+                        if (c.containsKey("__invalid_right")) {
+                            blockers += "criterion_condition_invalid:$conditionLabel:right:not_object"
+                            evaluable = false
+                            continue
+                        }
                         val rightName = str(c, "other_metric")
-                        val rightValue = num(c, "value")
-                        val factorRaw = num(c, "factor")
-                        val offsetRaw = num(c, "offset")
-                        val factor = factorRaw ?: 1.0
-                        val offset = offsetRaw ?: 0.0
+                        val otherPresence = c.containsKey("other_metric")
+                        val valueField = numericField(c, "value")
+                        val factorField = numericField(c, "factor")
+                        val offsetField = numericField(c, "offset")
+                        var numericFieldInvalid = false
+                        for ((fieldName, fieldState) in listOf("value" to valueField, "factor" to factorField, "offset" to offsetField)) {
+                            if (fieldState is NumericField.Invalid) {
+                                if (fieldState.reason == "non_finite")
+                                    blockers += "criterion_condition_non_finite:$conditionLabel:$fieldName"
+                                else
+                                    blockers += "criterion_condition_invalid:$conditionLabel:$fieldName:${fieldState.reason}"
+                                numericFieldInvalid = true
+                            }
+                        }
+                        if (numericFieldInvalid) {
+                            evaluable = false
+                            continue
+                        }
+                        val hasValue = valueField is NumericField.Value
+                        val factor = when (factorField) { is NumericField.Value -> factorField.value; else -> 1.0 }
+                        val offset = when (offsetField) { is NumericField.Value -> offsetField.value; else -> 0.0 }
                         if (leftName.isBlank() || op !in setOf("<", "<=", ">", ">=", "==", "!=") ||
-                            (rightName.isBlank() && rightValue == null)) {
+                            (rightName.isBlank() && !hasValue)) {
                             blockers += "criterion_incomplete"
                             evaluable = false
                             continue
                         }
-                        if (rightName.isNotBlank() && rightValue != null) {
-                            blockers += "criterion_condition_ambiguous:$leftName"
+                        if (otherPresence && rightName.isBlank()) {
+                            blockers += "criterion_condition_invalid:$conditionLabel:other_metric:invalid"
                             evaluable = false
                             continue
                         }
-                        if (rightName.isBlank() && (factorRaw != null || offsetRaw != null)) {
-                            blockers += "criterion_condition_ambiguous:$leftName"
+                        if (rightName.isNotBlank() && hasValue) {
+                            blockers += "criterion_condition_ambiguous:$conditionLabel"
+                            evaluable = false
+                            continue
+                        }
+                        if (rightName.isBlank() && (factorField !is NumericField.Absent || offsetField !is NumericField.Absent)) {
+                            blockers += "criterion_condition_ambiguous:$conditionLabel"
                             evaluable = false
                             continue
                         }
                         if (!factor.isFinite() || !offset.isFinite()) {
-                            blockers += "criterion_condition_non_finite:$leftName"
+                            blockers += "criterion_condition_non_finite:$conditionLabel"
                             evaluable = false
                             continue
                         }
@@ -1010,6 +1037,7 @@ object ExperimentEvaluator {
                             continue
                         }
                         val left = effectiveMetrics[leftName]
+                        val rightValue = (valueField as? NumericField.Value)?.value
                         val baseRight = if (rightName.isNotBlank()) effectiveMetrics[rightName] else rightValue
                         if (left == null || !left.isFinite()) {
                             blockers += "criterion_metric_missing:$leftName"
@@ -1204,9 +1232,16 @@ object ExperimentEvaluator {
             "false_negative_fraction" to rates["fnr"],
         )
         for ((key, computed) in fields) {
-            if (computed == null) continue
-            val raw = num(v, key) ?: continue
-            val token = rawNumber(v, key)
+            if (computed == null || !v.containsKey(key)) continue
+            val state = numericField(v, key)
+            if (state !is NumericField.Value) {
+                val reason = (state as? NumericField.Invalid)?.reason ?: "invalid"
+                blockers += if (reason == "non_finite") "rate_out_of_range:$name:$key" else "rate_invalid:$name:$key:$reason"
+                bad = true
+                continue
+            }
+            val raw = state.value
+            val token = v[key]?.let { (it as? JsonPrimitive)?.content }?.trim()
             if (!raw.isFinite() || raw < 0.0 || raw > 1.0) {
                 blockers += "rate_out_of_range:$name:$key"
                 bad = true
@@ -1217,7 +1252,15 @@ object ExperimentEvaluator {
             }
         }
         for (key in listOf("error_rate", "false_stops_rate")) {
-            val raw = num(v, key) ?: continue
+            if (!v.containsKey(key)) continue
+            val state = numericField(v, key)
+            if (state !is NumericField.Value) {
+                val reason = (state as? NumericField.Invalid)?.reason ?: "invalid"
+                blockers += if (reason == "non_finite") "rate_out_of_range:$name:$key" else "rate_invalid:$name:$key:$reason"
+                bad = true
+                continue
+            }
+            val raw = state.value
             if (!raw.isFinite() || raw < 0.0 || raw > 1.0) {
                 blockers += "rate_out_of_range:$name:$key"
                 bad = true
@@ -1387,11 +1430,24 @@ object ExperimentEvaluator {
                 (c["value"] ?: c["v"])?.let { co["value"] = it }
                 (c["factor"] ?: c["fc"])?.let { co["factor"] = it }
                 (c["offset"] ?: c["of"])?.let { co["offset"] = it }
-                (c["right"] as? JsonObject)?.let { right ->
-                    if (co["other_metric"] == null) (right["other_metric"] ?: right["metric"])?.let { co["other_metric"] = it }
-                    if (co["factor"] == null) (right["factor"] ?: right["fc"])?.let { co["factor"] = it }
-                    if (co["offset"] == null) (right["offset"] ?: right["of"])?.let { co["offset"] = it }
-                    if (co["value"] == null) right["value"]?.let { co["value"] = it }
+                if (c.containsKey("right")) {
+                    val right = c["right"] as? JsonObject
+                    if (right == null) {
+                        // Explicit null/non-object right must not disappear during normalization.
+                        co["__invalid_right"] = JsonPrimitive(true)
+                    } else {
+                        val rightFields = listOf("other_metric", "om", "metric", "m", "factor", "fc", "offset", "of", "value", "v")
+                        if (rightFields.none { right.containsKey(it) }) {
+                            co["__invalid_right"] = JsonPrimitive(true)
+                        } else {
+                            if (co["other_metric"] == null) {
+                                (right["other_metric"] ?: right["om"] ?: right["metric"] ?: right["m"])?.let { co["other_metric"] = it }
+                            }
+                            if (co["factor"] == null) (right["factor"] ?: right["fc"])?.let { co["factor"] = it }
+                            if (co["offset"] == null) (right["offset"] ?: right["of"])?.let { co["offset"] = it }
+                            if (co["value"] == null) (right["value"] ?: right["v"])?.let { co["value"] = it }
+                        }
+                    }
                 }
                 JsonObject(co)
             })
@@ -2017,16 +2073,32 @@ object ExperimentEvaluator {
         "offset" to listOf("offset", "of"),
     )
 
-    private fun aliasConflicts(raw: JsonObject, mapping: List<Pair<String, List<String>>>): List<String> {
+    private fun aliasConflicts(
+        raw: JsonObject, mapping: List<Pair<String, List<String>>>,
+        numericFields: Set<String> = emptySet(),
+    ): List<String> {
         val out = mutableListOf<String>()
         for ((canon, aliases) in mapping) {
             val present = aliases.mapNotNull { a -> raw[a]?.let { a to it } }
             if (present.size > 1) {
                 val first = present.first().second
-                if (present.any { it.second != first }) out += "$canon:${present.joinToString("/") { it.first }}"
+                val comparatorField = if (canon in numericFields) canon else ""
+                if (present.drop(1).any { !sameAliasValue(comparatorField, first, it.second) }) {
+                    out += "$canon:${present.joinToString("/") { it.first }}"
+                }
             }
         }
         return out
+    }
+
+    private fun sameAliasValue(field: String, a: JsonElement, b: JsonElement): Boolean {
+        if (a == b) return true
+        if (field in setOf("factor", "offset", "value")) {
+            val pa = parseNumericElement(a)
+            val pb = parseNumericElement(b)
+            if (pa is NumericField.Value && pb is NumericField.Value) return pa.value == pb.value
+        }
+        return false
     }
 
     private fun allAliasConflicts(rawEvidence: JsonObject): List<String> {
@@ -2037,13 +2109,14 @@ object ExperimentEvaluator {
         val crit = (rawEvidence["criterion"] ?: rawEvidence["cr"]) as? JsonObject
         if (crit != null) {
             out += aliasConflicts(crit, criterionAliasMapping).map { "criterion.$it" }
+            val conditionNumerics = setOf("value", "factor", "offset")
             val arrays = listOfNotNull(crit["all_of"] as? JsonArray, crit["all"] as? JsonArray)
             for (arr in arrays) for ((idx, el) in arr.withIndex()) {
                 val c = el as? JsonObject ?: continue
-                out += aliasConflicts(c, conditionAliasMapping).map { "criterion[$idx].$it" }
+                out += aliasConflicts(c, conditionAliasMapping, conditionNumerics).map { "criterion[$idx].$it" }
                 val right = c["right"] as? JsonObject
                 if (right != null) {
-                    out += aliasConflicts(right, conditionAliasMapping).map { "criterion[$idx].right.$it" }
+                    out += aliasConflicts(right, conditionAliasMapping, conditionNumerics).map { "criterion[$idx].right.$it" }
                     // Left condition and right object both declaring the same logical field with different values.
                     val flatPairs = listOf(
                         "other_metric" to (listOf("other_metric", "om") to listOf("other_metric", "om", "metric", "m")),
@@ -2055,7 +2128,9 @@ object ExperimentEvaluator {
                         val condVals = pair.first.mapNotNull { c[it] }
                         val rightVals = pair.second.mapNotNull { right[it] }
                         val all = condVals + rightVals
-                        if (all.size > 1 && all.any { it != all.first() }) out += "criterion[$idx].$field:top+right"
+                        if (all.size > 1 && all.drop(1).any { !sameAliasValue(field, all.first(), it) }) {
+                            out += "criterion[$idx].$field:top+right"
+                        }
                     }
                 }
             }
@@ -2201,8 +2276,37 @@ object ExperimentEvaluator {
         return null
     }
 
+    private sealed class NumericField {
+        object Absent : NumericField()
+        data class Value(val value: Double) : NumericField()
+        data class Invalid(val reason: String) : NumericField()
+    }
+
+    private val numericLiteralRegex =
+        Regex("^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$")
+
+    private fun parseNumericElement(el: JsonElement?): NumericField {
+        if (el == null || el is JsonNull) return NumericField.Invalid("null")
+        val p = el as? JsonPrimitive ?: return NumericField.Invalid("not_number")
+        if (p.isString) {
+            val raw = p.content.trim()
+            if (raw.isEmpty()) return NumericField.Invalid("empty")
+            if (!numericLiteralRegex.matches(raw)) return NumericField.Invalid("not_numeric")
+            val d = raw.toDoubleOrNull() ?: return NumericField.Invalid("not_numeric")
+            return if (d.isFinite()) NumericField.Value(d) else NumericField.Invalid("non_finite")
+        }
+        val d = p.doubleOrNull ?: return NumericField.Invalid("not_numeric")
+        return if (d.isFinite()) NumericField.Value(d) else NumericField.Invalid("non_finite")
+    }
+
+    private fun numericField(o: JsonObject, name: String): NumericField =
+        if (!o.containsKey(name)) NumericField.Absent else parseNumericElement(o[name])
+
     private fun num(o: JsonObject, name: String): Double? =
-        (o[name] as? JsonPrimitive)?.let { it.doubleOrNull ?: it.contentOrNull?.toDoubleOrNull() }
+        when (val f = numericField(o, name)) {
+            is NumericField.Value -> f.value
+            else -> null
+        }
 
     private fun str(o: JsonObject, vararg names: String): String {
         for (n in names) {
