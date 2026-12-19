@@ -232,8 +232,8 @@ object ExperimentEvaluator {
                 val fn = int(v, "fn", "false_negatives", "missed_events")
                 val fp = int(v, "fp", "false_positives")
                 val tn = int(v, "tn", "true_negatives")
-                val positives = int(v, "positives", "positive_n", "true_stops")
-                val negatives = int(v, "negatives", "negative_n")
+                val positives = int(v, "positives", "positive_n", "true_stops", "pos")
+                val negatives = int(v, "negatives", "negative_n", "neg")
                 val allCounts = tp != null && fn != null && fp != null && tn != null && positives != null && negatives != null
                 if (!allCounts) {
                     blockers += "evidence_counts_incomplete"
@@ -314,9 +314,9 @@ object ExperimentEvaluator {
                 }
                 // Latency accounting: measured vs imputed missed events, must be present and match counts.
                 val latencyObj = v["latency"] as? JsonObject
-                val measuredN = int(v, "latency_measured_n", "measured_n", "latency_measured_count")
+                val measuredN = int(v, "latency_measured_n", "measured_n", "latency_measured_count", "lm")
                     ?: latencyObj?.let { int(it, "measured_n", "measured_count", "measured") }
-                val imputedN = int(v, "latency_imputed_n", "imputed_n", "latency_imputed_count")
+                val imputedN = int(v, "latency_imputed_n", "imputed_n", "latency_imputed_count", "li")
                     ?: latencyObj?.let { int(it, "imputed_n", "imputed_count", "imputed") }
                 val rule = str(v, "latency_imputation_rule").ifBlank { str(latencyObj ?: JsonObject(emptyMap()), "imputation_rule", "rule") }
                 val variantBasis = normalizeLatencyBasis(str(v, "latency_metric_basis", "latency_basis", "latency_scope")).ifBlank { protocolLatencyBasis }
