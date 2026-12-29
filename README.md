@@ -5,7 +5,7 @@
   <img src="docs/screenshots/preview.png" alt="Экран «Все возможности» Афины Core, откуда устанавливается модуль «Любознательность»" width="100%">
 </p>
 
-**Официальный DEX-модуль Афины Core** · `id: curiosity` · версия `0.3.6` · требуется Core `0.7.33`+
+**Официальный DEX-модуль Афины Core** · `id: curiosity` · версия `0.3.7` · требуется Core `0.7.33`+
 
 [Афина Core](https://github.com/zxkill/afina-core) · [Все модули](https://github.com/zxkill/afina-core#модули-и-функции-телефона) · [Релизы модуля](https://github.com/zxkill/afina-module-curiosity/releases/latest) · [Контракт модулей](https://github.com/zxkill/afina-core/blob/main/docs/MODULE_CONTRACT.md)
 
@@ -17,7 +17,7 @@
 Модуль AFINA-004 (части 4.1–4.7) для собственных интересов, публичных
 источников, изолированной лаборатории на домашнем исполнителе, долгосрочных
 исследовательских проектов, дневника/инициатив через Core и предложений
-обновлений. Версия 0.3.6 требует Core 0.7.33+ (хостовые мосты
+обновлений. Версия 0.3.7 требует Core 0.7.33+ (хостовые мосты
 `ModuleHost.diary`, `ModuleHost.initiatives` и `ModuleHost.observations` для
 прошедших политику наблюдений памяти; `ModuleHost.llm` используется для
 собственных вопросов Афины, сверки тезисов, авторства экспериментов, модулей и
